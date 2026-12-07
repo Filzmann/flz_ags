@@ -3,7 +3,8 @@
  * Plugin Name: FLZ AG-Verwaltung
  * Description: Verwaltung und Anmeldung für Arbeitsgemeinschaften mit Schuljahr, Vorschaubildern, wöchentlichen Slots, Klassenlogik, Demo-Setup sowie CSV-Import und -Export.
  * Version: 0.7.8
- * Author: Tagore-Gymnasium / Simon
+ * Author: Filzmann
+ * License: GPLv2 or later
  * Text Domain: flz-ags
  * Requires Plugins: flz_wpdb_objects, flz_ui_components
  * Requires at least: 6.5
