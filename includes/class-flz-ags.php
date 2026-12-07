@@ -1827,7 +1827,7 @@ class FLZ_AGS_Plugin
                     return $path;
                 }
             );
-            flz_wpdb_objects_send_csv_download(
+            flz_db_objects_send_csv_download(
                 FLZ_AGS_Course_CSV::course_header(),
                 $rows,
                 'flz-ags-' . sanitize_file_name($school_year) . '.csv'
@@ -1850,7 +1850,7 @@ class FLZ_AGS_Plugin
         $school_year = isset($_GET['school_year']) ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flz_ags_current_school_year();
         try {
             $courses = $this->get_courses($school_year, false);
-            flz_wpdb_objects_send_csv_download(
+            flz_db_objects_send_csv_download(
                 FLZ_AGS_Course_CSV::slot_header(),
                 FLZ_AGS_Course_CSV::export_slot_rows($courses, fn(int $course_id): array => $this->get_course_slots($course_id, true)),
                 'flz-ag-termine-' . sanitize_file_name($school_year) . '.csv'
@@ -1889,7 +1889,7 @@ class FLZ_AGS_Plugin
         try {
             if ($is_import) {
                 $this->assert_course_csv_upload();
-                $raw_csv = flz_wpdb_objects_read_uploaded_csv('course-csv', 'Einlesen der AG-/Termin-CSV-Datei', false);
+                $raw_csv = flz_db_objects_read_uploaded_csv('course-csv', 'Einlesen der AG-/Termin-CSV-Datei', false);
                 $parsed = FLZ_AGS_Course_CSV::is_slot_csv($raw_csv)
                     ? $this->slot_csv_import_data(FLZ_AGS_Course_CSV::parse_slot_csv($raw_csv))
                     : FLZ_AGS_Course_CSV::parse_tolerant($raw_csv);
@@ -2266,7 +2266,7 @@ class FLZ_AGS_Plugin
             if ($is_import) {
                 $this->assert_registration_csv_upload();
                 $parsed = FLZ_AGS_Registration_CSV::parse_tolerant(
-                    flz_wpdb_objects_read_uploaded_csv(
+                    flz_db_objects_read_uploaded_csv(
                         'registration-csv',
                         'Einlesen des Anmeldungs-Backups',
                         false
@@ -2470,7 +2470,7 @@ class FLZ_AGS_Plugin
 
         try {
             $rows = FLZ_AGS_Registration::find_for_admin($school_year, 'all', true);
-            flz_wpdb_objects_send_csv_download(
+            flz_db_objects_send_csv_download(
                 FLZ_AGS_Registration_CSV::header(),
                 FLZ_AGS_Registration_CSV::export_rows($rows),
                 'flz-ag-anmeldungen-backup-' . sanitize_file_name($school_year) . '.csv'

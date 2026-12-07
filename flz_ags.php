@@ -6,7 +6,7 @@
  * Author: Filzmann
  * License: GPLv2 or later
  * Text Domain: flz-ags
- * Requires Plugins: flz_wpdb_objects, flz_ui_components
+ * Requires Plugins: flz_db_objects, flz_ui_components
  * Requires at least: 6.5
  * Requires PHP: 8.1
  */
@@ -21,14 +21,14 @@ define('FLZ_AGS_URL', plugins_url('flz_ags/'));
 
 require_once FLZ_AGS_DIR . 'includes/helpers.php';
 
-const FLZ_AGS_MIN_WPDB_OBJECTS_VERSION = '2.1.0';
+const FLZ_AGS_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZ_AGS_MIN_UI_COMPONENTS_VERSION = '0.2.0';
 
 function flz_ags_dependencies_available(): bool
 {
-    return defined('FLZ_WPDB_OBJECTS_VERSION')
-        && version_compare(FLZ_WPDB_OBJECTS_VERSION, FLZ_AGS_MIN_WPDB_OBJECTS_VERSION, '>=')
-        && class_exists('flz_wpdb_objects\\FlzWpdbObject')
+    return defined('FLZ_DB_OBJECTS_VERSION')
+        && version_compare(FLZ_DB_OBJECTS_VERSION, FLZ_AGS_MIN_DB_OBJECTS_VERSION, '>=')
+        && class_exists('flz_db_objects\\FlzDbObject')
         && defined('FLZ_UI_COMPONENTS_VERSION')
         && version_compare(FLZ_UI_COMPONENTS_VERSION, FLZ_AGS_MIN_UI_COMPONENTS_VERSION, '>=')
         && function_exists('flz_ui');
@@ -39,7 +39,7 @@ function flz_ags_dependency_notice(): void
     add_action('admin_notices', static function (): void {
         echo wp_kses_post(
             flz_ags_notice(
-                'FLZ AGs benötigt aktuelle, aktive Versionen von flz_wpdb_objects und flz_ui_components. Die AG-Verwaltung wurde nicht gestartet.',
+                'FLZ AGs benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components. Die AG-Verwaltung wurde nicht gestartet.',
                 'error'
             )
         );

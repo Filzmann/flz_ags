@@ -136,7 +136,7 @@ Ein sauberer Commit wird reproduzierbar paketiert mit:
 - Admin-Tabellen, CSV-Export und Frontend-Karten nutzen die gemeinsamen
   Komponenten aus `flz_ui_components`.
 - AG-Modelle verwenden die kontrollierten Custom-Query-Helper aus
-  `flz_wpdb_objects`; eigene SQL-Infrastruktur im Fachplugin entfällt.
+  `flz_db_objects`; eigene SQL-Infrastruktur im Fachplugin entfällt.
 
 ## Neu in 0.3.9
 
@@ -227,7 +227,7 @@ Ein sauberer Commit wird reproduzierbar paketiert mit:
 
 ## Neu in 0.3.0
 
-- Vollständige Datenzugriffsmigration auf Modelle aus `flz_wpdb_objects`.
+- Vollständige Datenzugriffsmigration auf Modelle aus `flz_db_objects`.
 - Tabellen werden wie im Shared-Plugin üblich aus den Modellnamen abgeleitet:
   `{prefix}flz_ags_courses`, `{prefix}flz_ags_slots` und
   `{prefix}flz_ags_registrations`.
@@ -248,7 +248,7 @@ laufende Code verwendet ausschließlich die modellabgeleiteten Tabellen; eine
 spätere Bereinigung alter Zwischenstände benötigt eine gesonderte Freigabe.
 
 Die Shortcodes, Optionen und Administrations-URLs bleiben unverändert. Das
-Plugin setzt `flz_wpdb_objects` voraus; WordPress erhält diese Abhängigkeit
+Plugin setzt `flz_db_objects` voraus; WordPress erhält diese Abhängigkeit
 zusätzlich über den Plugin-Header `Requires Plugins`.
 
 ## Fachmodell

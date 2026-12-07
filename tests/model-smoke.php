@@ -20,7 +20,7 @@ function flz_ags_status_labels(): array {
 	);
 }
 
-require_once dirname( __DIR__, 2 ) . '/flz_wpdb_objects/FlzWpdbObject.php';
+require_once dirname( __DIR__, 2 ) . '/flz_db_objects/FlzDbObject.php';
 require_once dirname( __DIR__ ) . '/includes/models/class-flz-ags-model.php';
 require_once dirname( __DIR__ ) . '/includes/models/class-flz-ags-course.php';
 require_once dirname( __DIR__ ) . '/includes/models/class-flz-ags-slot.php';

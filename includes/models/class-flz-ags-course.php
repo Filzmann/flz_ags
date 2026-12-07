@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-use flz_wpdb_objects\FlzWpdbObjectsException;
+use flz_db_objects\FlzDbObjectsException;
 
 /**
  * Persistentes Modell einer Arbeitsgemeinschaft.
@@ -153,7 +153,7 @@ class FLZ_AGS_Course extends FLZ_AGS_Model
     {
         $this->record_uuid ??= wp_generate_uuid4();
         if (trim((string) $this->school_year) === '' || trim((string) $this->title) === '') {
-            throw FlzWpdbObjectsException::invalid_model_state(
+            throw FlzDbObjectsException::invalid_model_state(
                 static::class,
                 'Schuljahr und Titel müssen vor dem Speichern gesetzt sein.'
             );

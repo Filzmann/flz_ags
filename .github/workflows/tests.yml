@@ -26,22 +26,22 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: flz_ags
-      - name: flz_wpdb_objects-Referenz bestimmen
+      - name: flz_db_objects-Referenz bestimmen
         id: wpdb-ref
         env:
           CANDIDATE_REF: ${{ github.head_ref || github.ref_name }}
         run: |
-          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_wpdb_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
+          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_db_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
             echo "ref=$CANDIDATE_REF" >> "$GITHUB_OUTPUT"
           else
             echo "ref=main" >> "$GITHUB_OUTPUT"
           fi
-      - name: flz_wpdb_objects auschecken
+      - name: flz_db_objects auschecken
         uses: actions/checkout@v7
         with:
-          repository: Filzmann/flz_wpdb_objects
+          repository: Filzmann/flz_db_objects
           ref: ${{ steps.wpdb-ref.outputs.ref }}
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: flz_ui_components-Referenz bestimmen
         id: ui-ref
         env:
@@ -89,22 +89,22 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: flz_ags
-      - name: flz_wpdb_objects-Referenz bestimmen
+      - name: flz_db_objects-Referenz bestimmen
         id: coverage-wpdb-ref
         env:
           CANDIDATE_REF: ${{ github.head_ref || github.ref_name }}
         run: |
-          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_wpdb_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
+          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_db_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
             echo "ref=$CANDIDATE_REF" >> "$GITHUB_OUTPUT"
           else
             echo "ref=main" >> "$GITHUB_OUTPUT"
           fi
-      - name: flz_wpdb_objects auschecken
+      - name: flz_db_objects auschecken
         uses: actions/checkout@v7
         with:
-          repository: Filzmann/flz_wpdb_objects
+          repository: Filzmann/flz_db_objects
           ref: ${{ steps.coverage-wpdb-ref.outputs.ref }}
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: flz_ui_components-Referenz bestimmen
         id: coverage-ui-ref
         env:
@@ -161,7 +161,7 @@ jobs:
           TAGORE_COVERAGE_PHPUNIT: '1'
           WP_TESTS_DIR: ${{ runner.temp }}/wordpress-tests-lib
           WP_TESTS_PHPUNIT_POLYFILLS_PATH: ${{ github.workspace }}/flz_ags/vendor/yoast/phpunit-polyfills
-          FLZ_WPDB_OBJECTS_DIR: ${{ github.workspace }}/flz_wpdb_objects
+          FLZ_DB_OBJECTS_DIR: ${{ github.workspace }}/flz_db_objects
           FLZ_UI_COMPONENTS_DIR: ${{ github.workspace }}/flz_ui_components
         run: |
           tagore-plugins/scripts/measure-component-php-coverage \
@@ -189,22 +189,22 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: flz_ags
-      - name: flz_wpdb_objects-Referenz bestimmen
+      - name: flz_db_objects-Referenz bestimmen
         id: integration-wpdb-ref
         env:
           CANDIDATE_REF: ${{ github.head_ref || github.ref_name }}
         run: |
-          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_wpdb_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
+          if git ls-remote --exit-code --heads https://github.com/Filzmann/flz_db_objects.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
             echo "ref=$CANDIDATE_REF" >> "$GITHUB_OUTPUT"
           else
             echo "ref=main" >> "$GITHUB_OUTPUT"
           fi
-      - name: flz_wpdb_objects auschecken
+      - name: flz_db_objects auschecken
         uses: actions/checkout@v7
         with:
-          repository: Filzmann/flz_wpdb_objects
+          repository: Filzmann/flz_db_objects
           ref: ${{ steps.integration-wpdb-ref.outputs.ref }}
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: flz_ui_components-Referenz bestimmen
         id: integration-ui-ref
         env:
@@ -241,7 +241,7 @@ jobs:
         env:
           WP_TESTS_DIR: ${{ runner.temp }}/wordpress-tests-lib
           WP_TESTS_PHPUNIT_POLYFILLS_PATH: ${{ github.workspace }}/flz_ags/vendor/yoast/phpunit-polyfills
-          FLZ_WPDB_OBJECTS_DIR: ${{ github.workspace }}/flz_wpdb_objects
+          FLZ_DB_OBJECTS_DIR: ${{ github.workspace }}/flz_db_objects
           FLZ_UI_COMPONENTS_DIR: ${{ github.workspace }}/flz_ui_components
         run: flz_ags/vendor/bin/phpunit --configuration flz_ags/phpunit.xml.dist
 

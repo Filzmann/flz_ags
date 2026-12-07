@@ -43,7 +43,7 @@ function flz_ags_test_dependency_path( string $environment_name ): string {
  * Manually load the plugin and its public dependency entry points.
  */
 function _manually_load_plugin() {
-	require_once flz_ags_test_dependency_path( 'FLZ_WPDB_OBJECTS_DIR' ) . '/flz_wpdb_objects.php';
+	require_once flz_ags_test_dependency_path( 'FLZ_DB_OBJECTS_DIR' ) . '/flz_db_objects.php';
 	require_once flz_ags_test_dependency_path( 'FLZ_UI_COMPONENTS_DIR' ) . '/flz_ui_components.php';
 	require dirname( dirname( __FILE__ ) ) . '/flz_ags.php';
 }

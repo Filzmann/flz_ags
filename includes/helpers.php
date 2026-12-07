@@ -31,7 +31,7 @@ function flz_ags_asset_version(string $relative_path): string
  */
 function flz_ags_log_error(Throwable $error, string $context): void
 {
-    flz_wpdb_objects\FlzWpdbObjectsException::log_error($error, 'flz_ags', $context);
+    flz_db_objects\FlzDbObjectsException::log_error($error, 'flz_ags', $context);
 }
 
 /**

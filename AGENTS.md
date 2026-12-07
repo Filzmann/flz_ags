@@ -6,7 +6,7 @@ Klassenlogik, Kapazität, CSV, E-Mail, Seitenanlage, Berechtigungen und
 Schemaänderungen sind Risikogrenzen.
 
 Harte Abhängigkeiten sind die öffentlichen, versionierten Verträge von
-`flz_wpdb_objects` und `flz_ui_components`. Der Header `Requires Plugins` wird
+`flz_db_objects` und `flz_ui_components`. Der Header `Requires Plugins` wird
 durch defensive Klassen-/Funktions-/Versionsprüfungen ergänzt. Interne Dateien
 anderer Repositories werden nie direkt eingebunden.
 
