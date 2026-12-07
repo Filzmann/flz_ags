@@ -70,6 +70,7 @@ function flz_ags_bootstrap(): bool
     require_once FLZ_AGS_DIR . 'includes/class-flz-ags-course-csv.php';
     require_once FLZ_AGS_DIR . 'includes/class-flz-ags-registration-csv.php';
     require_once FLZ_AGS_DIR . 'includes/privacy.php';
+    require_once FLZ_AGS_DIR . 'includes/rest.php';
     require_once FLZ_AGS_DIR . 'activate-deactivate.php';
     require_once FLZ_AGS_DIR . 'backend/backend.php';
     require_once FLZ_AGS_DIR . 'frontend/frontend.php';
