@@ -1266,7 +1266,10 @@ class FLZ_AGS_Plugin
             $activated = false;
         }
 
-        wp_die(esc_html__($activated ? 'Die AG-Anmeldung wurde bestätigt.' : 'Dieser Bestätigungslink ist ungültig oder abgelaufen.', 'flz_ags'));
+        if ($activated) {
+            wp_die(esc_html__('Die AG-Anmeldung wurde bestätigt.', 'flz_ags'));
+        }
+        wp_die(esc_html__('Dieser Bestätigungslink ist ungültig oder abgelaufen.', 'flz_ags'));
     }
 
     public function handle_scheduled_unconfirmed_registration_release(): void
