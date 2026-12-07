@@ -62,7 +62,7 @@ function flz_ags_error_message(string $code): string
 function flz_ags_safe_redirect(string $url): void
 {
     if (!wp_safe_redirect($url)) {
-        wp_die(esc_html__('Die interne Weiterleitung ist fehlgeschlagen.', 'flz-ags'));
+        wp_die(esc_html__('Die interne Weiterleitung ist fehlgeschlagen.', 'flz_ags'));
     }
     exit;
 }

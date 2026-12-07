@@ -12,7 +12,7 @@ msgstr ""
 "POT-Creation-Date: 2026-12-07T08:20:08+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
-"X-Domain: flz-ags\n"
+"X-Domain: flz_ags\n"
 
 #. Plugin Name of the plugin
 #: flz_ags.php
@@ -33,30 +33,30 @@ msgstr ""
 msgid "Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt."
 msgstr ""
 
-#: includes/class-flz-ags.php:183
-#: includes/class-flz-ags.php:207
+#: includes/class-flz_ags.php:183
+#: includes/class-flz_ags.php:207
 msgid "Keine Berechtigung."
 msgstr ""
 
-#: includes/class-flz-ags.php:577
+#: includes/class-flz_ags.php:577
 msgid "Der Titel ist erforderlich."
 msgstr ""
 
-#: includes/class-flz-ags.php:1243
+#: includes/class-flz_ags.php:1243
 msgid "Der Bestätigungslink ist ungültig."
 msgstr ""
 
-#: includes/class-flz-ags.php:1663
-#: includes/class-flz-ags.php:1752
+#: includes/class-flz_ags.php:1663
+#: includes/class-flz_ags.php:1752
 msgid "Ungültige Anfrage."
 msgstr ""
 
-#: includes/class-flz-ags.php:1883
-#: includes/class-flz-ags.php:2259
+#: includes/class-flz_ags.php:1883
+#: includes/class-flz_ags.php:2259
 msgid "Ungültige CSV-Aktion."
 msgstr ""
 
-#: includes/class-flz-ags.php:2201
+#: includes/class-flz_ags.php:2201
 msgid "Bitte bestätigen Sie die dauerhafte Löschung alter Anmeldungen."
 msgstr ""
 

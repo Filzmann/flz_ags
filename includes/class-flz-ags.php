@@ -180,7 +180,7 @@ class FLZ_AGS_Plugin
     private function assert_admin_permission(): void
     {
         if (!current_user_can(flz_ags_manage_capability())) {
-            wp_die(esc_html__('Keine Berechtigung.', 'flz-ags'));
+            wp_die(esc_html__('Keine Berechtigung.', 'flz_ags'));
         }
     }
 
@@ -204,7 +204,7 @@ class FLZ_AGS_Plugin
     private function assert_registration_read_permission(): void
     {
         if (!$this->can_view_all_registrations() && !current_user_can(flz_ags_view_assigned_courses_capability())) {
-            wp_die(esc_html__('Keine Berechtigung.', 'flz-ags'));
+            wp_die(esc_html__('Keine Berechtigung.', 'flz_ags'));
         }
     }
 
@@ -574,7 +574,7 @@ class FLZ_AGS_Plugin
         $save_and_close = isset($_POST['save_and_close']);
 
         if ($title === '') {
-            wp_die(esc_html__('Der Titel ist erforderlich.', 'flz-ags'));
+            wp_die(esc_html__('Der Titel ist erforderlich.', 'flz_ags'));
         }
 
         $school_year = isset($_POST['school_year']) ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_POST['school_year']))) : flz_ags_current_school_year();
@@ -1240,7 +1240,7 @@ class FLZ_AGS_Plugin
         }
         $token = sanitize_text_field(wp_unslash($_GET['token']));
         if ($token === '') {
-            wp_die(esc_html__('Der Bestätigungslink ist ungültig.', 'flz-ags'));
+            wp_die(esc_html__('Der Bestätigungslink ist ungültig.', 'flz_ags'));
         }
 
         try {
@@ -1266,7 +1266,7 @@ class FLZ_AGS_Plugin
             $activated = false;
         }
 
-        wp_die(esc_html__($activated ? 'Die AG-Anmeldung wurde bestätigt.' : 'Dieser Bestätigungslink ist ungültig oder abgelaufen.', 'flz-ags'));
+        wp_die(esc_html__($activated ? 'Die AG-Anmeldung wurde bestätigt.' : 'Dieser Bestätigungslink ist ungültig oder abgelaufen.', 'flz_ags'));
     }
 
     public function handle_scheduled_unconfirmed_registration_release(): void
@@ -1660,7 +1660,7 @@ class FLZ_AGS_Plugin
             || $last_name === ''
             || !is_email($student_email)
         ) {
-            wp_die(esc_html__('Ungültige Anfrage.', 'flz-ags'));
+            wp_die(esc_html__('Ungültige Anfrage.', 'flz_ags'));
         }
 
         try {
@@ -1749,7 +1749,7 @@ class FLZ_AGS_Plugin
         check_admin_referer('flz_ags_confirm_registration');
         $registration_id = isset($_POST['registration_id']) ? absint(wp_unslash($_POST['registration_id'])) : 0;
         if ($registration_id <= 0) {
-            wp_die(esc_html__('Ungültige Anfrage.', 'flz-ags'));
+            wp_die(esc_html__('Ungültige Anfrage.', 'flz_ags'));
         }
         try {
             FLZ_AGS_Model::transaction(function () use ($registration_id): void {
@@ -1880,7 +1880,7 @@ class FLZ_AGS_Plugin
             ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_POST['school_year'])))
             : flz_ags_current_school_year();
         if (!$is_import && !$is_confirmation) {
-            wp_die(esc_html__('Ungültige CSV-Aktion.', 'flz-ags'));
+            wp_die(esc_html__('Ungültige CSV-Aktion.', 'flz_ags'));
         }
 
         try {
@@ -2198,7 +2198,7 @@ class FLZ_AGS_Plugin
         $this->assert_admin_permission();
         check_admin_referer('flz_ags_delete_old_registrations');
         if (!isset($_POST['confirm_delete_old_registrations'])) {
-            wp_die(esc_html__('Bitte bestätigen Sie die dauerhafte Löschung alter Anmeldungen.', 'flz-ags'));
+            wp_die(esc_html__('Bitte bestätigen Sie die dauerhafte Löschung alter Anmeldungen.', 'flz_ags'));
         }
 
         try {
@@ -2256,7 +2256,7 @@ class FLZ_AGS_Plugin
         $is_import = isset($_POST['submit_csv']);
         $is_confirmation = isset($_POST['confirm_registration_csv_import']);
         if (!$is_import && !$is_confirmation) {
-            wp_die(esc_html__('Ungültige CSV-Aktion.', 'flz-ags'));
+            wp_die(esc_html__('Ungültige CSV-Aktion.', 'flz_ags'));
         }
 
         try {
