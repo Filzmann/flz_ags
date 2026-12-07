@@ -62,3 +62,24 @@ verwenden. Pro Fall genau ein Ergebnis markieren und Abweichungen begründen.
 | Datenschutz und Rückbau freigegeben | [x] ja [ ] nein |
 | Gesamtentscheidung | [x] abgenommen [ ] mit Auflagen abgenommen [ ] nicht abgenommen |
 | Name / Datum | Auftraggeber (Updateauftrag im Arbeitsdialog) / 9. September 2026 |
+
+## Automatisierte DDEV-Abnahme gegen das exakte Release-ZIP (2026-12-07)
+
+Umgebung: `tagore-local` (DDEV, PHP 8.3, MariaDB 10.11, Mailpit). Artefakt:
+`build/pub-ready-20261206/flz_ags/first/flz_ags-0.7.8.zip`
+(SHA-256 gegen `SHA256SUMS` geprüft, zwei Bauten bytegleich, eine Wurzel, keine verbotenen Dateien).
+Ablauf wie bei EST dokumentiert (ZIP-Installation, synthetische Daten, Rollback per DB-Import + Symlinks verifiziert).
+
+| ID | Automatisiertes Ergebnis 2026-12-07 |
+|---|---|
+| AG-01 | Frischinstallation aus ZIP: `flz_ags_db_version=2.4.0`, Tabellen `flz_ags_courses/slots/registrations` vorhanden. |
+| AG-02 | Deaktivieren/Reaktivieren: Kurs und Anmeldung erhalten. |
+| AG-04 | Adminaktion `flz_ags_save_course` mit manipuliertem Nonce → Abbruch; mit gültigem Nonce → verarbeitet. |
+| AG-06 | Privacy-Exporter liefert Anmeldedaten; Eraser löscht die Anmeldung vollständig. |
+| AG-07 | Retention default: kein Cron; aktiviert: Cron vorhanden; deaktiviert: entfernt. |
+| AG-09 | Seite `/ags/` HTTP 200, `lang="de"`, 54 Labels (45 mit `for`), 14 fieldset/legend, aria-Attribute (Details in `docs/accessibility-check-20261207.md`). |
+| AG-10 | Rollback verifiziert (DB-Backup + Symlinks). |
+
+AG-03 (parallele Doppelanmeldung) ist über `tests/registration-uniqueness-smoke.php` abgedeckt;
+ein HTTP-Level-Race gegen die Detailseite wurde in dieser Runde nicht ausgeführt (Detailseite im
+Teststand nicht angelegt).
