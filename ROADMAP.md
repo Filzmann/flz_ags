@@ -60,3 +60,22 @@ Protokoll liegt unter `docs/manual-acceptance.md`.
    bei wesentlich geändertem Code 85 Prozent erreichen.
 2. Release-Artefakt, Upgrade von der letzten ausgelieferten Version und
    Deaktivierung ohne Daten-/Funktionsverlust reproduzierbar prüfen.
+
+## Veröffentlichungsreife (zweites Vertriebsprodukt, nach Generalisierung)
+
+Marktanalyse: `docs/market-analysis/` im Parent-Workspace (Vertriebsrang 2;
+Vereinsmarkt als Zusatzsegment, Details in `06-cross-industry.md` und
+`07-swot-strategy-roadmap.md`).
+
+1. Release-Artefakt für 0.7.8 @ `06bde17` verifizieren; Zwischenstand 2026-12-06:
+   `build/pub-ready-20261206/flz_ags/` im Workspace. Abnahmeprotokoll von 0.6.2
+   auf 0.7.8 fortschreiben (AG-01…AG-10 gegen das exakte ZIP in DDEV).
+2. Generalisierung für Vereine/Bildungsträger: Schuljahr-Wechsel (KMK-Ferien hart
+   kodiert in `includes/helpers.php`) → konfigurierbarer Stichtag/Saison;
+   Jahrgänge 7–12 und Klasse-7-Pflicht → freie Zielgruppen; Klassenliste →
+   Mitgliedergruppen; Branding-Texte (Mail-Footer) neutralisieren.
+3. i18n (P2-Punkt 2: Übersetzungen laden) und DDEV-Barrierefreiheitsnachweis
+   (P2-Punkt 4) schließen.
+4. Vertriebsform: WP-Plugin für Schul-Websites plus Vereinsmarkt; Preisanker und
+   Modelle in `docs/market-analysis/04-market-economics.md`.
+5. Tag, Push, Publizieren nur mit ausdrücklicher Freigabe.
