@@ -1,6 +1,6 @@
 === FLZ AG-Verwaltung ===
 Contributors: filzmann
-Tags: clubs, activities, registration, school, ag, arbeitsgemeinschaft, signup
+Tags: clubs, activities, registration, school, ag
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
@@ -9,7 +9,7 @@ Stable tag: 0.7.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Management and registration for clubs / extracurricular activities: weekly slots, capacity, class logic, CSV import/export, confirmation mails — organization-neutral.
+Management and registration for clubs and extracurricular activities: weekly slots, capacity, CSV import/export and confirmation mails.
 
 == Description ==
 
