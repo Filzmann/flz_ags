@@ -83,3 +83,15 @@ Ablauf wie bei EST dokumentiert (ZIP-Installation, synthetische Daten, Rollback 
 AG-03 (parallele Doppelanmeldung) ist über `tests/registration-uniqueness-smoke.php` abgedeckt;
 ein HTTP-Level-Race gegen die Detailseite wurde in dieser Runde nicht ausgeführt (Detailseite im
 Teststand nicht angelegt).
+
+## Plugin Check (PCP) — 2026-12-07
+
+Offizieller Plugin Check (https://wordpress.org/plugins/plugin-check/) in DDEV (WP 7.1)
+gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_ags/second/flz_ags-0.7.8.zip`
+ausgeführt: `ddev wp plugin check flz_ags --format=json`. Ergebnis: **2 (plugin_header_invalid_requires_plugins x2 — siehe oben) ERROR(s)**.
+Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
+$wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
+(Header `flz-ags`, Code `flz_ags`), ggf. trademarked_term („wp“ im Slug
+von flz_wpdb_objects ist laut PCP erlaubt, nur Warning). Details:
+`docs/wordpress-org-veroeffentlichung.md` im Workspace.
+
