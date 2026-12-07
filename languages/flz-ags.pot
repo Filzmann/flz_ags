@@ -1,0 +1,110 @@
+# Copyright (C) 2026 Tagore-Gymnasium / Simon
+# This file is distributed under the same license as the FLZ AG-Verwaltung plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: FLZ AG-Verwaltung 0.7.8\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/flz_ags\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-07T08:20:08+01:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: flz-ags\n"
+
+#. Plugin Name of the plugin
+#: flz_ags.php
+msgid "FLZ AG-Verwaltung"
+msgstr ""
+
+#. Description of the plugin
+#: flz_ags.php
+msgid "Verwaltung und Anmeldung für Arbeitsgemeinschaften mit Schuljahr, Vorschaubildern, wöchentlichen Slots, Klassenlogik, Demo-Setup sowie CSV-Import und -Export."
+msgstr ""
+
+#. Author of the plugin
+#: flz_ags.php
+msgid "Tagore-Gymnasium / Simon"
+msgstr ""
+
+#: flz_ags.php:101
+msgid "Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt."
+msgstr ""
+
+#: includes/class-flz-ags.php:183
+#: includes/class-flz-ags.php:207
+msgid "Keine Berechtigung."
+msgstr ""
+
+#: includes/class-flz-ags.php:577
+msgid "Der Titel ist erforderlich."
+msgstr ""
+
+#: includes/class-flz-ags.php:1243
+msgid "Der Bestätigungslink ist ungültig."
+msgstr ""
+
+#: includes/class-flz-ags.php:1663
+#: includes/class-flz-ags.php:1752
+msgid "Ungültige Anfrage."
+msgstr ""
+
+#: includes/class-flz-ags.php:1883
+#: includes/class-flz-ags.php:2259
+msgid "Ungültige CSV-Aktion."
+msgstr ""
+
+#: includes/class-flz-ags.php:2201
+msgid "Bitte bestätigen Sie die dauerhafte Löschung alter Anmeldungen."
+msgstr ""
+
+#: includes/helpers.php:65
+msgid "Die interne Weiterleitung ist fehlgeschlagen."
+msgstr ""
+
+#: includes/privacy.php:11
+#: includes/privacy.php:21
+msgid "FLZ AG-Anmeldungen"
+msgstr ""
+
+#: includes/privacy.php:41
+msgid "AG-Anmeldungen"
+msgstr ""
+
+#: includes/privacy.php:44
+msgid "Schuljahr"
+msgstr ""
+
+#: includes/privacy.php:45
+msgid "Klasse"
+msgstr ""
+
+#: includes/privacy.php:46
+msgid "Vorname"
+msgstr ""
+
+#: includes/privacy.php:47
+msgid "Nachname"
+msgstr ""
+
+#: includes/privacy.php:48
+msgid "E-Mail"
+msgstr ""
+
+#: includes/privacy.php:49
+msgid "Status"
+msgstr ""
+
+#: includes/privacy.php:50
+msgid "Anmeldedatum"
+msgstr ""
+
+#: includes/privacy.php:51
+msgid "Widerruf"
+msgstr ""
+
+#: includes/privacy.php:88
+msgid "Eine AG-Anmeldung konnte nicht sicher gelöscht werden."
+msgstr ""

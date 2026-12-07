@@ -45,6 +45,12 @@ function flz_ags_dependency_notice(): void
     });
 }
 
+function flz_ags_load_textdomain(): void
+{
+    load_plugin_textdomain('flz-ags', false, dirname(plugin_basename(FLZ_AGS_FILE)) . '/languages');
+}
+add_action('init', 'flz_ags_load_textdomain', 1);
+
 function flz_ags_bootstrap(): bool
 {
     static $loaded = false;
