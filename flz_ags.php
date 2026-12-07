@@ -6,7 +6,7 @@
  * Author: Filzmann
  * License: GPLv2 or later
  * Text Domain: flz-ags
- * Requires Plugins: flz_db_objects, flz_ui_components
+ * Requires Plugins: flz-db-objects, flz-ui-components
  * Requires at least: 6.5
  * Requires PHP: 8.1
  */
