@@ -24,13 +24,12 @@ Features:
 * WordPress privacy exporter/eraser; opt-in retention cleanup
 * Data-minimal: name, class, email of the student/parent
 
-Dependencies: `flz_db_objects` and `flz_ui_components` must be installed and active (available in the directory or as a bundle download).
+Dependencies: none — the plugin is self-contained. The shared libraries it uses (`flz_db_objects`, `flz_ui_components`) are bundled as vendored copies under `lib/` and load automatically; no other plugin needs to be installed or active.
 
 == Installation ==
 
-1. Install and activate `flz_db_objects` and `flz_ui_components`.
-2. Install and activate FLZ AG-Verwaltung.
-3. Configure school year and classes in the admin; create pages with the shortcodes.
+1. Install and activate FLZ AG-Verwaltung.
+2. Configure school year and classes in the admin; create pages with the shortcodes.
 
 == Changelog ==
 
