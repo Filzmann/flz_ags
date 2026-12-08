@@ -23,6 +23,10 @@ function plugin_dir_url( string $file ): string {
 	return 'https://example.test/plugins/' . basename( dirname( $file ) ) . '/';
 }
 
+function plugins_url( string $path = '' ): string {
+	return 'https://example.test/plugins/' . ltrim( $path, '/' );
+}
+
 require dirname( __DIR__ ) . '/lib/loader.php';
 
 $failures = array();
@@ -41,6 +45,10 @@ if ( ! function_exists( 'flz_db_objects_csv_safe_cell' ) ) {
 }
 if ( ! defined( 'FLZ_UI_COMPONENTS_VERSION' ) || ! function_exists( 'flz_ui' ) || ! class_exists( 'Flz_Ui_Components_Renderer', false ) ) {
 	$failures[] = 'Vendored flz_ui_components wurde nicht geladen.';
+}
+
+if ( FLZ_UI_COMPONENTS_URL !== 'https://example.test/plugins/flz_ags/lib/flz_ui_components/' ) {
+	$failures[] = 'FLZ_UI_COMPONENTS_URL zeigt nicht auf die vendored Kopie im eigenen Plugin.';
 }
 
 if ( $failures ) {

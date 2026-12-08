@@ -1,6 +1,6 @@
 <?php
 /**
- * Vendored Shared-Libraries dieses Fachplugins.
+ * Vendored Shared-Libraries dieses Fachplugins (flz_ags).
  *
  * Lädt flz_db_objects und flz_ui_components aus lib/, sofern nicht bereits eine
  * andere Kopie aktiv ist (Standalone-Plugin oder anderes Fachplugin). Die
@@ -19,5 +19,11 @@ if ( ! defined( 'FLZ_DB_OBJECTS_VERSION' ) ) {
 
 if ( ! defined( 'FLZ_UI_COMPONENTS_VERSION' ) ) {
 	define( 'FLZ_UI_COMPONENTS_EMBEDDED', true );
+	// Asset-URL vorab definieren: plugins_url() mit Consumer-Slug statt
+	// plugin_dir_url(__FILE__) im Lib-Hauptfile — so bleibt die URL auch bei
+	// Symlink + Opcache (DDEV-Dev) korrekt, wo __FILE__ auf den Realpath zeigt.
+	if ( ! defined( 'FLZ_UI_COMPONENTS_URL' ) ) {
+		define( 'FLZ_UI_COMPONENTS_URL', plugins_url( 'flz_ags/lib/flz_ui_components/' ) );
+	}
 	require_once __DIR__ . '/flz_ui_components/flz_ui_components.php';
 }
