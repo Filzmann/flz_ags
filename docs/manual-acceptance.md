@@ -94,13 +94,13 @@ $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mis
 (Header `flz-ags`, Code `flz_ags`), nach dem Rename flz_wpdb_objects → flz_db_objects (2026-12-07) auch ohne trademarked_term. Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 
-## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08; readme.txt-Korrektur nachgezogen, ZIP neu gebaut und erneut PCP-geprueft: 0 ERRORs, Seiten 200)
+## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08; readme.txt-Korrektur nachgezogen, ZIP neu gebaut und erneut PCP-geprueft: 0 ERRORs / 0 WARNINGs (Textdomain vereinheitlicht), Seiten 200)
 
 Umgebung: `tagore-local` (DDEV, WordPress 7.1, PHP 8.3, MariaDB 10.11, Mailpit) im sauberen
 Ausgangszustand: DB-Backup als Rückbaupunkt, alle sechs FLZ-Symlinks temporär entfernt,
 die drei Fachplugin-ZIPs frisch nach `wp-content/plugins/` entpackt und aktiviert.
-Artefakt: `build/pub-ready-20261208/flz_ags/first/flz_ags-0.7.8.zip`, Commit `537acb96ea38b129f0adac4e2903f36785ca551b`,
-SHA-256 `d10c4f843c53cc7aaa413be08aed3afe95c6d2fb3a2eef5410ed4942b45cc23d` (gegen `SHA256SUMS` geprüft; zwei Bauten bytegleich; genau eine Wurzel;
+Artefakt: `build/pub-ready-20261208/flz_ags/first/flz_ags-0.7.8.zip`, Commit `27f30c7088ed654c5fd397d13426fa6ae8c137c0`,
+SHA-256 `9688aaab46402f2ea62af58460d72fc254c160ebeca30ed55a075adbc0f1dcfa` (gegen `SHA256SUMS` geprüft; zwei Bauten bytegleich; genau eine Wurzel;
 38 vendored `lib/`-Dateien gepackt; kein `Requires Plugins`; nur das Hauptfile mit `Plugin Name:`).
 
 Vendoring-Nachweise (neu gegenüber 2026-12-07): `*_dependencies_available()` true ohne
