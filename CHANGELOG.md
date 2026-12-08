@@ -5,6 +5,9 @@ Ein Datum wird erst bei einer tatsächlichen Veröffentlichung ergänzt.
 
 ## Unreleased
 
+- Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
+  unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
+  das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
 ## 0.7.8
 
 - AG-Anmeldungen werden per Link bestätigt; vorgemerkte Plätze bleiben bis

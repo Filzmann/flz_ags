@@ -6,12 +6,16 @@
  * Author: Filzmann
  * License: GPLv2 or later
  * Text Domain: flz-ags
- * Requires Plugins: flz-db-objects, flz-ui-components
  * Requires at least: 6.5
  * Requires PHP: 8.1
  */
 
 defined('ABSPATH') || exit;
+
+// Vendored Shared-Libraries (flz_db_objects, flz_ui_components) aus lib/ laden,
+// sofern nicht bereits eine andere Kopie aktiv ist. Self-contained: kein
+// Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
+require_once __DIR__ . '/lib/loader.php';
 
 define('FLZ_AGS_VERSION', '0.7.8');
 define('FLZ_AGS_DB_VERSION', '2.4.0');

@@ -5,10 +5,16 @@ AG-Angebote, Schuljahre, Slots und Anmeldungen. Personenbezogene Daten,
 Klassenlogik, Kapazität, CSV, E-Mail, Seitenanlage, Berechtigungen und
 Schemaänderungen sind Risikogrenzen.
 
-Harte Abhängigkeiten sind die öffentlichen, versionierten Verträge von
-`flz_db_objects` und `flz_ui_components`. Der Header `Requires Plugins` wird
-durch defensive Klassen-/Funktions-/Versionsprüfungen ergänzt. Interne Dateien
-anderer Repositories werden nie direkt eingebunden.
+Die öffentlichen, versionierten Verträge von `flz_db_objects` und
+`flz_ui_components` werden als vendored Kopien unter `lib/` mitgeführt
+(kanonische Quellen: `repositories/flz_db_objects` und
+`repositories/flz_ui_components`; Sync über `scripts/sync-vendored-libs`,
+Drift-Check über `tests/check-vendored-libs-sync.sh`). `lib/loader.php` lädt sie
+nur, wenn nicht bereits eine andere Kopie aktiv ist; die defensiven
+Klassen-/Funktions-/Versionsprüfungen bleiben bestehen. Ein
+`Requires Plugins`-Header wird bewusst nicht gesetzt — die Shared-Slugs werden
+nicht ins wordpress.org-Verzeichnis eingereicht (Ablehnung 2026-12-07). Interne
+Dateien anderer Repositories werden nie direkt eingebunden.
 
 - Admin/AJAX prüfen engste Capability und Nonce; öffentliche Anmeldung prüft
   Nonce, Objektbezug, Klasse, Slot, Duplikat und Kapazität serverseitig.
