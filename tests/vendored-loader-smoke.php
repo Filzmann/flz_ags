@@ -51,6 +51,13 @@ if ( FLZ_UI_COMPONENTS_URL !== 'https://example.test/plugins/flz_ags/lib/flz_ui_
 	$failures[] = 'FLZ_UI_COMPONENTS_URL zeigt nicht auf die vendored Kopie im eigenen Plugin.';
 }
 
+// Regression: Der Loader darf den Consumer-Slug nicht hartkodieren — auf
+// wordpress.org liegt das Plugin unter dem Hyphen-Slug (flz-ags).
+$loader_src = file_get_contents( dirname( __DIR__ ) . '/lib/loader.php' );
+if ( false === strpos( (string) $loader_src, 'basename( dirname( __DIR__ ) )' ) ) {
+	$failures[] = 'Loader hartkodiert den Consumer-Slug — Asset-URLs brechen unter dem Hyphen-Slug auf wordpress.org.';
+}
+
 if ( $failures ) {
 	throw new RuntimeException( implode( ' ', $failures ) );
 }
