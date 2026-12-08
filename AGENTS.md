@@ -1,6 +1,6 @@
 # Regeln für flz_ags
 
-Dieses Repository enthält ausschließlich das Fachplugin `flz_ags`. Es verwaltet
+Dieses Repository enthält ausschließlich das Fachplugin `flz-ags`. Es verwaltet
 AG-Angebote, Schuljahre, Slots und Anmeldungen. Personenbezogene Daten,
 Klassenlogik, Kapazität, CSV, E-Mail, Seitenanlage, Berechtigungen und
 Schemaänderungen sind Risikogrenzen.

@@ -27,8 +27,8 @@ if (!preg_match('/function\s+flz_ags_load_textdomain\s*\(/', $main)) {
 if (!preg_match("/add_action\(\s*'init'[^;]*flz_ags_load_textdomain/s", $main)) {
 	throw new RuntimeException('Der Textdomain-Loader ist nicht an init registriert (JIT-Loading ab WP 6.7).');
 }
-if (!preg_match("/load_plugin_textdomain\(\s*'flz_ags'.*languages/s", $main)) {
-	throw new RuntimeException('load_plugin_textdomain() lädt nicht die Domain flz_ags aus /languages.');
+if (!preg_match("/load_plugin_textdomain\(\s*'flz-ags'.*languages/s", $main)) {
+	throw new RuntimeException('load_plugin_textdomain() lädt nicht die Domain flz-ags aus /languages.');
 }
 
 echo "OK: flz_ags i18n contract smoke\n";

@@ -27,7 +27,7 @@ function flz_ui_components_register_admin_demo_page(): void
 function flz_ui_components_render_admin_demo_page(): void
 {
     if (!current_user_can('manage_options')) {
-        wp_die(esc_html__('Du hast keine Berechtigung, diese Seite aufzurufen.', 'flz_ui_components'));
+        wp_die(esc_html__('Du hast keine Berechtigung, diese Seite aufzurufen.', 'flz-ags'));
     }
 
     $renderer = flz_ui();
@@ -45,8 +45,8 @@ function flz_ui_components_render_admin_demo_page(): void
     }
 
     echo '<div class="wrap flz-ui-demo">';
-    echo '<h1>' . esc_html__('FLZ UI Components', 'flz_ui_components') . '</h1>';
-    echo '<p class="flz-ui-demo__intro">' . esc_html__('Gemeinsame, zentral änderbare UI-Bausteine für WordPress-Plugins. Die Seite dient als lebende Referenz für Templates und Scripts.', 'flz_ui_components') . '</p>';
+    echo '<h1>' . esc_html__('FLZ UI Components', 'flz-ags') . '</h1>';
+    echo '<p class="flz-ui-demo__intro">' . esc_html__('Gemeinsame, zentral änderbare UI-Bausteine für WordPress-Plugins. Die Seite dient als lebende Referenz für Templates und Scripts.', 'flz-ags') . '</p>';
 
     if ($submitted && $result instanceof Flz_Ui_Components_Validation_Result) {
         if ($result->is_valid()) {
@@ -192,8 +192,8 @@ function flz_ui_components_demo_schema(): array
 function flz_ui_components_demo_render_buttons(Flz_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Buttons und Icon-Buttons', 'flz_ui_components') . '</h2>';
-    echo '<p>' . esc_html__('Icon-Buttons sind standardmäßig icon-only. Der funktionale Alt-Text beschreibt die Aktion; der Titel wird nur beim Hover sichtbar.', 'flz_ui_components') . '</p>';
+    echo '<h2>' . esc_html__('Buttons und Icon-Buttons', 'flz-ags') . '</h2>';
+    echo '<p>' . esc_html__('Icon-Buttons sind standardmäßig icon-only. Der funktionale Alt-Text beschreibt die Aktion; der Titel wird nur beim Hover sichtbar.', 'flz-ags') . '</p>';
     echo '<div class="flz-ui-demo__row">';
     echo $renderer->button_new(array('label' => 'Neu anlegen')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
     echo $renderer->button_save(array('label' => 'Speichern')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
@@ -215,7 +215,7 @@ function flz_ui_components_demo_render_buttons(Flz_Ui_Components_Renderer $rende
 function flz_ui_components_demo_render_notices(Flz_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Notices', 'flz_ui_components') . '</h2>';
+    echo '<h2>' . esc_html__('Notices', 'flz-ags') . '</h2>';
     echo $renderer->notice('Info-Hinweis: ruhig, sichtbar, ohne Alarmismus.', 'info'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice.
     echo $renderer->notice('Erfolg: Die Aktion wurde verarbeitet.', 'success'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice.
     echo $renderer->notice('Fehler: Diese Meldung kann direkt aus der Validierung kommen.', 'error'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice.
@@ -228,8 +228,8 @@ function flz_ui_components_demo_render_notices(Flz_Ui_Components_Renderer $rende
 function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Verbundkomponenten', 'flz_ui_components') . '</h2>';
-    echo '<p>' . esc_html__('CSV-Panel, Aktionsformular, Floating-Panel, Feld-Matrix und Karten setzen sich aus den bestehenden Feldern und Buttons zusammen.', 'flz_ui_components') . '</p>';
+    echo '<h2>' . esc_html__('Verbundkomponenten', 'flz-ags') . '</h2>';
+    echo '<p>' . esc_html__('CSV-Panel, Aktionsformular, Floating-Panel, Feld-Matrix und Karten setzen sich aus den bestehenden Feldern und Buttons zusammen.', 'flz-ags') . '</p>';
 
     echo '<div class="flz-ui-demo__row">';
     echo $renderer->action_form_button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
@@ -249,7 +249,7 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
             'title'        => 'Floating-Panel',
             'description'  => 'Demo für lange Frontend-Seiten: Der Button bleibt erreichbar und öffnet ein ruhiges Panel.',
             'button_label' => 'Demo-Panel öffnen',
-            'content'      => '<p>' . esc_html__('Hier könnte ein Formular stehen. Auf Mobilgeräten wird daraus ein Bottom-Sheet.', 'flz_ui_components') . '</p>',
+            'content'      => '<p>' . esc_html__('Hier könnte ein Formular stehen. Auf Mobilgeräten wird daraus ein Bottom-Sheet.', 'flz-ags') . '</p>',
         )
     );
 
@@ -272,8 +272,8 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
         )
     );
 
-    echo '<h3>' . esc_html__('Field Matrix', 'flz_ui_components') . '</h3>';
-    echo '<p>' . esc_html__('Die Matrix rendert eine erste Zeile und ergänzt per Plus-Button weitere leere Zeilen.', 'flz_ui_components') . '</p>';
+    echo '<h3>' . esc_html__('Field Matrix', 'flz-ags') . '</h3>';
+    echo '<p>' . esc_html__('Die Matrix rendert eine erste Zeile und ergänzt per Plus-Button weitere leere Zeilen.', 'flz-ags') . '</p>';
     echo $renderer->field_matrix( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
         array(
             'id'        => 'flz-ui-demo-matrix',
@@ -291,8 +291,8 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
         )
     );
 
-    echo '<h3>' . esc_html__('Cards', 'flz_ui_components') . '</h3>';
-    echo '<p>' . esc_html__('Die Karten orientieren sich an den ruhigen News-Kacheln der Website: Bild, Titel, Kurztext, Metadaten und klare Aktionen.', 'flz_ui_components') . '</p>';
+    echo '<h3>' . esc_html__('Cards', 'flz-ags') . '</h3>';
+    echo '<p>' . esc_html__('Die Karten orientieren sich an den ruhigen News-Kacheln der Website: Bild, Titel, Kurztext, Metadaten und klare Aktionen.', 'flz-ags') . '</p>';
     echo '<div class="flz-ui-card-grid">';
     echo $renderer->card( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Karte.
         array(
@@ -395,13 +395,13 @@ function flz_ui_components_demo_render_editable_rows(Flz_Ui_Components_Renderer 
     );
 
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Editable Rows', 'flz_ui_components') . '</h2>';
-    echo '<p>' . esc_html__('Der Edit-Button macht Tabellenzellen direkt bearbeitbar. Zusätzliche Detailfelder können in einer zweiten Zeile erscheinen; der Neu-Button blendet eine leere Einfügezeile ein.', 'flz_ui_components') . '</p>';
+    echo '<h2>' . esc_html__('Editable Rows', 'flz-ags') . '</h2>';
+    echo '<p>' . esc_html__('Der Edit-Button macht Tabellenzellen direkt bearbeitbar. Zusätzliche Detailfelder können in einer zweiten Zeile erscheinen; der Neu-Button blendet eine leere Einfügezeile ein.', 'flz-ags') . '</p>';
     echo '<p>';
     echo $renderer->button_new(array('label' => 'Neue Demo-Zeile anlegen', 'attrs' => array('data-flz-ui-show-new-row' => 'flz-ui-demo-editable-new'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
     echo '</p>';
     echo '<table class="widefat striped">';
-    echo '<thead><tr><th>' . esc_html__('Titel', 'flz_ui_components') . '</th><th>' . esc_html__('Datum', 'flz_ui_components') . '</th><th>' . esc_html__('Status', 'flz_ui_components') . '</th><th>' . esc_html__('Aktionen', 'flz_ui_components') . '</th></tr></thead>';
+    echo '<thead><tr><th>' . esc_html__('Titel', 'flz-ags') . '</th><th>' . esc_html__('Datum', 'flz-ags') . '</th><th>' . esc_html__('Status', 'flz-ags') . '</th><th>' . esc_html__('Aktionen', 'flz-ags') . '</th></tr></thead>';
     echo '<tbody>';
     echo $demo_new_row; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile.
     echo $demo_existing_row; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile.
@@ -420,9 +420,9 @@ function flz_ui_components_demo_render_form(Flz_Ui_Components_Renderer $renderer
     $action_url = esc_url(menu_page_url('flz-ui-components', false));
 
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Formularfelder und Validierung', 'flz_ui_components') . '</h2>';
-    echo '<p>' . esc_html__('Die Demo validiert serverseitig. Einfach ein Pflichtfeld leeren oder eine falsche E-Mail testen. Sichtbare Datumswerte werden im Projekt einheitlich als TT.MM.JJ ausgegeben.', 'flz_ui_components') . '</p>';
-    echo '<p><strong>' . esc_html__('Heute formatiert:', 'flz_ui_components') . '</strong> ' . esc_html(flz_ui_format_date(time())) . '</p>';
+    echo '<h2>' . esc_html__('Formularfelder und Validierung', 'flz-ags') . '</h2>';
+    echo '<p>' . esc_html__('Die Demo validiert serverseitig. Einfach ein Pflichtfeld leeren oder eine falsche E-Mail testen. Sichtbare Datumswerte werden im Projekt einheitlich als TT.MM.JJ ausgegeben.', 'flz-ags') . '</p>';
+    echo '<p><strong>' . esc_html__('Heute formatiert:', 'flz-ags') . '</strong> ' . esc_html(flz_ui_format_date(time())) . '</p>';
 
     $form_start = $renderer->form_start(
         array(
@@ -469,8 +469,8 @@ function flz_ui_components_demo_render_form(Flz_Ui_Components_Renderer $renderer
 function flz_ui_components_demo_render_script_reference(): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Script-API', 'flz_ui_components') . '</h2>';
-    echo '<p>' . esc_html__('Auch in JavaScript müssen grafische Icons einen Alternativtext erhalten.', 'flz_ui_components') . '</p>';
+    echo '<h2>' . esc_html__('Script-API', 'flz-ags') . '</h2>';
+    echo '<p>' . esc_html__('Auch in JavaScript müssen grafische Icons einen Alternativtext erhalten.', 'flz-ags') . '</p>';
     echo '<pre class="flz-ui-demo__code"><code>';
     echo esc_html(
         "const button = window.flzUi.createButton({\n"

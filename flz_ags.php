@@ -52,7 +52,7 @@ function flz_ags_dependency_notice(): void
 
 function flz_ags_load_textdomain(): void
 {
-    load_plugin_textdomain('flz_ags', false, dirname(plugin_basename(FLZ_AGS_FILE)) . '/languages');
+    load_plugin_textdomain('flz-ags', false, dirname(plugin_basename(FLZ_AGS_FILE)) . '/languages');
 }
 add_action('init', 'flz_ags_load_textdomain', 1);
 
@@ -104,7 +104,7 @@ function flz_ags_bootstrap(): bool
 function flz_ags_activate_plugin(): void
 {
     if (!flz_ags_bootstrap()) {
-        wp_die(esc_html__('Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt.', 'flz_ags'));
+        wp_die(esc_html__('Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt.', 'flz-ags'));
     }
     flz_ags_activate();
 }
