@@ -1,6 +1,7 @@
 <?php
 
 function wp_generate_uuid4(): string { return '550e8400-e29b-41d4-a716-446655440000'; }
+function esc_sql( $value ) { return $value; }
 
 if ( PHP_SAPI !== 'cli' ) {
 	http_response_code( 404 );
@@ -34,6 +35,8 @@ final class FlzAgsFakeWpdb {
 	public string $last_query = '';
 
 	public function prepare( string $query, ...$values ): string {
+		// esc_sql-Stub für die geladene flz_db_objects-Kopie.
+
 		return $query;
 	}
 

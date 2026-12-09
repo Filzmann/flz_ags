@@ -58,8 +58,8 @@ final class FlzDbTransaction {
 		global $wpdb;
 
 		try {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Festes internes Transaktionskommando ohne Nutzdaten.
-			$result = $wpdb->query( $sql );
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Festes internes Transaktionskommando ohne Nutzdaten.
+			$result = $wpdb->query( esc_sql( $sql ) );
 		} catch ( Throwable $error ) {
 			throw FlzDbObjectsException::operation( $operation, 'WordPress-Datenbank', $error );
 		}

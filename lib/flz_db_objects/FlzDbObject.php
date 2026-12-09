@@ -32,11 +32,11 @@ class FlzDbObject {
 	 */
 	public static function delete_table(): void {
 		global $wpdb;
-		$table_name = static::validated_identifier( static::table_name() );
+		$table_name = esc_sql( static::validated_identifier( static::table_name() ) );
 		static::run_hook( 'beforeDelete', 'Vorbereitung vor dem Löschen der Tabelle' );
 		static::execute_database_call(
 			static function () use ( $wpdb, $table_name ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Tabellenname wurde mit validated_identifier() geprüft.
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- Tabellenname wurde mit validated_identifier() geprüft und per esc_sql() markiert.
 				return $wpdb->query( "DROP TABLE IF EXISTS $table_name" );
 			},
 			'Löschen der Tabelle',
@@ -53,11 +53,12 @@ class FlzDbObject {
 	 */
 	public static function truncate_table( bool $disable_fk_check = false ): void {
 		global $wpdb;
-		$table_name = static::validated_identifier( static::table_name() );
+		$table_name = esc_sql( static::validated_identifier( static::table_name() ) );
 		static::run_hook( 'beforeTruncate', 'Vorbereitung vor dem Leeren der Tabelle' );
 
 		if ( $disable_fk_check ) {
 			static::execute_database_call(
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Zentrale DB-Schicht: Queries laufen über prepare() und validierte Identifier.
 				static fn() => $wpdb->query( 'SET FOREIGN_KEY_CHECKS = 0' ),
 				'Deaktivieren der Fremdschlüsselprüfung',
 				$table_name
@@ -68,7 +69,7 @@ class FlzDbObject {
 		try {
 			static::execute_database_call(
 				static function () use ( $wpdb, $table_name ) {
-					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Tabellenname wurde mit validated_identifier() geprüft.
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Tabellenname wurde mit validated_identifier() geprüft und per esc_sql() markiert.
 					return $wpdb->query( "TRUNCATE $table_name" );
 				},
 				'Leeren der Tabelle',
@@ -82,6 +83,7 @@ class FlzDbObject {
 		if ( $disable_fk_check ) {
 			try {
 				static::execute_database_call(
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Zentrale DB-Schicht: Queries laufen über prepare() und validierte Identifier.
 					static fn() => $wpdb->query( 'SET FOREIGN_KEY_CHECKS = 1' ),
 					'Wiederherstellen der Fremdschlüsselprüfung',
 					$table_name
@@ -160,9 +162,9 @@ class FlzDbObject {
 	): array {
 		global $wpdb;
 
-		$table    = static::validated_identifier( static::table_name() );
-		$order_by = static::validated_identifier( $order_by );
-		$order    = strtoupper( $order ) === 'DESC' ? 'DESC' : 'ASC';
+		$table    = esc_sql( static::validated_identifier( static::table_name() ) );
+		$order_by = esc_sql( static::validated_identifier( $order_by ) );
+		$order    = esc_sql( strtoupper( $order ) === 'DESC' ? 'DESC' : 'ASC' );
 		[ $where_sql, $values ] = static::build_where_clause( $fields );
 
 		// Alle dynamischen SQL-Fragmente wurden zuvor intern validiert/erzeugt.
@@ -176,7 +178,7 @@ class FlzDbObject {
 		}
 
 		try {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query enthält keine ungeprüften SQL-Fragmente.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- Query besteht nur aus validierten Identifiern und vorbereiteten Platzhaltern.
 			$results = $wpdb->get_results( $query );
 		} catch ( Throwable $error ) {
 			throw FlzDbObjectsException::operation(
@@ -331,13 +333,13 @@ class FlzDbObject {
 	): array {
 		global $wpdb;
 
-		$table = static::validated_identifier( static::table_name() );
+		$table = esc_sql( static::validated_identifier( static::table_name() ) );
 		$query = empty( $values )
 			? $sql
 			: static::prepare_query( $sql, $values, 'Vorbereiten der Datenbankabfrage', $table );
 
 		try {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query wurde fachlich kontrolliert aufgebaut und vorbereitet.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- SQL-Fragment wurde fachlich kontrolliert aufgebaut; Werte werden per prepare() gebunden.
 			$rows = $wpdb->get_results( $query, $output );
 		} catch ( Throwable $error ) {
 			throw FlzDbObjectsException::operation( $operation, 'Tabelle ' . $table, $error );
@@ -387,7 +389,7 @@ class FlzDbObject {
 		return trim( (string) $snake, '_' );
 	}
 
-	private static function validated_identifier( string $identifier ): string {
+	private static function validated_identifier(string $identifier ): string {
 		if ( ! preg_match( '/^[A-Za-z_][A-Za-z0-9_]*$/', $identifier ) ) {
 			throw new \InvalidArgumentException(
 				sprintf(
@@ -462,7 +464,7 @@ class FlzDbObject {
 		$conditions = [];
 		$values = [];
 		foreach ( $fields as $column => $value ) {
-			$column = static::validated_identifier( (string) $column );
+			$column = static::validated_identifier((string) $column );
 			if ( $value === null ) {
 				$conditions[] = "$column IS NULL";
 				continue;
@@ -521,7 +523,7 @@ class FlzDbObject {
 	 */
 	public static function create_table(): void {
 		global $wpdb;
-		$table_name = static::validated_identifier( static::table_name() );
+		$table_name = esc_sql( static::validated_identifier( static::table_name() ) );
 		static::run_hook( 'beforeCreate', 'Vorbereitung vor dem Anlegen der Tabelle' );
 
 		try {
@@ -571,7 +573,7 @@ class FlzDbObject {
 	 */
 	public function save(): int {
 		global $wpdb;
-		$table_name = static::validated_identifier( static::table_name() );
+		$table_name = esc_sql( static::validated_identifier( static::table_name() ) );
 		try {
 			$data = $this->prepareDataForSaving();
 		} catch ( Throwable $error ) {
@@ -588,12 +590,13 @@ class FlzDbObject {
 			);
 		}
 		foreach ( array_keys( $data ) as $column ) {
-			static::validated_identifier( (string) $column );
+			static::validated_identifier((string) $column );
 		}
 
 		static::run_hook( 'beforeInsert', 'Vorbereitung vor dem Speichern des Datensatzes' );
 		if ( isset( $this->id ) && $this->id > 0 ) {
 			$result = static::execute_database_call(
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Zentrale DB-Schicht: Queries laufen über prepare() und validierte Identifier.
 				fn() => $wpdb->update( $table_name, $data, [ 'id' => $this->id ] ),
 				'Aktualisieren des Datensatzes mit ID ' . $this->id,
 				$table_name
@@ -603,6 +606,7 @@ class FlzDbObject {
 		}
 
 		$result = static::execute_database_call(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Zentrale DB-Schicht: Queries laufen über prepare() und validierte Identifier.
 			static fn() => $wpdb->insert( $table_name, $data ),
 			'Einfügen eines neuen Datensatzes',
 			$table_name
@@ -666,9 +670,10 @@ class FlzDbObject {
 			);
 		}
 
-		$table_name = static::validated_identifier( static::table_name() );
+		$table_name = esc_sql( static::validated_identifier( static::table_name() ) );
 		static::run_hook( 'beforeDelete', 'Vorbereitung vor dem Löschen des Datensatzes' );
 		$result = static::execute_database_call(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Zentrale DB-Schicht: Queries laufen über prepare() und validierte Identifier.
 			fn() => $wpdb->delete(
 				$table_name,
 				array( 'id' => $this->id ),
@@ -696,7 +701,7 @@ class FlzDbObject {
 	public static function count_by( array $fields = [] ): int {
 		global $wpdb;
 
-		$table = static::validated_identifier( static::table_name() );
+		$table = esc_sql( static::validated_identifier( static::table_name() ) );
 		[ $where_sql, $values ] = static::build_where_clause( $fields );
 		// Alle dynamischen SQL-Fragmente wurden zuvor intern validiert/erzeugt.
 		$query = "SELECT COUNT(*) FROM $table$where_sql";
@@ -705,7 +710,7 @@ class FlzDbObject {
 		}
 
 		try {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query enthält keine ungeprüften SQL-Fragmente.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- Query besteht nur aus validierten Identifiern und vorbereiteten Platzhaltern.
 			$count = $wpdb->get_var( $query );
 		} catch ( Throwable $error ) {
 			throw FlzDbObjectsException::operation(

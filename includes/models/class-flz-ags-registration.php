@@ -100,7 +100,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
         $status_sql = 'all' === $status ? '' : ' AND r.status = %s';
         $values = 'all' === $status ? array($school_year) : array($school_year, $status);
         $sql = 'SELECT r.*, c.title, c.slug, s.weekday, s.start_time, s.end_time, s.room '
-            . 'FROM ' . static::table_name() . ' r '
+            . 'FROM ' . esc_sql( static::table_name() ) . ' r '
             . 'INNER JOIN ' . FLZ_AGS_Course::table_name() . ' c ON c.id = r.course_id '
             . 'INNER JOIN ' . FLZ_AGS_Slot::table_name() . ' s ON s.id = r.slot_id '
             . 'WHERE r.school_year = %s' . $status_sql . ' ORDER BY ' . $order_sql;
@@ -116,7 +116,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
     public static function find_for_leader(string $school_year, int $leader_user_id): array
     {
         $sql = 'SELECT r.*, c.title, c.slug, s.weekday, s.start_time, s.end_time, s.room '
-            . 'FROM ' . static::table_name() . ' r '
+            . 'FROM ' . esc_sql( static::table_name() ) . ' r '
             . 'INNER JOIN ' . FLZ_AGS_Course::table_name() . ' c ON c.id = r.course_id '
             . 'INNER JOIN ' . FLZ_AGS_Slot::table_name() . ' s ON s.id = r.slot_id '
             . 'WHERE r.school_year = %s AND c.leader_user_id = %d '
@@ -126,7 +126,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
 
     public static function find_backup_match(array $data): ?self
     {
-        $sql = 'SELECT * FROM ' . static::table_name()
+        $sql = 'SELECT * FROM ' . esc_sql( static::table_name() )
             . ' WHERE school_year = %s AND course_id = %d AND slot_id = %d AND class_name = %s'
             . ' AND student_first_name = %s AND student_last_name = %s AND created_at = %s'
             . ' ORDER BY id ASC LIMIT 2';
@@ -147,7 +147,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
 
     public static function find_active_for_student(string $school_year, string $class_name, string $first_name, string $last_name): ?self
     {
-        $sql = 'SELECT * FROM ' . static::table_name()
+        $sql = 'SELECT * FROM ' . esc_sql( static::table_name() )
             . ' WHERE school_year = %s AND class_name = %s AND student_first_name = %s'
             . ' AND student_last_name = %s AND status = \'active\' ORDER BY id ASC LIMIT 1';
         $models = static::query_models(
@@ -160,7 +160,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
 
     public static function find_active_for_student_in_course(string $school_year, int $course_id, string $class_name, string $first_name, string $last_name): ?self
     {
-        $sql = 'SELECT * FROM ' . static::table_name()
+        $sql = 'SELECT * FROM ' . esc_sql( static::table_name() )
             . ' WHERE school_year = %s AND course_id = %d AND class_name = %s AND student_first_name = %s'
             . ' AND student_last_name = %s AND status = \'active\' ORDER BY id ASC LIMIT 1';
         $models = static::query_models(
@@ -174,7 +174,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
     /** @return array<int,self> */
     public static function find_created_before(string $cutoff): array
     {
-        $sql = 'SELECT * FROM ' . static::table_name()
+        $sql = 'SELECT * FROM ' . esc_sql( static::table_name() )
             . ' WHERE created_at < %s ORDER BY created_at ASC, id ASC';
         return static::query_models($sql, array($cutoff), 'Laden abgelaufener AG-Anmeldungen');
     }
@@ -182,28 +182,28 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
     public static function count_reserved_for_slot(int $slot_id): int
     {
         global $wpdb;
-        $sql = 'SELECT COUNT(*) FROM ' . static::table_name() . " WHERE slot_id = %d AND status = 'active'";
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Der Wert wird unmittelbar über prepare() gebunden.
+        $sql = 'SELECT COUNT(*) FROM ' . esc_sql( static::table_name() ) . " WHERE slot_id = %d AND status = 'active'";
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Der Wert wird unmittelbar über prepare() gebunden.
         return (int) $wpdb->get_var($wpdb->prepare($sql, $slot_id));
     }
 
     /** @return array<int,self> */
     public static function find_pending_expiring_between(string $start, string $end): array
     {
-        $sql = 'SELECT * FROM ' . static::table_name() . " WHERE status = 'active' AND is_confirmed = 0 AND activation_warning_sent_at IS NULL AND activation_expires_at > %s AND activation_expires_at <= %s ORDER BY id ASC";
+        $sql = 'SELECT * FROM ' . esc_sql( static::table_name() ) . " WHERE status = 'active' AND is_confirmed = 0 AND activation_warning_sent_at IS NULL AND activation_expires_at > %s AND activation_expires_at <= %s ORDER BY id ASC";
         return static::query_models($sql, array($start, $end), 'Laden bevorstehend freizugebender AG-Anmeldungen');
     }
 
     /** @return array<int,self> */
     public static function find_pending_expired(string $now): array
     {
-        $sql = 'SELECT * FROM ' . static::table_name() . " WHERE status = 'active' AND is_confirmed = 0 AND activation_expires_at <= %s ORDER BY id ASC";
+        $sql = 'SELECT * FROM ' . esc_sql( static::table_name() ) . " WHERE status = 'active' AND is_confirmed = 0 AND activation_expires_at <= %s ORDER BY id ASC";
         return static::query_models($sql, array($now), 'Laden freizugebender AG-Anmeldungen');
     }
 
     public static function find_by_activation_token(string $token): ?self
     {
-        $sql = 'SELECT * FROM ' . static::table_name() . ' WHERE activation_token = %s LIMIT 1';
+        $sql = 'SELECT * FROM ' . esc_sql( static::table_name() ) . ' WHERE activation_token = %s LIMIT 1';
         $models = static::query_models($sql, array($token), 'Laden einer AG-Anmeldung zur Bestätigung');
         return $models[0] ?? null;
     }

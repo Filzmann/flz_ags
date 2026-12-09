@@ -399,10 +399,10 @@ jobs:
             exit 1
           fi
           "$WP" plugin install plugin-check --activate --path="$RUNNER_TEMP/wordpress" --allow-root
-      - name: Plugin Check — ERRORs schlagen fehl
+      - name: Plugin Check — alle Kategorien wie wordpress.org, ERRORs und Warning-Budget
         run: |
-          "$RUNNER_TEMP/wp" plugin check flz-ags --path="$RUNNER_TEMP/wordpress" --allow-root --format=json > "$RUNNER_TEMP/pcp.json"
-          php tagore-plugins/scripts/pcp-json-error-count.php "$RUNNER_TEMP/pcp.json"
+          "$RUNNER_TEMP/wp" plugin check flz-ags --path="$RUNNER_TEMP/wordpress" --allow-root --categories=general,plugin_repo,security,performance,accessibility --include-low-severity-warnings --include-low-severity-errors --include-experimental --format=json > "$RUNNER_TEMP/pcp.json"
+          php tagore-plugins/scripts/pcp-json-error-count.php "$RUNNER_TEMP/pcp.json" --max-warnings=0
       - name: Aktivierungs-Smoke
         run: |
           "$RUNNER_TEMP/wp" eval 'exit( ( is_plugin_active( "flz-ags/flz_ags.php" ) && shortcode_exists( "flz_ag_liste" ) && shortcode_exists( "flz_ag_anmeldung" ) ) ? 0 : 1 );' --path="$RUNNER_TEMP/wordpress" --allow-root

@@ -4,7 +4,7 @@ Tags: clubs, activities, registration, school, ag
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.7.11
+Stable tag: 0.7.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,9 @@ Dependencies: none — the plugin is self-contained. The shared libraries it use
 2. Configure school year and classes in the admin; create pages with the shortcodes.
 
 == Changelog ==
+
+= 0.7.12 =
+* * Review round 3 (wordpress.org): `esc_sql()` on table names, `wp_trigger_error()` instead of `error_log()`, nonce hints documented, DirectDatabaseQuery hints suppressed with justification; vendored libs updated. PCP scan (all categories): 0 errors, 0 warnings.
 
 = 0.7.11 =
 * Review preparation: `load_plugin_textdomain()` removed, vendored `flz_db_objects` 2.1.1 (`wp_trigger_error()`).

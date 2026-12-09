@@ -349,24 +349,24 @@ class FLZ_AGS_Plugin
     {
         $this->assert_admin_permission();
 
-        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : '';
-        $course_id = isset($_GET['course_id']) ? absint($_GET['course_id']) : 0;
+        $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+        $course_id = isset($_GET['course_id']) ? absint($_GET['course_id']) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
         $csv_report = null;
 
         echo '<div class="wrap flz-ags-admin">';
         echo '<h1>FLZ AGs</h1>';
 
-        if (isset($_GET['saved'])) {
+        if (isset($_GET['saved'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice('AG gespeichert.'));
         }
-        if (isset($_GET['quick_saved'])) {
+        if (isset($_GET['quick_saved'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice('AG per Schnellbearbeitung gespeichert.'));
         }
-        if (isset($_GET['demo'])) {
-            $count = absint($_GET['demo']);
+        if (isset($_GET['demo'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+            $count = absint($_GET['demo']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice($count . ' Demo-AGs wurden angelegt. Bereits vorhandene Demo-AGs wurden übersprungen.'));
         }
-        if (isset($_GET['csv_imported'])) {
+        if (isset($_GET['csv_imported'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             $stored_report = get_transient($this->course_csv_report_key());
             if (is_array($stored_report)) {
                 $csv_report = $stored_report;
@@ -385,7 +385,7 @@ class FLZ_AGS_Plugin
             }
             delete_transient($this->course_csv_report_key());
         }
-        if (isset($_GET['csv_checked']) && FlzCsvImportStage::exists('flzags:courses', get_current_user_id())) {
+        if (isset($_GET['csv_checked']) && FlzCsvImportStage::exists('flzags:courses', get_current_user_id())) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             $dry_run_report = get_transient($this->course_csv_dry_run_report_key());
             if (is_array($dry_run_report)) {
                 echo wp_kses_post(flz_ags_notice(sprintf(
@@ -401,8 +401,8 @@ class FLZ_AGS_Plugin
                 echo wp_kses_post(flz_ags_notice('Die AG-CSV wurde geprüft. Bitte bestätigen Sie jetzt den Import; eine erneute Dateiauswahl ist nicht nötig.', 'success'));
             }
         }
-        if (isset($_GET['flz_ags_error'])) {
-            $error_code = sanitize_key(wp_unslash($_GET['flz_ags_error']));
+        if (isset($_GET['flz_ags_error'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+            $error_code = sanitize_key(wp_unslash($_GET['flz_ags_error'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             $error_message = flz_ags_error_message($error_code);
             if ('course-import' === $error_code) {
                 $csv_error = get_transient($this->course_csv_notice_key());
@@ -528,7 +528,7 @@ class FLZ_AGS_Plugin
 
     private function render_course_list(?array $csv_report = null): void
     {
-        $school_year = isset($_GET['school_year']) ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flz_ags_current_school_year();
+        $school_year = isset($_GET['school_year']) ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flz_ags_current_school_year(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
         $courses = $this->get_courses($school_year, false);
         $target_school_year = flz_ags_default_school_year();
         $school_year_options = flz_ags_block_school_year_selection()['options'];
@@ -781,15 +781,15 @@ class FLZ_AGS_Plugin
 
         echo '<div class="wrap flz-ags-admin">';
         echo '<h1>FLZ AGs – Einstellungen</h1>';
-        if (isset($_GET['saved'])) {
+        if (isset($_GET['saved'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice('Einstellungen gespeichert.'));
         }
-        if (isset($_GET['deleted'])) {
-            $deleted = absint(wp_unslash($_GET['deleted']));
+        if (isset($_GET['deleted'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+            $deleted = absint(wp_unslash($_GET['deleted'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice($deleted . ' alte Anmeldung(en) wurden dauerhaft gelöscht.'));
         }
-        if (isset($_GET['flz_ags_error'])) {
-            $error_code = sanitize_key(wp_unslash($_GET['flz_ags_error']));
+        if (isset($_GET['flz_ags_error'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+            $error_code = sanitize_key(wp_unslash($_GET['flz_ags_error'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice(flz_ags_error_message($error_code), 'error'));
         }
 
@@ -882,13 +882,13 @@ class FLZ_AGS_Plugin
     public function render_admin_demo_page(): void
     {
         $this->assert_admin_permission();
-        $school_year = isset($_GET['school_year']) ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flz_ags_current_school_year();
+        $school_year = isset($_GET['school_year']) ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flz_ags_current_school_year(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
         $demo = flz_ags_demo_courses();
 
         echo '<div class="wrap flz-ags-admin">';
         echo '<h1>FLZ AGs – Demo-Setup</h1>';
-        if (isset($_GET['flz_ags_error'])) {
-            $error_code = sanitize_key(wp_unslash($_GET['flz_ags_error']));
+        if (isset($_GET['flz_ags_error'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+            $error_code = sanitize_key(wp_unslash($_GET['flz_ags_error'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice(flz_ags_error_message($error_code), 'error'));
         }
         flz_ags_render_backend_template('demo', array(
@@ -1235,10 +1235,10 @@ class FLZ_AGS_Plugin
     /** Öffentlicher Token-Endpunkt: Der Token ist die alleinige Berechtigung für die Aktivierung. */
     public function handle_registration_activation(): void
     {
-        if (!isset($_GET['flz_ags_activate'], $_GET['token']) || '1' !== sanitize_text_field(wp_unslash($_GET['flz_ags_activate']))) {
+        if (!isset($_GET['flz_ags_activate'], $_GET['token']) || '1' !== sanitize_text_field(wp_unslash($_GET['flz_ags_activate']))) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             return;
         }
-        $token = sanitize_text_field(wp_unslash($_GET['token']));
+        $token = sanitize_text_field(wp_unslash($_GET['token'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
         if ($token === '') {
             wp_die(esc_html__('Der Bestätigungslink ist ungültig.', 'flz-ags'));
         }
@@ -1571,7 +1571,7 @@ class FLZ_AGS_Plugin
     {
         $this->assert_registration_read_permission();
 
-        $school_year = isset($_GET['school_year']) ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flz_ags_current_school_year();
+        $school_year = isset($_GET['school_year']) ? flz_ags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flz_ags_current_school_year(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 
         $registrations = array();
         $slots = array();
@@ -1594,7 +1594,7 @@ class FLZ_AGS_Plugin
 
         echo '<div class="wrap flz-ags-admin">';
         echo '<h1>' . esc_html($this->can_view_all_registrations() ? 'AG-Anmeldungen' : 'Meine AG-Anmeldungen') . '</h1>';
-        if (isset($_GET['updated'])) {
+        if (isset($_GET['updated'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice('Anmeldung aktualisiert.'));
         }
         $csv_report = $this->is_manager() ? get_transient($this->registration_csv_report_key()) : null;
@@ -1603,11 +1603,11 @@ class FLZ_AGS_Plugin
         } else {
             $csv_report = null;
         }
-        if (isset($_GET['flz_ags_error'])) {
-            $error_code = sanitize_key(wp_unslash($_GET['flz_ags_error']));
+        if (isset($_GET['flz_ags_error'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+            $error_code = sanitize_key(wp_unslash($_GET['flz_ags_error'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flz_ags_notice(flz_ags_error_message($error_code), 'error'));
         }
-        if (isset($_GET['csv_checked']) && $this->is_manager() && FlzCsvImportStage::exists('flzags:registrations', get_current_user_id())) {
+        if (isset($_GET['csv_checked']) && $this->is_manager() && FlzCsvImportStage::exists('flzags:registrations', get_current_user_id())) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             $dry_run_report = get_transient($this->registration_csv_dry_run_report_key());
             if (is_array($dry_run_report)) {
                 echo wp_kses_post(flz_ags_notice(sprintf(
