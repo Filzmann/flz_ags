@@ -23,8 +23,12 @@ function plugin_dir_url( string $file ): string {
 	return 'https://example.test/plugins/' . basename( dirname( $file ) ) . '/';
 }
 
-function plugins_url( string $path = '' ): string {
-	return 'https://example.test/plugins/' . ltrim( $path, '/' );
+function plugins_url( string $path = '', string $plugin = '' ): string {
+	$base = 'https://example.test/plugins/';
+	if ( '' !== $plugin ) {
+		$base .= basename( dirname( $plugin ) ) . '/';
+	}
+	return $base . ltrim( $path, '/' );
 }
 
 require dirname( __DIR__ ) . '/lib/loader.php';

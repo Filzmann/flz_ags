@@ -141,6 +141,6 @@ $course = new FLZ_AGS_Course(
 );
 $course->save();
 flz_ags_test_check( $course->id === 23, 'Das AG-Modell hat die Insert-ID nicht übernommen.' );
-flz_ags_test_check( $wpdb->last_query === 'INSERT wp_flz_ags_courses', 'Das AG-Modell speichert in die falsche Tabelle.' );
+flz_ags_test_check( $wpdb->last_query === 'INSERT `wp_flz_ags_courses`', 'Das AG-Modell speichert in die falsche Tabelle.' );
 
 echo "OK: flz_ags model smoke test\n";

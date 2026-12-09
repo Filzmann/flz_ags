@@ -398,7 +398,42 @@ class FlzDbObject {
 			);
 		}
 
-		return $identifier;
+		// Rückgabe in Backticks: Reservierte MySQL-Schlüsselwörter (z. B. `start`,
+		// `end`) müssen als Spalten-/Tabellennamen gequotet sein. dbDelta() streicht
+		// die Backticks beim Parsen wieder, $wpdb->update()/delete() vertragen sie.
+		return '`' . $identifier . '`';
+	}
+
+	/**
+	 * Quotet Feld- und Key-Spaltennamen im Tabellenschema in Backticks, damit
+	 * reservierte MySQL-Schlüsselwörter (z. B. `start`, `end`) als Spaltennamen
+	 * funktionieren. Schlüsselwörter (PRIMARY, UNIQUE, KEY, ...) und numerische
+	 * Typ-Argumente (INT(11)) bleiben unberührt.
+	 */
+	private static function quote_schema_identifiers( string $schema ): string {
+		$keywords = 'PRIMARY|UNIQUE|KEY|INDEX|CONSTRAINT|FOREIGN|FULLTEXT|SPATIAL|CHECK';
+		$schema   = (string) preg_replace_callback(
+			'/^(\s*\(?)([A-Za-z_][A-Za-z0-9_]*)/m',
+			static function ( array $matches ) use ( $keywords ): string {
+				if ( preg_match( '/^(?:' . $keywords . ')$/i', $matches[2] ) ) {
+					return $matches[0];
+				}
+				return $matches[1] . '`' . $matches[2] . '`';
+			},
+			$schema
+		);
+
+		return (string) preg_replace_callback(
+			'/\(([^()]*)\)/',
+			static function ( array $matches ): string {
+				return '(' . (string) preg_replace_callback(
+					'/[A-Za-z_][A-Za-z0-9_]*/',
+					static fn( array $m ): string => '`' . $m[0] . '`',
+					$matches[1]
+				) . ')';
+			},
+			$schema
+		);
 	}
 
 	private static function normalize_id( $id, string $context ): int|null {
@@ -490,7 +525,7 @@ class FlzDbObject {
 		static::run_hook( 'beforeCreate', 'Vorbereitung vor dem Anlegen der Tabelle' );
 
 		try {
-			$table_schema = static::get_table_schema();
+			$table_schema = static::quote_schema_identifiers( static::get_table_schema() );
 		} catch ( Throwable $error ) {
 			throw FlzDbObjectsException::operation(
 				'Ermitteln des Tabellenschemas',

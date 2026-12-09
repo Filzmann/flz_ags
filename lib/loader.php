@@ -19,13 +19,14 @@ if ( ! defined( 'FLZ_DB_OBJECTS_VERSION' ) ) {
 
 if ( ! defined( 'FLZ_UI_COMPONENTS_VERSION' ) ) {
 	define( 'FLZ_UI_COMPONENTS_EMBEDDED', true );
-	// Asset-URL vorab definieren: plugins_url() mit dem tatsaechlichen
-	// Consumer-Verzeichnis (basename des lib/-Parent) statt plugin_dir_url(__FILE__)
-	// im Lib-Hauptfile — so bleibt die URL korrekt bei Symlink + Opcache (DDEV-Dev,
-	// __FILE__ zeigt auf den Realpath) und bei der Installation aus dem wordpress.org-
-	// ZIP, wo das Plugin unter dem Hyphen-Slug (z. B. flz-elternsprechtag) liegt.
+	// Asset-URL vorab definieren: plugins_url() mit dem Plugin-Hauptfile als
+	// Anker (WP_PLUGIN_DIR/<Consumer-Verzeichnis>/<Hauptfile>), nicht mit __FILE__
+	// des Loaders — so bleibt die URL korrekt bei Symlink-Installationen (DDEV-Dev,
+	// __DIR__ zeigt auf den Realpath) und bei der Installation aus dem
+	// wordpress.org-ZIP, wo das Plugin unter dem Hyphen-Slug liegt.
 	if ( ! defined( 'FLZ_UI_COMPONENTS_URL' ) ) {
-		define( 'FLZ_UI_COMPONENTS_URL', plugins_url( basename( dirname( __DIR__ ) ) . '/lib/flz_ui_components/' ) );
+		$flz_plugins_dir = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : dirname( __DIR__, 2 );
+		define( 'FLZ_UI_COMPONENTS_URL', plugins_url( 'lib/flz_ui_components/', $flz_plugins_dir . '/' . basename( dirname( __DIR__ ) ) . '/flz_ags.php' ) );
 	}
 	require_once __DIR__ . '/flz_ui_components/flz_ui_components.php';
 }
