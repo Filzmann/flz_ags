@@ -154,7 +154,13 @@ class FlzDbObjectsException extends RuntimeException {
 			$context = 'Unbenannter Vorgang';
 		}
 
-		error_log( '[' . $plugin_slug . '] ' . $context . ' | ' . self::describe_chain( $error ) );
+		// wp_trigger_error() schreibt bei WP_DEBUG ins debug.log und ersetzt
+		// das direkte PHP-Logging (PCP DevelopmentFunctions).
+		wp_trigger_error(
+			__METHOD__,
+			'[' . $plugin_slug . '] ' . $context . ' | ' . self::describe_chain( $error ),
+			E_USER_WARNING
+		);
 	}
 
 	private static function normalize_message( string $message ): string {
