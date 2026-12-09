@@ -21,7 +21,7 @@ define('FLZ_AGS_VERSION', '0.7.11');
 define('FLZ_AGS_DB_VERSION', '2.4.0');
 define('FLZ_AGS_FILE', __FILE__);
 define('FLZ_AGS_DIR', plugin_dir_path(__FILE__));
-define('FLZ_AGS_URL', plugins_url('flz_ags/'));
+define('FLZ_AGS_URL', plugin_dir_url(FLZ_AGS_FILE));
 
 require_once FLZ_AGS_DIR . 'includes/helpers.php';
 

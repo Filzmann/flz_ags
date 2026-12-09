@@ -39,4 +39,9 @@ if (
 	throw new RuntimeException( 'Admin-Script und Stylesheet verwenden die inhaltsabhängige Asset-Version nicht.' );
 }
 
+$main_source = (string) file_get_contents( dirname( __DIR__ ) . '/flz_ags.php' );
+if ( ! str_contains( $main_source, "plugin_dir_url(FLZ_AGS_FILE)" ) && ! str_contains( $main_source, "plugins_url( '', FLZ_AGS_FILE )" ) ) {
+	throw new RuntimeException( 'FLZ_AGS_URL muss an der Hauptdatei verankert sein (plugin_dir_url(FLZ_AGS_FILE)) — sonst 404 unter dem Hyphen-Slug flz-ags.' );
+}
+
 echo "OK: flz_ags asset version smoke test\n";
