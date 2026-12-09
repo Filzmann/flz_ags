@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FLZ AG-Verwaltung
  * Description: Verwaltung und Anmeldung für Arbeitsgemeinschaften mit Schuljahr, Vorschaubildern, wöchentlichen Slots, Klassenlogik, Demo-Setup sowie CSV-Import und -Export.
- * Version: 0.7.8
+ * Version: 0.7.9
  * Author: Filzmann
  * License: GPLv2 or later
  * Text Domain: flz-ags
@@ -17,7 +17,7 @@ defined('ABSPATH') || exit;
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
 
-define('FLZ_AGS_VERSION', '0.7.8');
+define('FLZ_AGS_VERSION', '0.7.9');
 define('FLZ_AGS_DB_VERSION', '2.4.0');
 define('FLZ_AGS_FILE', __FILE__);
 define('FLZ_AGS_DIR', plugin_dir_path(__FILE__));

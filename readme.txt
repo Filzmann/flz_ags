@@ -2,9 +2,9 @@
 Contributors: filzmann
 Tags: clubs, activities, registration, school, ag
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.7.8
+Stable tag: 0.7.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,9 @@ Dependencies: none — the plugin is self-contained. The shared libraries it use
 2. Configure school year and classes in the admin; create pages with the shortcodes.
 
 == Changelog ==
+
+= 0.7.9 =
+* `Tested up to` raised to 7.2 — the wordpress.org upload scan rejects `Tested up to: 7.1 < 7.2` (`outdated_tested_upto_header`).
 
 = 0.7.8 =
 * Stable release: courses, slots, registrations, CSV, privacy, retention

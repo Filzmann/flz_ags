@@ -8,6 +8,12 @@ Ein Datum wird erst bei einer tatsächlichen Veröffentlichung ergänzt.
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
+## 0.7.9 (2026-12-09)
+
+- readme.txt: `Tested up to` auf 7.2 angehoben — der automatisierte Upload-Scan
+  auf wordpress.org lehnt `Tested up to: 7.1 < 7.2` als ERROR ab
+  (`outdated_tested_upto_header`).
+
 ## 0.7.8
 
 - AG-Anmeldungen werden per Link bestätigt; vorgemerkte Plätze bleiben bis
