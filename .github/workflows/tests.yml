@@ -312,3 +312,72 @@ jobs:
           path: tagore-plugins
       - name: Reproduzierbares Release-Artefakt prüfen
         run: tagore-plugins/scripts/verify-component-release flz_ags flz_ags "$RUNNER_TEMP/release-verification"
+
+  plugin-check:
+    name: Plugin Check (WordPress)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - name: Plugin auschecken
+        uses: actions/checkout@v7
+        with:
+          path: flz_ags
+      - name: Quality-Workspace-Referenz bestimmen
+        id: pcp-quality-ref
+        env:
+          CANDIDATE_REF: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/Filzmann/tagore-plugins.git "refs/heads/$CANDIDATE_REF" >/dev/null 2>&1; then
+            echo "ref=$CANDIDATE_REF" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Quality-Workspace auschecken
+        uses: actions/checkout@v7
+        with:
+          repository: Filzmann/tagore-plugins
+          ref: ${{ steps.pcp-quality-ref.outputs.ref }}
+          path: tagore-plugins
+      - name: PHP einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          extensions: mbstring
+      - name: MySQL-Client und WP-CLI einrichten
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes default-mysql-client
+          curl -sSLo "$RUNNER_TEMP/wp" https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x "$RUNNER_TEMP/wp"
+      - name: WordPress 7.2 aufsetzen und Release-ZIP als wordpress.org-Slug aktivieren
+        run: |
+          set -e
+          WP="$RUNNER_TEMP/wp"
+          tagore-plugins/scripts/build-component-release flz_ags flz_ags "$RUNNER_TEMP/release"
+          "$WP" core download --path="$RUNNER_TEMP/wordpress" --version=7.2 --allow-root
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS wordpress;"
+          "$WP" config create --path="$RUNNER_TEMP/wordpress" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --allow-root --skip-check
+          "$WP" core install --path="$RUNNER_TEMP/wordpress" --url=http://localhost --title=CI --admin_user=admin --admin_password=admin --admin_email=ci@example.test --allow-root
+          cd "$RUNNER_TEMP/release"
+          unzip -q flz_ags-*.zip
+          mv flz_ags "$RUNNER_TEMP/wordpress/wp-content/plugins/flz-ags"
+          "$WP" plugin activate flz-ags --path="$RUNNER_TEMP/wordpress" --allow-root
+          "$WP" plugin install plugin-check --activate --path="$RUNNER_TEMP/wordpress" --allow-root
+      - name: Plugin Check — ERRORs schlagen fehl
+        run: |
+          "$RUNNER_TEMP/wp" plugin check flz-ags --path="$RUNNER_TEMP/wordpress" --allow-root --format=json > "$RUNNER_TEMP/pcp.json"
+          php tagore-plugins/scripts/pcp-json-error-count.php "$RUNNER_TEMP/pcp.json"
+      - name: Aktivierungs-Smoke
+        run: |
+          "$RUNNER_TEMP/wp" eval 'exit( ( is_plugin_active( "flz-ags/flz_ags.php" ) && shortcode_exists( "flz_ag_liste" ) && shortcode_exists( "flz_ag_anmeldung" ) ) ? 0 : 1 );' --path="$RUNNER_TEMP/wordpress" --allow-root
