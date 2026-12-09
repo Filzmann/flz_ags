@@ -25,8 +25,7 @@ if ( ! defined( 'FLZ_UI_COMPONENTS_VERSION' ) ) {
 	// __DIR__ zeigt auf den Realpath) und bei der Installation aus dem
 	// wordpress.org-ZIP, wo das Plugin unter dem Hyphen-Slug liegt.
 	if ( ! defined( 'FLZ_UI_COMPONENTS_URL' ) ) {
-		$flz_plugins_dir = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : dirname( __DIR__, 2 );
-		define( 'FLZ_UI_COMPONENTS_URL', plugins_url( 'lib/flz_ui_components/', $flz_plugins_dir . '/' . basename( dirname( __DIR__ ) ) . '/flz_ags.php' ) );
+		define( 'FLZ_UI_COMPONENTS_URL', plugins_url( 'lib/flz_ui_components/', ( defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR : dirname( __DIR__, 2 ) ) . '/' . basename( dirname( __DIR__ ) ) . '/flz_ags.php' ) );
 	}
 	require_once __DIR__ . '/flz_ui_components/flz_ui_components.php';
 }
