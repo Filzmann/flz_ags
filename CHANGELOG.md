@@ -5,12 +5,14 @@ Ein Datum wird erst bei einer tatsächlichen Veröffentlichung ergänzt.
 
 ## Unreleased
 
-- Review-Vorbereitung: `load_plugin_textdomain()` entfernt, vendored
-  `flz_db_objects` 2.1.1 (wp_trigger_error statt direktem PHP-Logging).
-
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
+## 0.7.11 (2026-12-09)
+
+- Review-Vorbereitung: `load_plugin_textdomain()` entfernt, vendored
+  `flz_db_objects` 2.1.1 (wp_trigger_error statt direktem PHP-Logging).
+
 ## 0.7.10 (2026-12-09)
 
 - Vendored flz_db_objects aktualisiert: SQL-Bezeichner (Tabellen-, Spalten-,
