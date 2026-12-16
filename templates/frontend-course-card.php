@@ -21,8 +21,8 @@ $filter_attrs = is_array($filter_attrs ?? null) ? $filter_attrs : array();
 	data-sort-leader="<?php echo esc_attr((string) ($filter_attrs['data-sort-leader'] ?? '')); ?>"
 	data-sort-weekday="<?php echo esc_attr((string) ($filter_attrs['data-sort-weekday'] ?? '99')); ?>"
 >
-	<?php echo flz_ui()->card($card_args); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die öffentliche AG-Karte. ?>
+	<?php echo wp_kses(flzlib_ui()->card($card_args), flzlib_ui_components_kses_allowed_html()); ?>
 	<?php if ((string) $registration_panel_html !== '') : ?>
-		<?php echo (string) $registration_panel_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Der UI-Renderer kapselt das bereits sicher gerenderte Anmeldeformular im zugänglichen Drawer. ?>
+		<?php echo wp_kses((string) $registration_panel_html, flzlib_ui_components_kses_allowed_html()); ?>
 	<?php endif; ?>
 </div>

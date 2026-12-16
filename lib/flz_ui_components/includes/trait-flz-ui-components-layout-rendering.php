@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Rendert zusammengesetzte UI-Bausteine aus Buttons, Formularen und Feldern.
  */
-trait Flz_Ui_Components_Layout_Rendering
+trait Flzlib_Ui_Components_Layout_Rendering
 {
     /**
      * Rendert einen sortierbaren Tabellenkopf-Link für Admin-Tabellen.
@@ -26,7 +26,7 @@ trait Flz_Ui_Components_Layout_Rendering
         $current_order = isset($args['current_order']) ? strtolower(sanitize_key((string) $args['current_order'])) : 'asc';
 
         if ('' === trim($label) || '' === $sort) {
-            throw new InvalidArgumentException('flz_ui admin_table_sort_link benötigt Label und Sortierschlüssel.');
+            throw new InvalidArgumentException('flzlib_ui admin_table_sort_link benötigt Label und Sortierschlüssel.');
         }
 
         $is_active = $sort === $current_sort;
@@ -117,7 +117,7 @@ trait Flz_Ui_Components_Layout_Rendering
         $content = isset($args['content']) ? (string) $args['content'] : '';
 
         if ('' === trim($title) || '' === trim($content)) {
-            throw new InvalidArgumentException('flz_ui floating_action_panel benötigt Titel und Inhalt.');
+            throw new InvalidArgumentException('flzlib_ui floating_action_panel benötigt Titel und Inhalt.');
         }
 
         $classes = array('flz-ui-floating-panel');
@@ -268,7 +268,7 @@ trait Flz_Ui_Components_Layout_Rendering
         $html .= $this->field(
             array(
                 'type'  => 'textarea',
-                'name'  => isset($args['name']) ? (string) $args['name'] : 'flz_ui_unprocessed_csv_rows',
+                'name'  => isset($args['name']) ? (string) $args['name'] : 'flzlib_ui_unprocessed_csv_rows',
                 'label' => isset($args['label']) ? (string) $args['label'] : 'Nicht verarbeitete Datensätze',
                 'value' => $text,
                 'rows'  => isset($args['rows']) ? (int) $args['rows'] : 5,
@@ -292,7 +292,7 @@ trait Flz_Ui_Components_Layout_Rendering
         $min_rows = isset($args['min_rows']) ? max(0, (int) $args['min_rows']) : 1;
 
         if (empty($columns)) {
-            throw new InvalidArgumentException('flz_ui field_matrix benötigt mindestens eine Spalte.');
+            throw new InvalidArgumentException('flzlib_ui field_matrix benötigt mindestens eine Spalte.');
         }
 
         while (count($rows) < $min_rows) {

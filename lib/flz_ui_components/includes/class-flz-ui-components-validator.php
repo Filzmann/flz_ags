@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Validiert und bereinigt Formularwerte anhand eines einfachen Schemas.
  */
-class Flz_Ui_Components_Validator
+class Flzlib_Ui_Components_Validator
 {
     /**
      * Validiert Eingabedaten anhand eines Schemas.
@@ -26,7 +26,7 @@ class Flz_Ui_Components_Validator
      * @param array<string,mixed> $input  Eingabedaten.
      * @param array<string,array> $schema Feldschema.
      */
-    public function validate(array $input, array $schema): Flz_Ui_Components_Validation_Result
+    public function validate(array $input, array $schema): Flzlib_Ui_Components_Validation_Result
     {
         $values = array();
         $errors = array();
@@ -76,7 +76,7 @@ class Flz_Ui_Components_Validator
             }
         }
 
-        return new Flz_Ui_Components_Validation_Result($values, $errors);
+        return new Flzlib_Ui_Components_Validation_Result($values, $errors);
     }
 
     /**

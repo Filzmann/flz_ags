@@ -1,13 +1,13 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-use flz_db_objects\FlzDbObject;
-use flz_db_objects\FlzDbObjectsException;
+use flzlib_db_objects\FlzlibDbObject;
+use flzlib_db_objects\FlzlibDbObjectsException;
 
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-class FlzZeitraum extends FlzDbObject {
+class FlzZeitraum extends FlzlibDbObject {
 
 	public int|null $beginn;
 	public int|null $ende;
@@ -21,17 +21,17 @@ class FlzZeitraum extends FlzDbObject {
 	/**
 	 * Liefert die Dauer des vollständigen Zeitraums in mehreren Einheiten.
 	 *
-	 * @throws FlzDbObjectsException Wenn Beginn oder Ende ungültig sind.
+	 * @throws FlzlibDbObjectsException Wenn Beginn oder Ende ungültig sind.
 	 */
 	public function dauer(): array {
 		if ( $this->beginn === null || $this->ende === null ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Beginn und Ende müssen vor der Dauerberechnung gesetzt sein.'
 			);
 		}
 		if ( $this->ende < $this->beginn ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Das Ende darf nicht vor dem Beginn liegen.'
 			);

@@ -161,8 +161,8 @@ jobs:
           TAGORE_COVERAGE_PHPUNIT: '1'
           WP_TESTS_DIR: ${{ runner.temp }}/wordpress-tests-lib
           WP_TESTS_PHPUNIT_POLYFILLS_PATH: ${{ github.workspace }}/flz_ags/vendor/yoast/phpunit-polyfills
-          FLZ_DB_OBJECTS_DIR: ${{ github.workspace }}/flz_db_objects
-          FLZ_UI_COMPONENTS_DIR: ${{ github.workspace }}/flz_ui_components
+          FLZLIB_DB_OBJECTS_DIR: ${{ github.workspace }}/flz_db_objects
+          FLZLIB_UI_COMPONENTS_DIR: ${{ github.workspace }}/flz_ui_components
         run: |
           tagore-plugins/scripts/measure-component-php-coverage \
             flz_ags \
@@ -241,8 +241,8 @@ jobs:
         env:
           WP_TESTS_DIR: ${{ runner.temp }}/wordpress-tests-lib
           WP_TESTS_PHPUNIT_POLYFILLS_PATH: ${{ github.workspace }}/flz_ags/vendor/yoast/phpunit-polyfills
-          FLZ_DB_OBJECTS_DIR: ${{ github.workspace }}/flz_db_objects
-          FLZ_UI_COMPONENTS_DIR: ${{ github.workspace }}/flz_ui_components
+          FLZLIB_DB_OBJECTS_DIR: ${{ github.workspace }}/flz_db_objects
+          FLZLIB_UI_COMPONENTS_DIR: ${{ github.workspace }}/flz_ui_components
         run: flz_ags/vendor/bin/phpunit --configuration flz_ags/phpunit.xml.dist
 
   javascript:

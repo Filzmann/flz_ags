@@ -1,12 +1,12 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-use flz_db_objects\FlzDbObject;
+use flzlib_db_objects\FlzlibDbObject;
 
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-class FlzPerson extends FlzDbObject {
+class FlzPerson extends FlzlibDbObject {
 
 	public string|null $name;
 	public string|null $firstName;
@@ -24,7 +24,7 @@ class FlzPerson extends FlzDbObject {
 	/**
 	 * Sucht eine Person über eine normalisierte E-Mail-Adresse.
 	 *
-	 * @throws flz_db_objects\FlzDbObjectsException Bei Datenbank- oder Hydrierungsfehlern.
+	 * @throws flzlib_db_objects\FlzlibDbObjectsException Bei Datenbank- oder Hydrierungsfehlern.
 	 */
 	public static function get_by_email( string $email ): object|null {
 		$email = sanitize_email( $email );

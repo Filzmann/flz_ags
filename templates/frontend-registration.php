@@ -2,14 +2,14 @@
 
 defined('ABSPATH') || exit;
 
-$ui = flz_ui();
+$ui = flzlib_ui();
 ?>
 <div class="flz-ags flz-ags-registration">
 	<h2><?php echo esc_html($heading); ?></h2>
 
 	<?php foreach ((array) $messages as $message) : ?>
-		<?php echo $ui->notice((string) $message, !empty($success) ? 'success' : 'error'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+		<?php echo wp_kses($ui->notice((string) $message, !empty($success) ? 'success' : 'error'), flzlib_ui_components_kses_allowed_html()); ?>
 	<?php endforeach; ?>
 
-	<?php echo (string) $form_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Formular wurde über UI-Komponenten sicher gerendert. ?>
+	<?php echo wp_kses((string) $form_html, flzlib_ui_components_kses_allowed_html()); ?>
 </div>

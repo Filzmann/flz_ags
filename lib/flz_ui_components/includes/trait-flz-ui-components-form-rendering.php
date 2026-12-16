@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Rendert Formularhüllen, Nonces und Hidden Fields.
  */
-trait Flz_Ui_Components_Form_Rendering
+trait Flzlib_Ui_Components_Form_Rendering
 {
     /**
      * Öffnet ein Formular.
@@ -68,7 +68,7 @@ trait Flz_Ui_Components_Form_Rendering
     public function hidden(string $name, $value = '', array $args = array()): string
     {
         if ('' === trim($name)) {
-            throw new InvalidArgumentException('flz_ui hidden benötigt einen nicht-leeren Namen.');
+            throw new InvalidArgumentException('flzlib_ui hidden benötigt einen nicht-leeren Namen.');
         }
 
         $attrs = isset($args['attrs']) && is_array($args['attrs']) ? $args['attrs'] : array();

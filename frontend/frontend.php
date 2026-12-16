@@ -48,7 +48,7 @@ function flz_ags_render_course_card(object $course): void
     $registration_panel_html = '';
 
     if ($registration_html !== '') {
-        $registration_panel_html = flz_ui()->floating_action_panel(array(
+        $registration_panel_html = flzlib_ui()->floating_action_panel(array(
             'id' => 'flz-ags-list-registration-' . (int) $course->id,
             'title' => 'AG-Anmeldung: ' . (string) $course->title,
             'button_label' => 'Anmeldung',

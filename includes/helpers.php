@@ -31,7 +31,7 @@ function flz_ags_asset_version(string $relative_path): string
  */
 function flz_ags_log_error(Throwable $error, string $context): void
 {
-    flz_db_objects\FlzDbObjectsException::log_error($error, 'flz_ags', $context);
+    flzlib_db_objects\FlzlibDbObjectsException::log_error($error, 'flz_ags', $context);
 }
 
 /**
@@ -580,8 +580,8 @@ function flz_ags_registration_retention_cutoff(): string
 
 function flz_ags_format_time(?string $time): string
 {
-    if (function_exists('flz_ui_format_time')) {
-        return flz_ui_format_time($time);
+    if (function_exists('flzlib_ui_format_time')) {
+        return flzlib_ui_format_time($time);
     }
 
     $time = (string) $time;
@@ -599,8 +599,8 @@ function flz_ags_admin_url(array $args = array()): string
 
 function flz_ags_notice(string $message, string $type = 'success'): string
 {
-    if (function_exists('flz_ui')) {
-        return flz_ui()->notice($message, $type);
+    if (function_exists( 'flzlib_ui' )) {
+        return flzlib_ui()->notice($message, $type);
     }
 
     $class = $type === 'error' ? 'notice notice-error' : 'notice notice-success';

@@ -2,7 +2,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$ui = flz_ui();
+$ui = flzlib_ui();
 $options = array( 'class' => array(), 'course' => array(), 'slot' => array() );
 foreach ( (array) $registrations as $item ) {
 	$class = (string) $item->class_name;
@@ -30,7 +30,7 @@ $columns = array(
 <p class="screen-reader-text" aria-live="polite" data-flz-ags-registration-results-status></p>
 <table class="widefat striped"><thead><tr>
 	<?php foreach ( $columns as $key => $column ) : ?>
-		<th scope="col" aria-sort="none"><button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $column['label'] ); ?></button><details class="flz-ags-admin-column-filter"><summary>Filtern</summary><?php if ( $column['type'] === 'select' ) : ?><?php echo $ui->field( array( 'type' => 'select', 'name' => 'registration_' . $key . '_filter', 'label' => $column['label'], 'placeholder' => $column['placeholder'], 'options' => $key === 'status' ? flz_ags_status_labels() : $options[ $key ], 'attrs' => array( 'data-flz-ags-registration-filter' => $key ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?><?php else : ?><?php echo $ui->input( $column['type'], array( 'name' => 'registration_' . $key . '_filter', 'label' => $column['label'], 'placeholder' => $column['placeholder'], 'attrs' => array( 'data-flz-ags-registration-filter' => $key, 'data-flz-ags-filter-mode' => $column['type'] === 'search' ? 'contains' : '' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?><?php endif; ?></details></th>
+		<th scope="col" aria-sort="none"><button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $column['label'] ); ?></button><details class="flz-ags-admin-column-filter"><summary>Filtern</summary><?php if ( $column['type'] === 'select' ) : ?><?php echo wp_kses($ui->field( array( 'type' => 'select', 'name' => 'registration_' . $key . '_filter', 'label' => $column['label'], 'placeholder' => $column['placeholder'], 'options' => $key === 'status' ? flz_ags_status_labels() : $options[ $key ], 'attrs' => array( 'data-flz-ags-registration-filter' => $key ) ) ), flzlib_ui_components_kses_allowed_html()); ?><?php else : ?><?php echo wp_kses($ui->input( $column['type'], array( 'name' => 'registration_' . $key . '_filter', 'label' => $column['label'], 'placeholder' => $column['placeholder'], 'attrs' => array( 'data-flz-ags-registration-filter' => $key, 'data-flz-ags-filter-mode' => $column['type'] === 'search' ? 'contains' : '' ) ) ), flzlib_ui_components_kses_allowed_html()); ?><?php endif; ?></details></th>
 	<?php endforeach; ?>
 </tr></thead><tbody data-flz-ags-registration-items>
 	<?php if ( empty( $registrations ) ) : ?><tr><td colspan="7"><?php echo esc_html( $empty_message ); ?></td></tr><?php endif; ?>
@@ -48,7 +48,7 @@ $columns = array(
 		$display = $values;
 		$display['class'] = flz_ags_class_label( $values['class'] );
 		$display['status'] = flz_ags_status_label( $values['status'] );
-		$display['date'] = flz_ui_format_datetime( $registration->created_at, (string) $registration->created_at );
+		$display['date'] = flzlib_ui_format_datetime( $registration->created_at, (string) $registration->created_at );
 		?>
 		<tr data-flz-ags-registration-item <?php foreach ( $values as $key => $value ) : ?>data-filter-<?php echo esc_attr( $key ); ?>="<?php echo esc_attr( $value ); ?>" <?php endforeach; ?>data-sort-default="<?php echo esc_attr( (string) $index ); ?>" data-sort-student="<?php echo esc_attr( $values['student'] ); ?>" data-sort-class="<?php echo esc_attr( $display['class'] ); ?>" data-sort-course="<?php echo esc_attr( $values['course'] ); ?>" data-sort-slot="<?php echo esc_attr( sprintf( '%d-%s', (int) $registration->weekday, (string) $registration->start_time ) ); ?>" data-sort-email="<?php echo esc_attr( $values['email'] ); ?>" data-sort-status="<?php echo esc_attr( $display['status'] ); ?>" data-sort-date="<?php echo esc_attr( (string) $registration->created_at ); ?>">
 			<?php foreach ( $columns as $key => $column ) : ?><td><?php echo esc_html( $display[ $key ] ); ?></td><?php endforeach; ?>

@@ -35,24 +35,24 @@ require dirname( __DIR__ ) . '/lib/loader.php';
 
 $failures = array();
 
-if ( ! defined( 'FLZ_DB_OBJECTS_EMBEDDED' ) || true !== FLZ_DB_OBJECTS_EMBEDDED ) {
-	$failures[] = 'FLZ_DB_OBJECTS_EMBEDDED wurde nicht gesetzt.';
+if ( ! defined( 'FLZLIB_DB_OBJECTS_EMBEDDED' ) || true !== FLZLIB_DB_OBJECTS_EMBEDDED ) {
+	$failures[] = 'FLZLIB_DB_OBJECTS_EMBEDDED wurde nicht gesetzt.';
 }
-if ( ! defined( 'FLZ_UI_COMPONENTS_EMBEDDED' ) || true !== FLZ_UI_COMPONENTS_EMBEDDED ) {
-	$failures[] = 'FLZ_UI_COMPONENTS_EMBEDDED wurde nicht gesetzt.';
+if ( ! defined( 'FLZLIB_UI_COMPONENTS_EMBEDDED' ) || true !== FLZLIB_UI_COMPONENTS_EMBEDDED ) {
+	$failures[] = 'FLZLIB_UI_COMPONENTS_EMBEDDED wurde nicht gesetzt.';
 }
-if ( ! defined( 'FLZ_DB_OBJECTS_VERSION' ) || ! class_exists( 'flz_db_objects\\FlzDbObject', false ) ) {
+if ( ! defined( 'FLZLIB_DB_OBJECTS_VERSION' ) || ! class_exists( 'flzlib_db_objects\\FlzlibDbObject', false ) ) {
 	$failures[] = 'Vendored flz_db_objects wurde nicht geladen.';
 }
-if ( ! function_exists( 'flz_db_objects_csv_safe_cell' ) ) {
+if ( ! function_exists( 'flzlib_db_objects_csv_safe_cell' ) ) {
 	$failures[] = 'Vendored DB-Helper-Funktion fehlt.';
 }
-if ( ! defined( 'FLZ_UI_COMPONENTS_VERSION' ) || ! function_exists( 'flz_ui' ) || ! class_exists( 'Flz_Ui_Components_Renderer', false ) ) {
-	$failures[] = 'Vendored flz_ui_components wurde nicht geladen.';
+if ( ! defined( 'FLZLIB_UI_COMPONENTS_VERSION' ) || ! function_exists( 'flzlib_ui' ) || ! class_exists( 'Flzlib_Ui_Components_Renderer', false ) ) {
+	$failures[] = 'Vendored flzlib_ui_components wurde nicht geladen.';
 }
 
-if ( FLZ_UI_COMPONENTS_URL !== 'https://example.test/plugins/flz_ags/lib/flz_ui_components/' ) {
-	$failures[] = 'FLZ_UI_COMPONENTS_URL zeigt nicht auf die vendored Kopie im eigenen Plugin.';
+if ( FLZLIB_UI_COMPONENTS_URL !== 'https://example.test/plugins/flz_ags/lib/flz_ui_components/' ) {
+	$failures[] = 'FLZLIB_UI_COMPONENTS_URL zeigt nicht auf die vendored Kopie im eigenen Plugin.';
 }
 
 // Regression: Der Loader darf den Consumer-Slug nicht hartkodieren — auf

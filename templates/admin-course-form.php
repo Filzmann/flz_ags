@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-$ui = flz_ui();
+$ui = flzlib_ui();
 $leader_options = array('0' => 'Nicht zugewiesen');
 foreach (get_users(array('role' => flz_ags_leader_role_slug(), 'orderby' => 'display_name', 'order' => 'ASC')) as $leader_user) {
     if ($leader_user instanceof WP_User) {
@@ -11,19 +11,19 @@ foreach (get_users(array('role' => flz_ags_leader_role_slug(), 'orderby' => 'dis
 }
 
 $admin_text_row = static function (string $label, string $name, string $value, string $description = '', string $type = 'text') use ($ui): void {
-    echo '<tr><th scope="row"><label for="' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>';
-    echo $ui->input($type, array('name' => $name, 'id' => $name, 'value' => $value, 'description' => $description, 'input_class' => 'regular-text', 'attrs' => array('aria-label' => $label))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses('<tr><th scope="row"><label for="' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($ui->input($type, array('name' => $name, 'id' => $name, 'value' => $value, 'description' => $description, 'input_class' => 'regular-text', 'attrs' => array('aria-label' => $label))), flzlib_ui_components_kses_allowed_html());
     echo '</td></tr>';
 };
 
 $admin_image_row = static function (string $label, string $name, string $value) use ($ui): void {
     $preview = flz_ags_course_image_url($value);
-    echo '<tr><th scope="row"><label for="' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>';
+    echo wp_kses('<tr><th scope="row"><label for="' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>', flzlib_ui_components_kses_allowed_html());
     echo '<div class="flz-ags-image-field">';
-    echo '<img class="flz-ags-image-preview" data-flz-ags-image-preview src="' . esc_url($preview) . '" alt="">';
-    echo $ui->input('url', array('name' => $name, 'id' => $name, 'value' => $value, 'placeholder' => 'https://...', 'input_class' => 'regular-text', 'attrs' => array('data-flz-ags-image-input' => true, 'aria-label' => $label))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $ui->button_media(array('label' => 'Bild aus Mediathek wählen', 'attrs' => array('data-flz-ags-media-button' => true))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $ui->button_clear(array('label' => 'Bild entfernen', 'attrs' => array('data-flz-ags-clear-image' => true))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses('<img class="flz-ags-image-preview" data-flz-ags-image-preview src="' . esc_url($preview) . '" alt="">', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($ui->input('url', array('name' => $name, 'id' => $name, 'value' => $value, 'placeholder' => 'https://...', 'input_class' => 'regular-text', 'attrs' => array('data-flz-ags-image-input' => true, 'aria-label' => $label))), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($ui->button_media(array('label' => 'Bild aus Mediathek wählen', 'attrs' => array('data-flz-ags-media-button' => true))), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($ui->button_clear(array('label' => 'Bild entfernen', 'attrs' => array('data-flz-ags-clear-image' => true))), flzlib_ui_components_kses_allowed_html());
     echo '</div><p class="description">URL eines Vorschaubilds. Über die Mediathek eingefügte Bilder bleiben in WordPress verwaltet.</p>';
     echo '</td></tr>';
 };
@@ -47,12 +47,12 @@ $admin_page_picker_row = static function (
     $selected_permalink = $page_id > 0 ? get_permalink($page_id) : '';
     $selected_edit_url = $page_id > 0 ? get_edit_post_link($page_id, '') : '';
 
-    echo '<tr><th scope="row"><label for="' . esc_attr($safe_search_id) . '">' . esc_html($label) . '</label></th><td>';
-    echo '<div class="flz-ags-page-field" data-flz-ags-page-field data-empty-label="' . esc_attr($empty_label) . '">';
-    echo '<input type="hidden" name="' . esc_attr($safe_hidden_name) . '" data-flz-ags-page-id value="' . esc_attr((string) $page_id) . '">';
+    echo wp_kses('<tr><th scope="row"><label for="' . esc_attr($safe_search_id) . '">' . esc_html($label) . '</label></th><td>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<div class="flz-ags-page-field" data-flz-ags-page-field data-empty-label="' . esc_attr($empty_label) . '">', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<input type="hidden" name="' . esc_attr($safe_hidden_name) . '" data-flz-ags-page-id value="' . esc_attr((string) $page_id) . '">', flzlib_ui_components_kses_allowed_html());
     echo '<div class="flz-ags-page-search-row">';
-    // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flz_ui renderer escaped das Suchfeld inklusive Attribute.
-    echo $ui->input('text', array(
+    // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flzlib_ui renderer escaped das Suchfeld inklusive Attribute.
+    echo wp_kses($ui->input('text', array(
         'name' => $safe_hidden_name . '_search',
         'id' => $safe_search_id,
         'value' => '',
@@ -63,24 +63,24 @@ $admin_page_picker_row = static function (
             'data-flz-ags-page-search' => true,
             'aria-label' => $safe_search_label,
         ),
-    ));
+    )), flzlib_ui_components_kses_allowed_html());
     // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
     if ($allow_create) {
-        echo $ui->button_new(array('label' => $create_label, 'type' => 'button', 'attrs' => array('data-flz-ags-create-detail-page' => true, 'data-title-source' => $title_source))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+        echo wp_kses($ui->button_new(array('label' => $create_label, 'type' => 'button', 'attrs' => array('data-flz-ags-create-detail-page' => true, 'data-title-source' => $title_source))), flzlib_ui_components_kses_allowed_html());
     }
-    echo $ui->button_clear(array('label' => 'Auswahl entfernen', 'type' => 'button', 'attrs' => array('data-flz-ags-clear-detail-page' => true))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses($ui->button_clear(array('label' => 'Auswahl entfernen', 'type' => 'button', 'attrs' => array('data-flz-ags-clear-detail-page' => true))), flzlib_ui_components_kses_allowed_html());
     echo '</div>';
     echo '<div class="flz-ags-page-selected" data-flz-ags-page-selected>';
-    echo '<strong>' . esc_html($selected_label) . '</strong>';
+    echo wp_kses('<strong>' . esc_html($selected_label) . '</strong>', flzlib_ui_components_kses_allowed_html());
     if (is_string($selected_edit_url) && $selected_edit_url !== '') {
-        echo ' · <a href="' . esc_url($selected_edit_url) . '">bearbeiten</a>';
+        echo wp_kses(' · <a href="' . esc_url($selected_edit_url) . '">bearbeiten</a>', flzlib_ui_components_kses_allowed_html());
     }
     if (is_string($selected_permalink) && $selected_permalink !== '') {
-        echo ' · <a href="' . esc_url($selected_permalink) . '" target="_blank" rel="noopener noreferrer">ansehen</a>';
+        echo wp_kses(' · <a href="' . esc_url($selected_permalink) . '" target="_blank" rel="noopener noreferrer">ansehen</a>', flzlib_ui_components_kses_allowed_html());
     }
     echo '</div>';
     echo '<div class="flz-ags-page-results" data-flz-ags-page-results role="listbox" aria-live="polite"></div>';
-    echo '<p class="description">' . esc_html($description) . '</p>';
+    echo wp_kses('<p class="description">' . esc_html($description) . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '</div>';
     echo '</td></tr>';
 };
@@ -102,13 +102,13 @@ $admin_detail_page_row = static function (?object $course) use ($admin_page_pick
 };
 
 $admin_textarea_row = static function (string $label, string $name, string $value, int $rows) use ($ui): void {
-    echo '<tr><th scope="row"><label for="' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>';
-    echo $ui->field(array('type' => 'textarea', 'name' => $name, 'id' => $name, 'value' => $value, 'rows' => $rows, 'input_class' => 'large-text', 'attrs' => array('aria-label' => $label))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses('<tr><th scope="row"><label for="' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($ui->field(array('type' => 'textarea', 'name' => $name, 'id' => $name, 'value' => $value, 'rows' => $rows, 'input_class' => 'large-text', 'attrs' => array('aria-label' => $label))), flzlib_ui_components_kses_allowed_html());
     echo '</td></tr>';
 };
 
 $admin_checkbox = static function (string $name, string $label, bool $checked, string $description = ""): void {
-    echo flz_ui()->field(array("type" => "checkbox", "name" => $name, "label" => $label, "checked" => $checked, "description" => $description, "class" => "flz-ags-admin-checkbox")); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses(flzlib_ui()->field(array("type" => "checkbox", "name" => $name, "label" => $label, "checked" => $checked, "description" => $description, "class" => "flz-ags-admin-checkbox")), flzlib_ui_components_kses_allowed_html());
 };
 
 $weekdays = flz_ags_weekdays();
@@ -118,8 +118,8 @@ foreach ($slots as $index => $slot) {
         'id' => $slot->id ?? 0,
         'is_active' => !empty($slot->is_active),
         'weekday' => (string) ($slot->weekday ?? 0),
-        'start_time' => flz_ui_format_time($slot->start_time ?? ''),
-        'end_time' => flz_ui_format_time($slot->end_time ?? ''),
+        'start_time' => flzlib_ui_format_time($slot->start_time ?? ''),
+        'end_time' => flzlib_ui_format_time($slot->end_time ?? ''),
         'room' => $slot->room ?? '',
         'max_participants' => $slot->max_participants ?? 0,
         'sort_order' => $slot->sort_order ?? $index,
@@ -130,7 +130,7 @@ if (empty($slot_rows)) {
 }
 ?>
 
-<?php echo $ui->form_start(array('method' => 'post', 'action' => admin_url('admin-post.php'), 'class' => 'flz-ags-admin-form', 'nonce' => 'flz_ags_save_course', 'hidden' => array('action' => 'flz_ags_save_course', 'course_id' => $course_id))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
+<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => admin_url('admin-post.php'), 'class' => 'flz-ags-admin-form', 'nonce' => 'flz_ags_save_course', 'hidden' => array('action' => 'flz_ags_save_course', 'course_id' => $course_id))), flzlib_ui_components_kses_allowed_html()); ?>
 	<h2><?php echo esc_html($course ? 'AG bearbeiten' : 'Neue AG'); ?></h2>
 	<table class="form-table" role="presentation">
 		<tbody>
@@ -143,7 +143,7 @@ if (empty($slot_rows)) {
 			<tr>
 				<th scope="row"><label for="flz_ags_leader_user_id">WordPress-AG-Leiter</label></th>
 				<td>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'leader_user_id', 'id' => 'flz_ags_leader_user_id', 'label' => 'WordPress-AG-Leiter', 'value' => (string) ($course->leader_user_id ?? 0), 'options' => $leader_options, 'description' => 'Dieser Benutzer darf die Anmeldungen ausschließlich für diese AG lesen. Die Rolle „AG-Leiter“ wird über WordPress-Benutzerrollen vergeben.')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'leader_user_id', 'id' => 'flz_ags_leader_user_id', 'label' => 'WordPress-AG-Leiter', 'value' => (string) ($course->leader_user_id ?? 0), 'options' => $leader_options, 'description' => 'Dieser Benutzer darf die Anmeldungen ausschließlich für diese AG lesen. Die Rolle „AG-Leiter“ wird über WordPress-Benutzerrollen vergeben.')), flzlib_ui_components_kses_allowed_html()); ?>
 				</td>
 			</tr>
 			<?php
@@ -189,8 +189,8 @@ if (empty($slot_rows)) {
 	<h2>Wöchentliche Slots</h2>
 	<p>Eine Anmeldung bezieht sich auf genau einen aktiven Slot. Weitere Leerzeilen können über den Plus-Button ergänzt werden.</p>
 	<?php
-	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flz_ui renderer escaped die Field-Matrix inklusive Feldwerte, Optionen und Attribute.
-	echo $ui->field_matrix(array(
+	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flzlib_ui renderer escaped die Field-Matrix inklusive Feldwerte, Optionen und Attribute.
+	echo wp_kses($ui->field_matrix(array(
 		'id' => 'flz-ags-slots',
 		'class' => 'widefat striped flz-ags-slots-table',
 		'rows' => $slot_rows,
@@ -208,12 +208,12 @@ if (empty($slot_rows)) {
 			array('label' => 'Max. TN', 'field' => array('type' => 'number', 'name' => 'slots[{index}][max_participants]', 'value_key' => 'max_participants', 'default' => 0, 'min' => 0, 'aria_label' => 'Maximale Teilnehmerzahl')),
 			array('label' => 'Sortierung', 'field' => array('type' => 'number', 'name' => 'slots[{index}][sort_order]', 'value_key' => 'sort_order', 'default' => 0, 'aria_label' => 'Sortierung')),
 		),
-	));
+	)), flzlib_ui_components_kses_allowed_html());
 	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 	?>
 	<p>
-		<?php echo $ui->button_save(array('label' => 'AG speichern')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-		<?php echo $ui->button_save(array('label' => 'Speichern und schließen', 'class' => 'flz-ags-save-and-close', 'type' => 'submit', 'attrs' => array('name' => 'save_and_close', 'value' => '1'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-		<?php echo $ui->button_save(array('label' => 'Speichern und neu', 'class' => 'flz-ags-save-and-new', 'type' => 'submit', 'attrs' => array('name' => 'save_and_new', 'value' => '1'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+		<?php echo wp_kses($ui->button_save(array('label' => 'AG speichern')), flzlib_ui_components_kses_allowed_html()); ?>
+		<?php echo wp_kses($ui->button_save(array('label' => 'Speichern und schließen', 'class' => 'flz-ags-save-and-close', 'type' => 'submit', 'attrs' => array('name' => 'save_and_close', 'value' => '1'))), flzlib_ui_components_kses_allowed_html()); ?>
+		<?php echo wp_kses($ui->button_save(array('label' => 'Speichern und neu', 'class' => 'flz-ags-save-and-new', 'type' => 'submit', 'attrs' => array('name' => 'save_and_new', 'value' => '1'))), flzlib_ui_components_kses_allowed_html()); ?>
 	</p>
-<?php echo $ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
+<?php echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>

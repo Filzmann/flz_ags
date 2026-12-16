@@ -1,5 +1,5 @@
 <?php
-namespace flz_db_objects;
+namespace flzlib_db_objects;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,11 +17,11 @@ use Throwable;
  * Die Klasse enthält absichtlich keine Fachlogik. Aufrufer liefern einen
  * sprechenden Vorgangstext, der in jeder weitergereichten Fehlermeldung steht.
  */
-final class FlzDbTransaction {
+final class FlzlibDbTransaction {
 
 	/**
 	 * @return mixed Rückgabewert des Callbacks.
-	 * @throws FlzDbObjectsException Bei Start-, Callback-, Commit- oder Rollbackfehlern.
+	 * @throws FlzlibDbObjectsException Bei Start-, Callback-, Commit- oder Rollbackfehlern.
 	 */
 	public static function run( callable $callback, string $operation ) {
 		self::execute_command( 'START TRANSACTION', 'Starten der Transaktion für ' . $operation );
@@ -35,7 +35,7 @@ final class FlzDbTransaction {
 			try {
 				self::execute_command( 'ROLLBACK', 'Zurückrollen der Transaktion für ' . $operation );
 			} catch ( Throwable $rollback_error ) {
-				throw new FlzDbObjectsException(
+				throw new FlzlibDbObjectsException(
 					sprintf(
 						'Der Vorgang "%s" ist fehlgeschlagen (%s). Zusätzlich ist das Rollback fehlgeschlagen (%s).',
 						$operation,
@@ -47,7 +47,7 @@ final class FlzDbTransaction {
 				);
 			}
 
-			throw FlzDbObjectsException::operation( $operation, 'Datenbanktransaktion', $error );
+			throw FlzlibDbObjectsException::operation( $operation, 'Datenbanktransaktion', $error );
 		}
 	}
 
@@ -61,11 +61,11 @@ final class FlzDbTransaction {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Festes internes Transaktionskommando ohne Nutzdaten.
 			$result = $wpdb->query( esc_sql( $sql ) );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation( $operation, 'WordPress-Datenbank', $error );
+			throw FlzlibDbObjectsException::operation( $operation, 'WordPress-Datenbank', $error );
 		}
 
 		if ( $result === false ) {
-			throw FlzDbObjectsException::database(
+			throw FlzlibDbObjectsException::database(
 				$operation,
 				'WordPress-Datenbank',
 				(string) $wpdb->last_error

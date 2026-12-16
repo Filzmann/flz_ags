@@ -11,6 +11,12 @@
 	<rule ref="WordPress.Security.NonceVerification">
 		<exclude name="WordPress.Security.NonceVerification.Recommended"/>
 	</rule>
-	<rule ref="WordPress.Security.EscapeOutput"/>
+	<rule ref="WordPress.Security.EscapeOutput">
+		<properties>
+			<property name="customEscapingFunctions" type="array">
+				<element value="flzlib_ui_components_kses_html"/>
+			</property>
+		</properties>
+	</rule>
 	<rule ref="WordPress.DB.PreparedSQL"/>
 </ruleset>

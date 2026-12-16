@@ -12,7 +12,7 @@
 
 defined('ABSPATH') || exit;
 
-// Vendored Shared-Libraries (flz_db_objects, flz_ui_components) aus lib/ laden,
+// Vendored Shared-Libraries (flzlib_db_objects, flzlib_ui_components) aus lib/ laden,
 // sofern nicht bereits eine andere Kopie aktiv ist. Self-contained: kein
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
@@ -30,12 +30,12 @@ const FLZ_AGS_MIN_UI_COMPONENTS_VERSION = '0.2.0';
 
 function flz_ags_dependencies_available(): bool
 {
-    return defined('FLZ_DB_OBJECTS_VERSION')
-        && version_compare(FLZ_DB_OBJECTS_VERSION, FLZ_AGS_MIN_DB_OBJECTS_VERSION, '>=')
-        && class_exists('flz_db_objects\\FlzDbObject')
-        && defined('FLZ_UI_COMPONENTS_VERSION')
-        && version_compare(FLZ_UI_COMPONENTS_VERSION, FLZ_AGS_MIN_UI_COMPONENTS_VERSION, '>=')
-        && function_exists('flz_ui');
+    return defined('FLZLIB_DB_OBJECTS_VERSION')
+        && version_compare(FLZLIB_DB_OBJECTS_VERSION, FLZ_AGS_MIN_DB_OBJECTS_VERSION, '>=')
+        && class_exists('flzlib_db_objects\\FlzlibDbObject')
+        && defined('FLZLIB_UI_COMPONENTS_VERSION')
+        && version_compare(FLZLIB_UI_COMPONENTS_VERSION, FLZ_AGS_MIN_UI_COMPONENTS_VERSION, '>=')
+        && function_exists( 'flzlib_ui' );
 }
 
 function flz_ags_dependency_notice(): void
@@ -43,7 +43,7 @@ function flz_ags_dependency_notice(): void
     add_action('admin_notices', static function (): void {
         echo wp_kses_post(
             flz_ags_notice(
-                'FLZ AGs benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components. Die AG-Verwaltung wurde nicht gestartet.',
+                'FLZ AGs benötigt aktuelle, aktive Versionen von flzlib_db_objects und flzlib_ui_components. Die AG-Verwaltung wurde nicht gestartet.',
                 'error'
             )
         );

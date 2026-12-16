@@ -2,8 +2,8 @@
 
 defined('ABSPATH') || exit;
 
-use flz_db_objects\FlzDbObject;
-use flz_db_objects\FlzDbTransaction;
+use flzlib_db_objects\FlzlibDbObject;
+use flzlib_db_objects\FlzlibDbTransaction;
 
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
@@ -12,10 +12,10 @@ use flz_db_objects\FlzDbTransaction;
  * Gemeinsame Datenbankbasis der AG-Modelle.
  *
  * Einfache CRUD-Operationen und kontrollierte Custom-Queries erbt das Modell
- * von FlzDbObject. Diese Klasse bündelt nur noch den fachlichen Zugriff auf
+ * von FlzlibDbObject. Diese Klasse bündelt nur noch den fachlichen Zugriff auf
  * Transaktionen, damit AG-Servicecode keine Infrastrukturdetails kennen muss.
  */
-abstract class FLZ_AGS_Model extends FlzDbObject
+abstract class FLZ_AGS_Model extends FlzlibDbObject
 {
     /**
      * Führt einen mehrteiligen Schreibvorgang innerhalb einer Transaktion aus.
@@ -23,10 +23,10 @@ abstract class FLZ_AGS_Model extends FlzDbObject
      * Die Callback-Exception bleibt als vorherige Exception erhalten. Schlägt
      * zusätzlich das Rollback fehl, enthält die neue Meldung beide Ursachen.
      *
-     * @throws FlzDbObjectsException Bei Start-, Callback-, Commit- oder Rollbackfehlern.
+     * @throws FlzlibDbObjectsException Bei Start-, Callback-, Commit- oder Rollbackfehlern.
      */
     public static function transaction(callable $callback, string $operation)
     {
-        return FlzDbTransaction::run($callback, $operation);
+        return FlzlibDbTransaction::run($callback, $operation);
     }
 }

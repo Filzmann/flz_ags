@@ -5,34 +5,34 @@ defined('ABSPATH') || exit;
 
 // Dual-Use: Als vendored Kopie in einem Fachplugin sind die Konstanten bereits
 // durch den Loader gesetzt; das Sentinel verhindert Redefine-Warnungen.
-defined('FLZ_UI_COMPONENTS_VERSION') || define('FLZ_UI_COMPONENTS_VERSION', '0.2.1-rc.4');
-defined('FLZ_UI_COMPONENTS_FILE') || define('FLZ_UI_COMPONENTS_FILE', __FILE__);
-defined('FLZ_UI_COMPONENTS_DIR') || define('FLZ_UI_COMPONENTS_DIR', plugin_dir_path(__FILE__));
+defined('FLZLIB_UI_COMPONENTS_VERSION') || define('FLZLIB_UI_COMPONENTS_VERSION', '0.2.1-rc.4');
+defined('FLZLIB_UI_COMPONENTS_FILE') || define('FLZLIB_UI_COMPONENTS_FILE', __FILE__);
+defined('FLZLIB_UI_COMPONENTS_DIR') || define('FLZLIB_UI_COMPONENTS_DIR', plugin_dir_path(__FILE__));
 // plugin_dir_url statt plugins_url: identisch im Standalone-Plugin, aber auch
 // korrekt, wenn die Bibliothek als vendored Kopie tiefer im Fachplugin liegt.
-defined('FLZ_UI_COMPONENTS_URL') || define('FLZ_UI_COMPONENTS_URL', plugin_dir_url(__FILE__));
+defined('FLZLIB_UI_COMPONENTS_URL') || define('FLZLIB_UI_COMPONENTS_URL', plugin_dir_url(__FILE__));
 
 // Class-/Function-Requires sind guarded: Wird die Bibliothek zweimal über
 // verschiedene Pfade geladen (Standalone-Plugin plus vendored Kopie in einem
 // Fachplugin), deklariert nur die zuerst geladene Kopie Klassen und Funktionen.
-class_exists( 'Flz_Ui_Components_Validation_Result' ) || require_once __DIR__ . '/includes/class-flz-ui-components-validation-result.php';
-class_exists( 'Flz_Ui_Components_Validator' ) || require_once __DIR__ . '/includes/class-flz-ui-components-validator.php';
-class_exists( 'Flz_Ui_Components_Renderer' ) || require_once __DIR__ . '/includes/class-flz-ui-components-renderer.php';
-function_exists( 'flz_ui_register_shortcode_block' ) || require_once __DIR__ . '/includes/shortcode-blocks.php';
-function_exists( 'flz_ui_components_register_admin_demo_page' ) || require_once __DIR__ . '/includes/admin-demo.php';
+class_exists( 'Flzlib_Ui_Components_Validation_Result' ) || require_once __DIR__ . '/includes/class-flz-ui-components-validation-result.php';
+class_exists( 'Flzlib_Ui_Components_Validator' ) || require_once __DIR__ . '/includes/class-flz-ui-components-validator.php';
+class_exists( 'Flzlib_Ui_Components_Renderer' ) || require_once __DIR__ . '/includes/class-flz-ui-components-renderer.php';
+function_exists( 'flzlib_ui_register_shortcode_block' ) || require_once __DIR__ . '/includes/shortcode-blocks.php';
+function_exists( 'flzlib_ui_components_register_admin_demo_page' ) || require_once __DIR__ . '/includes/admin-demo.php';
 
-add_action('wp_enqueue_scripts', 'flz_ui_components_register_assets', 5);
-add_action('admin_enqueue_scripts', 'flz_ui_components_register_assets', 5);
+add_action('wp_enqueue_scripts', 'flzlib_ui_components_register_assets', 5);
+add_action('admin_enqueue_scripts', 'flzlib_ui_components_register_assets', 5);
 // Die Demo-Admin-Seite gibt es nur im Standalone-Plugin, nicht als vendored Kopie.
-if (!defined('FLZ_UI_COMPONENTS_EMBEDDED')) {
-    add_action('admin_menu', 'flz_ui_components_register_admin_demo_page');
+if (!defined('FLZLIB_UI_COMPONENTS_EMBEDDED')) {
+    add_action('admin_menu', 'flzlib_ui_components_register_admin_demo_page');
 }
-add_filter('block_categories_all', 'flz_ui_components_register_block_category');
-add_filter('block_categories', 'flz_ui_components_register_block_category');
+add_filter('block_categories_all', 'flzlib_ui_components_register_block_category');
+add_filter('block_categories', 'flzlib_ui_components_register_block_category');
 
 // Funktionsdeklarationen sind gegen Doppel-Include über verschiedene Pfade
 // gewrappt: Nur die zuerst geladene Kopie deklariert die Funktionen.
-if (!function_exists('flz_ui')) {
+if (!function_exists( 'flzlib_ui' )) {
 
 /**
  * Registriert die gemeinsamen UI-Assets, ohne sie global zu laden.
@@ -40,20 +40,20 @@ if (!function_exists('flz_ui')) {
  * Das CSS ist bewusst komponentenbezogen und nutzt nur flz-ui-* Klassen, damit
  * es vorhandene WordPress- oder Theme-Styles möglichst wenig beeinflusst.
  */
-function flz_ui_components_register_assets(): void
+function flzlib_ui_components_register_assets(): void
 {
 	wp_register_style(
         'flz-ui-components',
-        FLZ_UI_COMPONENTS_URL . 'assets/css/flz-ui-components.css',
+        FLZLIB_UI_COMPONENTS_URL . 'assets/css/flz-ui-components.css',
         array(),
-        FLZ_UI_COMPONENTS_VERSION
+        FLZLIB_UI_COMPONENTS_VERSION
     );
 
 	wp_register_script(
         'flz-ui-components',
-        FLZ_UI_COMPONENTS_URL . 'assets/js/flz-ui-components.js',
+        FLZLIB_UI_COMPONENTS_URL . 'assets/js/flz-ui-components.js',
         array(),
-        FLZ_UI_COMPONENTS_VERSION,
+        FLZLIB_UI_COMPONENTS_VERSION,
         true
     );
 }
@@ -61,7 +61,7 @@ function flz_ui_components_register_assets(): void
 /**
  * Lädt die gemeinsamen UI-Assets erst nach explizitem Komponentenbedarf.
  */
-function flz_ui_components_enqueue_assets(): void
+function flzlib_ui_components_enqueue_assets(): void
 {
 	static $enqueued = false;
 
@@ -69,7 +69,7 @@ function flz_ui_components_enqueue_assets(): void
 		return;
 	}
 
-	flz_ui_components_register_assets();
+	flzlib_ui_components_register_assets();
 	wp_enqueue_style('flz-ui-components');
 	wp_enqueue_script('flz-ui-components');
 	$enqueued = true;
@@ -78,14 +78,14 @@ function flz_ui_components_enqueue_assets(): void
 /**
  * Gibt den zentralen Renderer für Templates zurück.
  */
-function flz_ui_components(): Flz_Ui_Components_Renderer
+function flzlib_ui_components(): Flzlib_Ui_Components_Renderer
 {
     static $renderer = null;
 
-	flz_ui_components_enqueue_assets();
+	flzlib_ui_components_enqueue_assets();
 
-    if (!$renderer instanceof Flz_Ui_Components_Renderer) {
-        $renderer = new Flz_Ui_Components_Renderer();
+    if (!$renderer instanceof Flzlib_Ui_Components_Renderer) {
+        $renderer = new Flzlib_Ui_Components_Renderer();
     }
 
     return $renderer;
@@ -94,9 +94,101 @@ function flz_ui_components(): Flz_Ui_Components_Renderer
 /**
  * Kurzer Alias für Templates.
  */
-function flz_ui(): Flz_Ui_Components_Renderer
+function flzlib_ui(): Flzlib_Ui_Components_Renderer
 {
-    return flz_ui_components();
+    return flzlib_ui_components();
+}
+
+/**
+ * Escaping an der Ausgabegrenze für vom Renderer erzeugtes HTML.
+ *
+ * Die Renderer escapen ihre Inhalte bereits intern; Templates geben die
+ * Komponenten daher über diesen Helper aus, statt unescaped zu echoen.
+ * wp_kses mit eigener Allowlist: die Post-Allowlist enthält in aktuellen
+ * WP-Versionen keine Formularelemente (form/input/select/option/textarea),
+ * die die Komponenten aber benötigen. data-* und aria-* bleiben über die
+ * globalen Attribute erhalten; Event-Handler (on*) bleiben verboten.
+ */
+function flzlib_ui_components_kses_allowed_html(): array
+{
+    $allowed = wp_kses_allowed_html( 'post' );
+
+    $form_control_attributes = array(
+        'type'        => true,
+        'name'        => true,
+        'value'       => true,
+        'placeholder' => true,
+        'min'         => true,
+        'max'         => true,
+        'step'        => true,
+        'minlength'   => true,
+        'maxlength'   => true,
+        'required'    => true,
+        'checked'     => true,
+        'selected'    => true,
+        'disabled'    => true,
+        'readonly'    => true,
+        'multiple'    => true,
+        'rows'        => true,
+        'cols'        => true,
+        'for'         => true,
+        'action'      => true,
+        'method'      => true,
+        'enctype'     => true,
+        'novalidate'  => true,
+        'form'        => true,
+        'aria-required' => true,
+    );
+
+    // div aus der Post-Allowlist trägt bereits die globalen Attribute
+    // (class, id, style, title, data-*, aria-*); diese übernehmen.
+    $global_attributes = $allowed['div'] ?? array();
+    foreach ( array( 'form', 'input', 'select', 'option', 'textarea', 'button', 'label', 'fieldset', 'legend' ) as $tag ) {
+        $existing = $allowed[ $tag ] ?? array();
+        $allowed[ $tag ] = array_merge( $global_attributes, $existing, $form_control_attributes );
+    }
+
+    // Inline-Icons der Komponenten rendern SVG; nur darstellende
+    // SVG-Elemente ohne Scripting/Referenzen erlauben.
+    $svg_attributes = array(
+        'viewBox'         => true,
+        // wp_kses vergleicht Attributnamen case-insensitiv (kleinbuchstaben).
+        'viewbox'         => true,
+        'width'           => true,
+        'height'          => true,
+        'focusable'       => true,
+        'd'               => true,
+        'fill'            => true,
+        'stroke'          => true,
+        'stroke-width'    => true,
+        'stroke-linecap'  => true,
+        'stroke-linejoin' => true,
+        'cx'              => true,
+        'cy'              => true,
+        'r'               => true,
+        'x'               => true,
+        'y'               => true,
+        'x1'              => true,
+        'y1'              => true,
+        'x2'              => true,
+        'y2'              => true,
+        'points'          => true,
+    );
+    foreach ( array( 'svg', 'g', 'path', 'circle', 'rect', 'line', 'polygon', 'polyline', 'ellipse', 'title' ) as $tag ) {
+        $allowed[ $tag ] = array_merge( $global_attributes, $svg_attributes );
+    }
+
+    return $allowed;
+}
+
+/**
+ * Convenience-Wrapper: wp_kses mit der Komponenten-Allowlist. In Templates
+ * bevorzugt direkt wp_kses( $html, flzlib_ui_components_kses_allowed_html() )
+ * echoen, damit Plugin Check die Escaping-Funktion ohne Custom-Ruleset erkennt.
+ */
+function flzlib_ui_components_kses_html( string $html ): string
+{
+    return wp_kses( $html, flzlib_ui_components_kses_allowed_html() );
 }
 
 /**
@@ -105,9 +197,9 @@ function flz_ui(): Flz_Ui_Components_Renderer
  * @param array<string,mixed> $input  Eingabedaten, z. B. $_POST.
  * @param array<string,array> $schema Validierungsschema.
  */
-function flz_ui_validate(array $input, array $schema): Flz_Ui_Components_Validation_Result
+function flzlib_ui_validate(array $input, array $schema): Flzlib_Ui_Components_Validation_Result
 {
-    return (new Flz_Ui_Components_Validator())->validate($input, $schema);
+    return (new Flzlib_Ui_Components_Validator())->validate($input, $schema);
 }
 
 /**
@@ -115,7 +207,7 @@ function flz_ui_validate(array $input, array $schema): Flz_Ui_Components_Validat
  *
  * @param array<int,string> $allowed Erlaubte Sortierschlüssel.
  */
-function flz_ui_admin_orderby(array $allowed, string $default): string
+function flzlib_ui_admin_orderby(array $allowed, string $default): string
 {
     $orderby = isset($_GET['orderby']) ? sanitize_key(wp_unslash($_GET['orderby'])) : $default; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only GET-Sortierung; Schreibzugriffe erfordern Nonce.
 
@@ -125,7 +217,7 @@ function flz_ui_admin_orderby(array $allowed, string $default): string
 /**
  * Liest die Sortierrichtung aus der Admin-URL.
  */
-function flz_ui_admin_order(): string
+function flzlib_ui_admin_order(): string
 {
     $order = isset($_GET['order']) ? strtolower(sanitize_key(wp_unslash($_GET['order']))) : 'asc'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only GET-Sortierung; Schreibzugriffe erfordern Nonce.
 
@@ -135,7 +227,7 @@ function flz_ui_admin_order(): string
 /**
  * Liest einen kurzen Textfilter aus der Admin-URL.
  */
-function flz_ui_admin_filter_text(string $key): string
+function flzlib_ui_admin_filter_text(string $key): string
 {
     return isset($_GET[$key]) ? sanitize_text_field(wp_unslash($_GET[$key])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only GET-Textfilter; Schreibzugriffe erfordern Nonce.
 }
@@ -146,7 +238,7 @@ function flz_ui_admin_filter_text(string $key): string
  * @param int|string $left  Erster Wert.
  * @param int|string $right Zweiter Wert.
  */
-function flz_ui_admin_compare($left, $right, string $order): int
+function flzlib_ui_admin_compare($left, $right, string $order): int
 {
     if (is_numeric($left) && is_numeric($right)) {
         $result = (int) $left <=> (int) $right;
@@ -165,7 +257,7 @@ function flz_ui_admin_compare($left, $right, string $order): int
  * @param int|string|null $value    Datum/Zeitwert.
  * @param string          $fallback Rückgabe bei leerem oder ungültigem Wert.
  */
-function flz_ui_format_date($value, string $fallback = ''): string
+function flzlib_ui_format_date($value, string $fallback = ''): string
 {
     if (null === $value || '' === $value) {
         return $fallback;
@@ -189,7 +281,7 @@ function flz_ui_format_date($value, string $fallback = ''): string
  * @param int|string|null $value    Datum/Zeitwert.
  * @param string          $fallback Rückgabe bei leerem oder ungültigem Wert.
  */
-function flz_ui_format_datetime($value, string $fallback = ''): string
+function flzlib_ui_format_datetime($value, string $fallback = ''): string
 {
     if (null === $value || '' === $value) {
         return $fallback;
@@ -211,7 +303,7 @@ function flz_ui_format_datetime($value, string $fallback = ''): string
  * @param int|string|null $value    Uhrzeitwert.
  * @param string          $fallback Rückgabe bei leerem oder ungültigem Wert.
  */
-function flz_ui_format_time($value, string $fallback = ''): string
+function flzlib_ui_format_time($value, string $fallback = ''): string
 {
     if (null === $value || '' === $value) {
         return $fallback;
@@ -230,4 +322,4 @@ function flz_ui_format_time($value, string $fallback = ''): string
     return gmdate('H:i', $timestamp);
 }
 
-} // end function_exists('flz_ui')
+} // end function_exists( 'flzlib_ui' )

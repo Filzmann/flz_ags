@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Rendert Status- und Fehlermeldungen.
  */
-trait Flz_Ui_Components_Notice_Rendering
+trait Flzlib_Ui_Components_Notice_Rendering
 {
     /**
      * Rendert eine Notice.

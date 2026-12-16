@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Rendert bekannte Inline-SVG-Icons mit funktionalem Alternativtext.
  */
-trait Flz_Ui_Components_Icon_Rendering
+trait Flzlib_Ui_Components_Icon_Rendering
 {
     /**
      * Rendert ein Icon als inline SVG.
@@ -19,7 +19,7 @@ trait Flz_Ui_Components_Icon_Rendering
     protected function icon(string $name, string $alt_text): string
     {
         if ('' === trim($alt_text)) {
-            throw new InvalidArgumentException('flz_ui Icons benötigen einen nicht-leeren Alternativtext.');
+            throw new InvalidArgumentException('flzlib_ui Icons benötigen einen nicht-leeren Alternativtext.');
         }
 
         $path = $this->icon_path($name);

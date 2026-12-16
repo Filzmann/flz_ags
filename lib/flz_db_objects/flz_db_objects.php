@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Dual-Use: Als vendored Kopie in einem Fachplugin ist die Konstante bereits
 // durch den Loader gesetzt; das Sentinel verhindert Redefine-Warnungen.
-defined( 'FLZ_DB_OBJECTS_VERSION' ) || define( 'FLZ_DB_OBJECTS_VERSION', '2.1.2' );
+defined( 'FLZLIB_DB_OBJECTS_VERSION' ) || define( 'FLZLIB_DB_OBJECTS_VERSION', '2.1.2' );
 
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
@@ -13,34 +13,34 @@ defined( 'FLZ_DB_OBJECTS_VERSION' ) || define( 'FLZ_DB_OBJECTS_VERSION', '2.1.2'
 // Class-Requires sind class_exists-guarded: Wird die Bibliothek zweimal über
 // verschiedene Pfade geladen (Standalone-Plugin plus vendored Kopie in einem
 // Fachplugin), deklariert nur die zuerst geladene Kopie die Klassen.
-class_exists( 'flz_db_objects\\FlzDbObject' ) || require_once __DIR__ . '/FlzDbObject.php';
+class_exists( 'flzlib_db_objects\\FlzlibDbObject' ) || require_once __DIR__ . '/FlzDbObject.php';
 class_exists( 'FlzPerson' ) || require_once __DIR__ . '/FlzPerson.php';
 class_exists( 'FlzZeitraum' ) || require_once __DIR__ . '/FlzZeitraum.php';
 class_exists( 'FlzCsvImportStage' ) || require_once __DIR__ . '/FlzCsvImportStage.php';
 
 // Die konkreten Fachplugins verwalten ihre eigenen Tabellen.
-// Als vendored Kopie (FLZ_DB_OBJECTS_EMBEDDED) registriert die Bibliothek
+// Als vendored Kopie (FLZLIB_DB_OBJECTS_EMBEDDED) registriert die Bibliothek
 // keine eigenen Plugin-Hooks; das einbettende Fachplugin bleibt alleiniger Owner.
-if ( ! defined( 'FLZ_DB_OBJECTS_EMBEDDED' ) ) {
-	register_activation_hook( __FILE__, 'flz_db_objects_activate' );
-	register_deactivation_hook( __FILE__, 'flz_db_objects_deactivate' );
+if ( ! defined( 'FLZLIB_DB_OBJECTS_EMBEDDED' ) ) {
+	register_activation_hook( __FILE__, 'flzlib_db_objects_activate' );
+	register_deactivation_hook( __FILE__, 'flzlib_db_objects_deactivate' );
 }
 
 // Funktionsdeklarationen sind gegen Doppel-Include über verschiedene Pfade
 // gewrappt: Nur die zuerst geladene Kopie deklariert die Funktionen.
-if ( ! function_exists( 'flz_db_objects_activate' ) ) {
+if ( ! function_exists( 'flzlib_db_objects_activate' ) ) {
 
-function flz_db_objects_activate(): void {}
+function flzlib_db_objects_activate(): void {}
 
 // Bei der Deaktivierung werden absichtlich keine Daten gelöscht.
-function flz_db_objects_deactivate(): void {}
+function flzlib_db_objects_deactivate(): void {}
 
 /**
  * Verhindert, dass Tabellenkalkulationen CSV-Zellen als Formel ausführen.
  *
  * @param mixed $value Zellwert.
  */
-function flz_db_objects_csv_safe_cell($value): string {
+function flzlib_db_objects_csv_safe_cell($value): string {
 	$value = (string) $value;
 
 	return preg_match( '/^[=+\-@]/', $value ) ? "'" . $value : $value;
@@ -52,12 +52,12 @@ function flz_db_objects_csv_safe_cell($value): string {
  * @param array<int,mixed> $header Kopfzeile.
  * @param array<int,array<int,mixed>> $rows Datenzeilen.
  *
- * @throws flz_db_objects\FlzDbObjectsException Bei Stream-/Schreibfehlern.
+ * @throws flzlib_db_objects\FlzlibDbObjectsException Bei Stream-/Schreibfehlern.
  */
-function flz_db_objects_csv_line( array $cells, string $delimiter ): string {
+function flzlib_db_objects_csv_line( array $cells, string $delimiter ): string {
 	$parts = array();
 	foreach ( $cells as $cell ) {
-		$cell = flz_db_objects_csv_safe_cell( $cell );
+		$cell = flzlib_db_objects_csv_safe_cell( $cell );
 		if ( strpbrk( $cell, $delimiter . "\"\n\r" ) !== false ) {
 			$cell = '"' . str_replace( '"', '""', $cell ) . '"';
 		}
@@ -66,7 +66,7 @@ function flz_db_objects_csv_line( array $cells, string $delimiter ): string {
 	return implode( $delimiter, $parts ) . "\n";
 }
 
-function flz_db_objects_build_csv_string(
+function flzlib_db_objects_build_csv_string(
 	array $header,
 	array $rows,
 	string $delimiter = ';',
@@ -75,7 +75,7 @@ function flz_db_objects_build_csv_string(
 	$csv = $with_bom ? chr( 0xEF ) . chr( 0xBB ) . chr( 0xBF ) : '';
 
 	if ( ! empty( $header ) ) {
-		$csv .= flz_db_objects_csv_line( $header, $delimiter );
+		$csv .= flzlib_db_objects_csv_line( $header, $delimiter );
 	}
 
 	foreach ( $rows as $index => $row ) {
@@ -84,7 +84,7 @@ function flz_db_objects_build_csv_string(
 				'Die CSV-Zeile mit Index "' . (string) $index . '" muss ein Array sein.'
 			);
 		}
-		$csv .= flz_db_objects_csv_line( $row, $delimiter );
+		$csv .= flzlib_db_objects_csv_line( $row, $delimiter );
 	}
 
 	return $csv;
@@ -99,9 +99,9 @@ function flz_db_objects_build_csv_string(
  *
  * @return array<int,array<int,string|null>>
  *
- * @throws RuntimeException|InvalidArgumentException|flz_db_objects\FlzDbObjectsException
+ * @throws RuntimeException|InvalidArgumentException|flzlib_db_objects\FlzlibDbObjectsException
  */
-function flz_db_objects_read_uploaded_csv(
+function flzlib_db_objects_read_uploaded_csv(
 	string $file_field,
 	string $operation,
 	bool $skip_header = true,
@@ -144,7 +144,7 @@ function flz_db_objects_read_uploaded_csv(
 	if ( strtolower( pathinfo( $file_original_name, PATHINFO_EXTENSION ) ) !== 'csv' ) {
 		throw new InvalidArgumentException( 'Das ist keine CSV-Datei.' );
 	}
-	if ( ! flz_db_objects_is_uploaded_file( $file_path ) ) {
+	if ( ! flzlib_db_objects_is_uploaded_file( $file_path ) ) {
 		throw new RuntimeException( 'Die CSV-Datei stammt nicht aus einem gültigen HTTP-Upload.' );
 	}
 	$actual_size = filesize( $file_path );
@@ -167,13 +167,13 @@ function flz_db_objects_read_uploaded_csv(
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 	}
 	if ( ! WP_Filesystem() || ! $wp_filesystem instanceof WP_Filesystem_Base ) {
-		throw flz_db_objects\FlzDbObjectsException::file_system(
+		throw flzlib_db_objects\FlzlibDbObjectsException::file_system(
 			'Initialisieren des WP-Dateisystems',
 			$file_original_name
 		);
 	}
 	if ( ! $wp_filesystem->exists( $file_path ) ) {
-		throw flz_db_objects\FlzDbObjectsException::file_system(
+		throw flzlib_db_objects\FlzlibDbObjectsException::file_system(
 			'Öffnen der CSV-Datei zum Lesen',
 			$file_original_name
 		);
@@ -181,7 +181,7 @@ function flz_db_objects_read_uploaded_csv(
 
 	$content = $wp_filesystem->get_contents( $file_path );
 	if ( false === $content ) {
-		throw flz_db_objects\FlzDbObjectsException::file_system(
+		throw flzlib_db_objects\FlzlibDbObjectsException::file_system(
 			'Lesen der CSV-Datei',
 			$file_original_name
 		);
@@ -212,7 +212,7 @@ function flz_db_objects_read_uploaded_csv(
 			$rows[] = $cells;
 		}
 	} catch ( Throwable $error ) {
-		$pending_error = flz_db_objects\FlzDbObjectsException::operation(
+		$pending_error = flzlib_db_objects\FlzlibDbObjectsException::operation(
 			$operation,
 			'CSV-Upload ' . $file_original_name,
 			$error
@@ -229,13 +229,13 @@ function flz_db_objects_read_uploaded_csv(
 /**
  * Kleine testbare Grenze um die PHP-Uploadprüfung.
  */
-if ( ! function_exists( 'flz_db_objects_is_uploaded_file' ) ) {
-	function flz_db_objects_is_uploaded_file( string $path ): bool {
+if ( ! function_exists( 'flzlib_db_objects_is_uploaded_file' ) ) {
+	function flzlib_db_objects_is_uploaded_file( string $path ): bool {
 		return is_uploaded_file( $path );
 	}
 }
 
-function flz_db_objects_sanitize_csv_filename( string $filename ): string {
+function flzlib_db_objects_sanitize_csv_filename( string $filename ): string {
 	$filename = sanitize_file_name( wp_basename( $filename ) );
 	if ( $filename === '' || strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) ) !== 'csv' ) {
 		throw new InvalidArgumentException( 'Der Dateiname muss auf .csv enden.' );
@@ -253,17 +253,17 @@ function flz_db_objects_sanitize_csv_filename( string $filename ): string {
  * @param array<int,array<int,mixed>> $rows   Datenzeilen.
  *
  * @throws InvalidArgumentException                 Bei ungültigem Dateinamen.
- * @throws flz_db_objects\FlzDbObjectsException Bei Datei- oder CSV-Fehlern.
+ * @throws flzlib_db_objects\FlzlibDbObjectsException Bei Datei- oder CSV-Fehlern.
  */
-function flz_db_objects_create_csv_file(
+function flzlib_db_objects_create_csv_file(
 	array $header,
 	array $rows,
 	string $filename = 'default.csv'
 ): string {
 	unset( $header, $rows, $filename );
 	throw new BadMethodCallException(
-		'flz_db_objects_create_csv_file() wird seit Version 2.0.0 nicht mehr unterstützt; '
-		. 'nach vorgelagerter Autorisierung ist flz_db_objects_send_csv_download() zu verwenden.'
+		'flzlib_db_objects_create_csv_file() wird seit Version 2.0.0 nicht mehr unterstützt; '
+		. 'nach vorgelagerter Autorisierung ist flzlib_db_objects_send_csv_download() zu verwenden.'
 	);
 }
 
@@ -277,25 +277,26 @@ function flz_db_objects_create_csv_file(
  * @param array<int,array<int,mixed>> $rows   Datenzeilen.
  *
  * @throws InvalidArgumentException                 Bei ungültigem Dateinamen.
- * @throws flz_db_objects\FlzDbObjectsException Bei CSV-Fehlern.
+ * @throws flzlib_db_objects\FlzlibDbObjectsException Bei CSV-Fehlern.
  */
-function flz_db_objects_send_csv_download(
+function flzlib_db_objects_send_csv_download(
 	array $header,
 	array $rows,
 	string $filename,
 	string $delimiter = ';'
 ): void {
-	$filename = flz_db_objects_sanitize_csv_filename( $filename );
-	$csv      = flz_db_objects_build_csv_string( $header, $rows, $delimiter );
+	$filename = flzlib_db_objects_sanitize_csv_filename( $filename );
+	$csv      = flzlib_db_objects_build_csv_string( $header, $rows, $delimiter );
 
 	nocache_headers();
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Kontrolliert erzeugte CSV-Datei, kein HTML-Kontext.
-	echo $csv;
+	// Kontrolliert erzeugte CSV-Datei als Download (Content-Type text/csv, kein HTML-Kontext):
+	// HTML-Escaping ist hier nicht anwendbar, daher begruendetes phpcs:ignore.
+	echo $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV-Download, kein HTML-Kontext.
 	exit;
 }
 
-} // end function_exists( 'flz_db_objects_activate' )
+} // end function_exists( 'flzlib_db_objects_activate' )
 
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

@@ -8,14 +8,14 @@ defined('ABSPATH') || exit;
 /**
  * Registriert die Komponenten-Demo im Backend.
  */
-function flz_ui_components_register_admin_demo_page(): void
+function flzlib_ui_components_register_admin_demo_page(): void
 {
     add_menu_page(
         'FLZ UI Components',
         'FLZ UI Components',
         'manage_options',
         'flz-ui-components',
-        'flz_ui_components_render_admin_demo_page',
+        'flzlib_ui_components_render_admin_demo_page',
         'dashicons-layout',
         29
     );
@@ -24,44 +24,44 @@ function flz_ui_components_register_admin_demo_page(): void
 /**
  * Rendert die Backend-Demoseite.
  */
-function flz_ui_components_render_admin_demo_page(): void
+function flzlib_ui_components_render_admin_demo_page(): void
 {
     if (!current_user_can('manage_options')) {
         wp_die(esc_html__('Du hast keine Berechtigung, diese Seite aufzurufen.', 'flz-ags'));
     }
 
-    $renderer = flz_ui();
-    $schema = flz_ui_components_demo_schema();
+    $renderer = flzlib_ui();
+    $schema = flzlib_ui_components_demo_schema();
     $result = null;
-    $values = flz_ui_components_demo_defaults();
-    $submitted = isset($_POST['flz_ui_components_demo_submit']);
+    $values = flzlib_ui_components_demo_defaults();
+    $submitted = isset($_POST['flzlib_ui_components_demo_submit']);
 
     if ($submitted) {
-        check_admin_referer('flz_ui_components_demo');
+        check_admin_referer('flzlib_ui_components_demo');
 
         $posted_values = wp_unslash($_POST); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Die zentrale Demo-Validierung bereinigt feldbezogen anhand des Schemas.
-        $result = flz_ui_validate($posted_values, $schema);
+        $result = flzlib_ui_validate($posted_values, $schema);
         $values = array_merge($values, $result->values());
     }
 
     echo '<div class="wrap flz-ui-demo">';
-    echo '<h1>' . esc_html__('FLZ UI Components', 'flz-ags') . '</h1>';
-    echo '<p class="flz-ui-demo__intro">' . esc_html__('Gemeinsame, zentral änderbare UI-Bausteine für WordPress-Plugins. Die Seite dient als lebende Referenz für Templates und Scripts.', 'flz-ags') . '</p>';
+    echo wp_kses('<h1>' . esc_html__('FLZ UI Components', 'flz-ags') . '</h1>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p class="flz-ui-demo__intro">' . esc_html__('Gemeinsame, zentral änderbare UI-Bausteine für WordPress-Plugins. Die Seite dient als lebende Referenz für Templates und Scripts.', 'flz-ags') . '</p>', flzlib_ui_components_kses_allowed_html());
 
-    if ($submitted && $result instanceof Flz_Ui_Components_Validation_Result) {
+    if ($submitted && $result instanceof Flzlib_Ui_Components_Validation_Result) {
         if ($result->is_valid()) {
-            echo $renderer->notice('Die Demo-Eingabe ist gültig. Bereinigte Werte stehen jetzt serverseitig bereit.', 'success'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice.
+            echo wp_kses($renderer->notice('Die Demo-Eingabe ist gültig. Bereinigte Werte stehen jetzt serverseitig bereit.', 'success'), flzlib_ui_components_kses_allowed_html());
         } else {
-            echo $renderer->notice($result->first_error(), 'error'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice.
+            echo wp_kses($renderer->notice($result->first_error(), 'error'), flzlib_ui_components_kses_allowed_html());
         }
     }
 
-    flz_ui_components_demo_render_buttons($renderer);
-    flz_ui_components_demo_render_notices($renderer);
-    flz_ui_components_demo_render_composed_components($renderer);
-    flz_ui_components_demo_render_editable_rows($renderer);
-    flz_ui_components_demo_render_form($renderer, $values, $result);
-    flz_ui_components_demo_render_script_reference();
+    flzlib_ui_components_demo_render_buttons($renderer);
+    flzlib_ui_components_demo_render_notices($renderer);
+    flzlib_ui_components_demo_render_composed_components($renderer);
+    flzlib_ui_components_demo_render_editable_rows($renderer);
+    flzlib_ui_components_demo_render_form($renderer, $values, $result);
+    flzlib_ui_components_demo_render_script_reference();
 
     echo '</div>';
 }
@@ -71,7 +71,7 @@ function flz_ui_components_render_admin_demo_page(): void
  *
  * @return array<string,mixed>
  */
-function flz_ui_components_demo_defaults(): array
+function flzlib_ui_components_demo_defaults(): array
 {
     return array(
         'demo_text'     => 'AG Schach',
@@ -96,7 +96,7 @@ function flz_ui_components_demo_defaults(): array
  *
  * @return array<string,array>
  */
-function flz_ui_components_demo_schema(): array
+function flzlib_ui_components_demo_schema(): array
 {
     return array(
         'demo_text'     => array(
@@ -189,22 +189,22 @@ function flz_ui_components_demo_schema(): array
 /**
  * Rendert die Button-Demo.
  */
-function flz_ui_components_demo_render_buttons(Flz_Ui_Components_Renderer $renderer): void
+function flzlib_ui_components_demo_render_buttons(Flzlib_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Buttons und Icon-Buttons', 'flz-ags') . '</h2>';
-    echo '<p>' . esc_html__('Icon-Buttons sind standardmäßig icon-only. Der funktionale Alt-Text beschreibt die Aktion; der Titel wird nur beim Hover sichtbar.', 'flz-ags') . '</p>';
+    echo wp_kses('<h2>' . esc_html__('Buttons und Icon-Buttons', 'flz-ags') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Icon-Buttons sind standardmäßig icon-only. Der funktionale Alt-Text beschreibt die Aktion; der Titel wird nur beim Hover sichtbar.', 'flz-ags') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '<div class="flz-ui-demo__row">';
-    echo $renderer->button_new(array('label' => 'Neu anlegen')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->button_save(array('label' => 'Speichern')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->button_delete(array('label' => 'Eintrag löschen', 'type' => 'button')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->button_edit(array('label' => 'Eintrag bearbeiten')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->button_filter(array('label' => 'Liste filtern')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->button_upload(array('label' => 'CSV importieren')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->button_export(array('label' => 'CSV exportieren')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->button_reset(array('label' => 'Liste zurücksetzen')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->button(array('label' => 'Sekundär', 'variant' => 'secondary')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->icon_button(array('icon' => 'check', 'icon_alt' => 'Aktion bestätigen', 'variant' => 'primary')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses($renderer->button_new(array('label' => 'Neu anlegen')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->button_save(array('label' => 'Speichern')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->button_delete(array('label' => 'Eintrag löschen', 'type' => 'button')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->button_edit(array('label' => 'Eintrag bearbeiten')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->button_filter(array('label' => 'Liste filtern')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->button_upload(array('label' => 'CSV importieren')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->button_export(array('label' => 'CSV exportieren')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->button_reset(array('label' => 'Liste zurücksetzen')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->button(array('label' => 'Sekundär', 'variant' => 'secondary')), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->icon_button(array('icon' => 'check', 'icon_alt' => 'Aktion bestätigen', 'variant' => 'primary')), flzlib_ui_components_kses_allowed_html());
     echo '</div>';
     echo '</section>';
 }
@@ -212,38 +212,38 @@ function flz_ui_components_demo_render_buttons(Flz_Ui_Components_Renderer $rende
 /**
  * Rendert die Notice-Demo.
  */
-function flz_ui_components_demo_render_notices(Flz_Ui_Components_Renderer $renderer): void
+function flzlib_ui_components_demo_render_notices(Flzlib_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Notices', 'flz-ags') . '</h2>';
-    echo $renderer->notice('Info-Hinweis: ruhig, sichtbar, ohne Alarmismus.', 'info'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice.
-    echo $renderer->notice('Erfolg: Die Aktion wurde verarbeitet.', 'success'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice.
-    echo $renderer->notice('Fehler: Diese Meldung kann direkt aus der Validierung kommen.', 'error'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice.
+    echo wp_kses('<h2>' . esc_html__('Notices', 'flz-ags') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->notice('Info-Hinweis: ruhig, sichtbar, ohne Alarmismus.', 'info'), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->notice('Erfolg: Die Aktion wurde verarbeitet.', 'success'), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->notice('Fehler: Diese Meldung kann direkt aus der Validierung kommen.', 'error'), flzlib_ui_components_kses_allowed_html());
     echo '</section>';
 }
 
 /**
  * Rendert zusammengesetzte Layout-Komponenten.
  */
-function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Renderer $renderer): void
+function flzlib_ui_components_demo_render_composed_components(Flzlib_Ui_Components_Renderer $renderer): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Verbundkomponenten', 'flz-ags') . '</h2>';
-    echo '<p>' . esc_html__('CSV-Panel, Aktionsformular, Floating-Panel, Feld-Matrix und Karten setzen sich aus den bestehenden Feldern und Buttons zusammen.', 'flz-ags') . '</p>';
+    echo wp_kses('<h2>' . esc_html__('Verbundkomponenten', 'flz-ags') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('CSV-Panel, Aktionsformular, Floating-Panel, Feld-Matrix und Karten setzen sich aus den bestehenden Feldern und Buttons zusammen.', 'flz-ags') . '</p>', flzlib_ui_components_kses_allowed_html());
 
     echo '<div class="flz-ui-demo__row">';
-    echo $renderer->action_form_button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses($renderer->action_form_button(
         array(
             'preset' => 'reset',
             'label'  => 'Demo-Daten zurücksetzen',
             'method' => 'post',
-            'nonce'  => 'flz_ui_components_demo',
+            'nonce'  => 'flzlib_ui_components_demo',
             'hidden' => array('demo_action' => 'reset'),
         )
-    );
+    ), flzlib_ui_components_kses_allowed_html());
     echo '</div>';
 
-    echo $renderer->floating_action_panel( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Demo-Inhalt ist statisch und escaped.
+    echo wp_kses($renderer->floating_action_panel(
         array(
             'id'           => 'flz-ui-demo-floating-panel',
             'title'        => 'Floating-Panel',
@@ -251,9 +251,9 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
             'button_label' => 'Demo-Panel öffnen',
             'content'      => '<p>' . esc_html__('Hier könnte ein Formular stehen. Auf Mobilgeräten wird daraus ein Bottom-Sheet.', 'flz-ags') . '</p>',
         )
-    );
+    ), flzlib_ui_components_kses_allowed_html());
 
-    echo $renderer->csv_panel( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses($renderer->csv_panel(
         array(
             'title'       => 'CSV-Import/-Export',
             'description' => 'Einheitlicher Block für Listen, bei denen CSV-Daten heruntergeladen oder importiert werden.',
@@ -266,15 +266,15 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
                 'file_name'    => 'demo-csv',
                 'file_label'   => 'Demo-CSV-Datei',
                 'button_label' => 'Demo-CSV importieren',
-                'nonce'        => 'flz_ui_components_demo',
+                'nonce'        => 'flzlib_ui_components_demo',
                 'hidden'       => array('demo_action' => 'csv_upload'),
             ),
         )
-    );
+    ), flzlib_ui_components_kses_allowed_html());
 
-    echo '<h3>' . esc_html__('Field Matrix', 'flz-ags') . '</h3>';
-    echo '<p>' . esc_html__('Die Matrix rendert eine erste Zeile und ergänzt per Plus-Button weitere leere Zeilen.', 'flz-ags') . '</p>';
-    echo $renderer->field_matrix( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses('<h3>' . esc_html__('Field Matrix', 'flz-ags') . '</h3>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Die Matrix rendert eine erste Zeile und ergänzt per Plus-Button weitere leere Zeilen.', 'flz-ags') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->field_matrix(
         array(
             'id'        => 'flz-ui-demo-matrix',
             'rows'      => array(
@@ -289,14 +289,14 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
                 array('label' => 'Raum', 'field' => array('type' => 'text', 'name' => 'demo_matrix[{index}][room]', 'value_key' => 'room', 'aria_label' => 'Raum')),
             ),
         )
-    );
+    ), flzlib_ui_components_kses_allowed_html());
 
-    echo '<h3>' . esc_html__('Cards', 'flz-ags') . '</h3>';
-    echo '<p>' . esc_html__('Die Karten orientieren sich an den ruhigen News-Kacheln der Website: Bild, Titel, Kurztext, Metadaten und klare Aktionen.', 'flz-ags') . '</p>';
+    echo wp_kses('<h3>' . esc_html__('Cards', 'flz-ags') . '</h3>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Die Karten orientieren sich an den ruhigen News-Kacheln der Website: Bild, Titel, Kurztext, Metadaten und klare Aktionen.', 'flz-ags') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '<div class="flz-ui-card-grid">';
-    echo $renderer->card( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Karte.
+    echo wp_kses($renderer->card(
         array(
-            'image_url' => esc_url(FLZ_UI_COMPONENTS_URL . 'assets/img/demo-card-news.svg'),
+            'image_url' => esc_url(FLZLIB_UI_COMPONENTS_URL . 'assets/img/demo-card-news.svg'),
             'image_alt' => 'Abstrakte Vorschaugrafik für eine AG-Karte',
             'title'     => 'Basketball AG',
             'text'      => 'Spaß am Basketballspiel für Neulinge und Fortgeschrittene.',
@@ -308,13 +308,13 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
                 array('href' => '#', 'label' => 'Details anzeigen', 'variant' => 'secondary', 'icon' => 'view', 'icon_alt' => 'Details anzeigen'),
             ),
         )
-    );
-    echo $renderer->choice_card( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Karte.
+    ), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->choice_card(
         array(
             'name'      => 'demo_card_choice',
             'value'     => 'instrumental',
             'checked'   => true,
-            'image_url' => esc_url(FLZ_UI_COMPONENTS_URL . 'assets/img/demo-card-choice.svg'),
+            'image_url' => esc_url(FLZLIB_UI_COMPONENTS_URL . 'assets/img/demo-card-choice.svg'),
             'image_alt' => 'Abstrakte Vorschaugrafik für eine auswählbare Karte',
             'title'     => 'Instrumental AG auswählen',
             'kicker'    => 'Auswahlkarte',
@@ -323,7 +323,7 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
                 'Plätze' => '12 frei von 20',
             ),
         )
-    );
+    ), flzlib_ui_components_kses_allowed_html());
     echo '</div>';
     echo '</section>';
 }
@@ -331,7 +331,7 @@ function flz_ui_components_demo_render_composed_components(Flz_Ui_Components_Ren
 /**
  * Rendert die Demo für bearbeitbare Tabellenzeilen.
  */
-function flz_ui_components_demo_render_editable_rows(Flz_Ui_Components_Renderer $renderer): void
+function flzlib_ui_components_demo_render_editable_rows(Flzlib_Ui_Components_Renderer $renderer): void
 {
     $demo_new_row = $renderer->editable_row(
         array(
@@ -340,7 +340,7 @@ function flz_ui_components_demo_render_editable_rows(Flz_Ui_Components_Renderer 
             'row_hidden' => true,
             'form'       => array(
                 'method' => 'post',
-                'nonce'  => 'flz_ui_components_demo',
+                'nonce'  => 'flzlib_ui_components_demo',
                 'hidden' => array('demo_row[id]' => ''),
             ),
             'cells'      => array(
@@ -365,7 +365,7 @@ function flz_ui_components_demo_render_editable_rows(Flz_Ui_Components_Renderer 
             'id'    => 'flz-ui-demo-editable-1',
             'form'  => array(
                 'method' => 'post',
-                'nonce'  => 'flz_ui_components_demo',
+                'nonce'  => 'flzlib_ui_components_demo',
                 'hidden' => array('demo_row[id]' => '1'),
             ),
             'cells' => array(
@@ -374,7 +374,7 @@ function flz_ui_components_demo_render_editable_rows(Flz_Ui_Components_Renderer 
                     'field' => array('type' => 'text', 'name' => 'demo_row[title]', 'label' => 'Titel', 'value' => 'AG Schach', 'required' => true),
                 ),
                 array(
-                    'view'  => flz_ui_format_date(time()),
+                    'view'  => flzlib_ui_format_date(time()),
                     'field' => array('type' => 'date', 'name' => 'demo_row[date]', 'label' => 'Datum', 'value' => gmdate('Y-m-d'), 'required' => true),
                 ),
                 array(
@@ -395,16 +395,16 @@ function flz_ui_components_demo_render_editable_rows(Flz_Ui_Components_Renderer 
     );
 
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Editable Rows', 'flz-ags') . '</h2>';
-    echo '<p>' . esc_html__('Der Edit-Button macht Tabellenzellen direkt bearbeitbar. Zusätzliche Detailfelder können in einer zweiten Zeile erscheinen; der Neu-Button blendet eine leere Einfügezeile ein.', 'flz-ags') . '</p>';
+    echo wp_kses('<h2>' . esc_html__('Editable Rows', 'flz-ags') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Der Edit-Button macht Tabellenzellen direkt bearbeitbar. Zusätzliche Detailfelder können in einer zweiten Zeile erscheinen; der Neu-Button blendet eine leere Einfügezeile ein.', 'flz-ags') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '<p>';
-    echo $renderer->button_new(array('label' => 'Neue Demo-Zeile anlegen', 'attrs' => array('data-flz-ui-show-new-row' => 'flz-ui-demo-editable-new'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses($renderer->button_new(array('label' => 'Neue Demo-Zeile anlegen', 'attrs' => array('data-flz-ui-show-new-row' => 'flz-ui-demo-editable-new'))), flzlib_ui_components_kses_allowed_html());
     echo '</p>';
     echo '<table class="widefat striped">';
-    echo '<thead><tr><th>' . esc_html__('Titel', 'flz-ags') . '</th><th>' . esc_html__('Datum', 'flz-ags') . '</th><th>' . esc_html__('Status', 'flz-ags') . '</th><th>' . esc_html__('Aktionen', 'flz-ags') . '</th></tr></thead>';
+    echo wp_kses('<thead><tr><th>' . esc_html__('Titel', 'flz-ags') . '</th><th>' . esc_html__('Datum', 'flz-ags') . '</th><th>' . esc_html__('Status', 'flz-ags') . '</th><th>' . esc_html__('Aktionen', 'flz-ags') . '</th></tr></thead>', flzlib_ui_components_kses_allowed_html());
     echo '<tbody>';
-    echo $demo_new_row; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile.
-    echo $demo_existing_row; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile.
+    echo wp_kses($demo_new_row, flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($demo_existing_row, flzlib_ui_components_kses_allowed_html());
     echo '</tbody>';
     echo '</table>';
     echo '</section>';
@@ -415,62 +415,62 @@ function flz_ui_components_demo_render_editable_rows(Flz_Ui_Components_Renderer 
  *
  * @param array<string,mixed> $values Formularwerte.
  */
-function flz_ui_components_demo_render_form(Flz_Ui_Components_Renderer $renderer, array $values, ?Flz_Ui_Components_Validation_Result $result): void
+function flzlib_ui_components_demo_render_form(Flzlib_Ui_Components_Renderer $renderer, array $values, ?Flzlib_Ui_Components_Validation_Result $result): void
 {
     $action_url = esc_url(menu_page_url('flz-ui-components', false));
 
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Formularfelder und Validierung', 'flz-ags') . '</h2>';
-    echo '<p>' . esc_html__('Die Demo validiert serverseitig. Einfach ein Pflichtfeld leeren oder eine falsche E-Mail testen. Sichtbare Datumswerte werden im Projekt einheitlich als TT.MM.JJ ausgegeben.', 'flz-ags') . '</p>';
-    echo '<p><strong>' . esc_html__('Heute formatiert:', 'flz-ags') . '</strong> ' . esc_html(flz_ui_format_date(time())) . '</p>';
+    echo wp_kses('<h2>' . esc_html__('Formularfelder und Validierung', 'flz-ags') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Die Demo validiert serverseitig. Einfach ein Pflichtfeld leeren oder eine falsche E-Mail testen. Sichtbare Datumswerte werden im Projekt einheitlich als TT.MM.JJ ausgegeben.', 'flz-ags') . '</p>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p><strong>' . esc_html__('Heute formatiert:', 'flz-ags') . '</strong> ' . esc_html(flzlib_ui_format_date(time())) . '</p>', flzlib_ui_components_kses_allowed_html());
 
     $form_start = $renderer->form_start(
         array(
             'action' => $action_url,
             'method' => 'post',
-            'nonce'  => 'flz_ui_components_demo',
+            'nonce'  => 'flzlib_ui_components_demo',
             'class'  => 'flz-ui-demo__form',
             'hidden' => array(
-                'flz_ui_components_demo_submit' => '1',
+                'flzlib_ui_components_demo_submit' => '1',
             ),
         )
     );
-    echo $form_start; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular.
+    echo wp_kses($form_start, flzlib_ui_components_kses_allowed_html());
 
     echo '<div class="flz-ui-demo__grid">';
 
-    echo $renderer->input('text', array('name' => 'demo_text', 'label' => 'Text', 'value' => $values['demo_text'], 'required' => true, 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('email', array('name' => 'demo_email', 'label' => 'E-Mail', 'value' => $values['demo_email'], 'required' => true, 'autocomplete' => 'email', 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('password', array('name' => 'demo_password', 'label' => 'Passwort', 'value' => $values['demo_password'], 'required' => true, 'minlength' => 8, 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('date', array('name' => 'demo_date', 'label' => 'Datum', 'value' => $values['demo_date'], 'required' => true, 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('time', array('name' => 'demo_time', 'label' => 'Uhrzeit', 'value' => $values['demo_time'], 'required' => true, 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('datetime-local', array('name' => 'demo_datetime', 'label' => 'Datum mit Uhrzeit', 'value' => $values['demo_datetime'], 'required' => true, 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('number', array('name' => 'demo_number', 'label' => 'Zahl', 'value' => $values['demo_number'], 'required' => true, 'min' => 1, 'max' => 99, 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('integer', array('name' => 'demo_integer', 'label' => 'Ganze Zahl', 'value' => $values['demo_integer'], 'required' => true, 'min' => 1, 'max' => 13, 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('url', array('name' => 'demo_url', 'label' => 'URL', 'value' => $values['demo_url'], 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->input('tel', array('name' => 'demo_tel', 'label' => 'Telefon', 'value' => $values['demo_tel'], 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->field(array('type' => 'select', 'name' => 'demo_select', 'label' => 'Auswahl', 'value' => $values['demo_select'], 'required' => true, 'options' => array('primary' => 'Primär', 'secondary' => 'Sekundär', 'danger' => 'Warnend'), 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->field(array('type' => 'radio', 'name' => 'demo_radio', 'label' => 'Radio-Gruppe', 'value' => $values['demo_radio'], 'required' => true, 'options' => array('weekly' => 'Wöchentlich', 'single' => 'Einzeltermin'), 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses($renderer->input('text', array('name' => 'demo_text', 'label' => 'Text', 'value' => $values['demo_text'], 'required' => true, 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('email', array('name' => 'demo_email', 'label' => 'E-Mail', 'value' => $values['demo_email'], 'required' => true, 'autocomplete' => 'email', 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('password', array('name' => 'demo_password', 'label' => 'Passwort', 'value' => $values['demo_password'], 'required' => true, 'minlength' => 8, 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('date', array('name' => 'demo_date', 'label' => 'Datum', 'value' => $values['demo_date'], 'required' => true, 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('time', array('name' => 'demo_time', 'label' => 'Uhrzeit', 'value' => $values['demo_time'], 'required' => true, 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('datetime-local', array('name' => 'demo_datetime', 'label' => 'Datum mit Uhrzeit', 'value' => $values['demo_datetime'], 'required' => true, 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('number', array('name' => 'demo_number', 'label' => 'Zahl', 'value' => $values['demo_number'], 'required' => true, 'min' => 1, 'max' => 99, 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('integer', array('name' => 'demo_integer', 'label' => 'Ganze Zahl', 'value' => $values['demo_integer'], 'required' => true, 'min' => 1, 'max' => 13, 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('url', array('name' => 'demo_url', 'label' => 'URL', 'value' => $values['demo_url'], 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->input('tel', array('name' => 'demo_tel', 'label' => 'Telefon', 'value' => $values['demo_tel'], 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->field(array('type' => 'select', 'name' => 'demo_select', 'label' => 'Auswahl', 'value' => $values['demo_select'], 'required' => true, 'options' => array('primary' => 'Primär', 'secondary' => 'Sekundär', 'danger' => 'Warnend'), 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->field(array('type' => 'radio', 'name' => 'demo_radio', 'label' => 'Radio-Gruppe', 'value' => $values['demo_radio'], 'required' => true, 'options' => array('weekly' => 'Wöchentlich', 'single' => 'Einzeltermin'), 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
 
     echo '</div>';
 
-    echo $renderer->field(array('type' => 'textarea', 'name' => 'demo_textarea', 'label' => 'Textarea', 'value' => $values['demo_textarea'], 'description' => 'Für längere Hinweise oder Beschreibungstexte.', 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
-    echo $renderer->field(array('type' => 'checkbox', 'name' => 'demo_checkbox', 'label' => 'Ich bestätige die Demo-Einwilligung.', 'checked' => !empty($values['demo_checkbox']), 'required' => true, 'errors' => $result)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses($renderer->field(array('type' => 'textarea', 'name' => 'demo_textarea', 'label' => 'Textarea', 'value' => $values['demo_textarea'], 'description' => 'Für längere Hinweise oder Beschreibungstexte.', 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
+    echo wp_kses($renderer->field(array('type' => 'checkbox', 'name' => 'demo_checkbox', 'label' => 'Ich bestätige die Demo-Einwilligung.', 'checked' => !empty($values['demo_checkbox']), 'required' => true, 'errors' => $result)), flzlib_ui_components_kses_allowed_html());
     echo '<p class="flz-ui-demo__actions">';
-    echo $renderer->button_save(array('label' => 'Demo validieren')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente.
+    echo wp_kses($renderer->button_save(array('label' => 'Demo validieren')), flzlib_ui_components_kses_allowed_html());
     echo '</p>';
-    echo $renderer->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende.
+    echo wp_kses($renderer->form_end(), flzlib_ui_components_kses_allowed_html());
     echo '</section>';
 }
 
 /**
  * Rendert eine kurze JS-Referenz.
  */
-function flz_ui_components_demo_render_script_reference(): void
+function flzlib_ui_components_demo_render_script_reference(): void
 {
     echo '<section class="flz-ui-demo__section">';
-    echo '<h2>' . esc_html__('Script-API', 'flz-ags') . '</h2>';
-    echo '<p>' . esc_html__('Auch in JavaScript müssen grafische Icons einen Alternativtext erhalten.', 'flz-ags') . '</p>';
+    echo wp_kses('<h2>' . esc_html__('Script-API', 'flz-ags') . '</h2>', flzlib_ui_components_kses_allowed_html());
+    echo wp_kses('<p>' . esc_html__('Auch in JavaScript müssen grafische Icons einen Alternativtext erhalten.', 'flz-ags') . '</p>', flzlib_ui_components_kses_allowed_html());
     echo '<pre class="flz-ui-demo__code"><code>';
     echo esc_html(
         "const button = window.flzUi.createButton({\n"

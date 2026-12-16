@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Transportiert bereinigte Werte und aussagekräftige Feldfehler.
  */
-class Flz_Ui_Components_Validation_Result
+class Flzlib_Ui_Components_Validation_Result
 {
     /**
      * @var array<string,mixed>

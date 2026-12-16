@@ -14,17 +14,17 @@ defined('ABSPATH') || exit;
  *
  * @param array<string,mixed> $args Blockargumente.
  */
-function flz_ui_register_shortcode_block(array $args): void
+function flzlib_ui_register_shortcode_block(array $args): void
 {
     $name = isset($args['name']) ? (string) $args['name'] : '';
     $shortcode = isset($args['shortcode']) ? (string) $args['shortcode'] : '';
 
     if (!preg_match('/^[a-z0-9-]+\/[a-z0-9-]+$/', $name)) {
-        throw new InvalidArgumentException('flz_ui shortcode block benötigt einen gültigen Blocknamen wie flz/beispiel.');
+        throw new InvalidArgumentException('flzlib_ui shortcode block benötigt einen gültigen Blocknamen wie flz/beispiel.');
     }
 
     if (!preg_match('/^[A-Za-z0-9_-]+$/', $shortcode)) {
-        throw new InvalidArgumentException('flz_ui shortcode block benötigt einen gültigen Shortcode-Namen.');
+        throw new InvalidArgumentException('flzlib_ui shortcode block benötigt einen gültigen Shortcode-Namen.');
     }
 
     $config = array(
@@ -40,14 +40,14 @@ function flz_ui_register_shortcode_block(array $args): void
     );
 
     if (did_action('init')) {
-        flz_ui_register_shortcode_block_now($config);
+        flzlib_ui_register_shortcode_block_now($config);
         return;
     }
 
     add_action(
         'init',
         static function () use ($config): void {
-            flz_ui_register_shortcode_block_now($config);
+            flzlib_ui_register_shortcode_block_now($config);
         }
     );
 }
@@ -59,7 +59,7 @@ function flz_ui_register_shortcode_block(array $args): void
  *
  * @return array<int,array<string,string>>
  */
-function flz_ui_components_register_block_category(array $categories): array
+function flzlib_ui_components_register_block_category(array $categories): array
 {
     foreach ($categories as $category) {
         if (isset($category['slug']) && 'flz-tagore' === $category['slug']) {
@@ -81,7 +81,7 @@ function flz_ui_components_register_block_category(array $categories): array
  *
  * @param array<string,mixed> $config Normalisierte Block-Konfiguration.
  */
-function flz_ui_register_shortcode_block_now(array $config): void
+function flzlib_ui_register_shortcode_block_now(array $config): void
 {
     if (!function_exists('register_block_type')) {
         return;
@@ -94,17 +94,17 @@ function flz_ui_register_shortcode_block_now(array $config): void
         return;
     }
 
-    flz_ui_register_shortcode_block_editor_script();
-    flz_ui_add_shortcode_block_editor_config($config);
+    flzlib_ui_register_shortcode_block_editor_script();
+    flzlib_ui_add_shortcode_block_editor_config($config);
 
     register_block_type(
         $config['name'],
         array(
             'api_version'     => 2,
             'editor_script'   => 'flz-ui-shortcode-blocks',
-            'attributes'      => flz_ui_shortcode_block_attribute_schema($config['attributes']),
+            'attributes'      => flzlib_ui_shortcode_block_attribute_schema($config['attributes']),
             'render_callback' => static function (array $attributes = array()) use ($config): string {
-                return flz_ui_render_shortcode_block($config, $attributes);
+                return flzlib_ui_render_shortcode_block($config, $attributes);
             },
         )
     );
@@ -113,7 +113,7 @@ function flz_ui_register_shortcode_block_now(array $config): void
 /**
  * Registriert das gemeinsame Editor-Script für Shortcode-Blocks.
  */
-function flz_ui_register_shortcode_block_editor_script(): void
+function flzlib_ui_register_shortcode_block_editor_script(): void
 {
     if (wp_script_is('flz-ui-shortcode-blocks', 'registered')) {
         return;
@@ -121,9 +121,9 @@ function flz_ui_register_shortcode_block_editor_script(): void
 
     wp_register_script(
         'flz-ui-shortcode-blocks',
-        FLZ_UI_COMPONENTS_URL . 'assets/js/flz-ui-shortcode-blocks.js',
+        FLZLIB_UI_COMPONENTS_URL . 'assets/js/flz-ui-shortcode-blocks.js',
         array('wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-i18n'),
-        FLZ_UI_COMPONENTS_VERSION,
+        FLZLIB_UI_COMPONENTS_VERSION,
         true
     );
 }
@@ -133,7 +133,7 @@ function flz_ui_register_shortcode_block_editor_script(): void
  *
  * @param array<string,mixed> $config Normalisierte Block-Konfiguration.
  */
-function flz_ui_add_shortcode_block_editor_config(array $config): void
+function flzlib_ui_add_shortcode_block_editor_config(array $config): void
 {
     $payload = array(
         'name'        => $config['name'],
@@ -143,8 +143,8 @@ function flz_ui_add_shortcode_block_editor_config(array $config): void
         'category'    => $config['category'],
         'icon'        => $config['icon'],
         'keywords'    => $config['keywords'],
-        'attributes'  => flz_ui_shortcode_block_attribute_schema($config['attributes']),
-        'fields'      => flz_ui_shortcode_block_editor_fields($config['attributes'], $config['fields']),
+        'attributes'  => flzlib_ui_shortcode_block_attribute_schema($config['attributes']),
+        'fields'      => flzlib_ui_shortcode_block_editor_fields($config['attributes'], $config['fields']),
     );
 
     wp_add_inline_script(
@@ -160,7 +160,7 @@ function flz_ui_add_shortcode_block_editor_config(array $config): void
  * @param array<string,mixed> $config     Normalisierte Block-Konfiguration.
  * @param array<string,mixed> $attributes Block-Attribute.
  */
-function flz_ui_render_shortcode_block(array $config, array $attributes): string
+function flzlib_ui_render_shortcode_block(array $config, array $attributes): string
 {
     $shortcode = '[' . $config['shortcode'];
     $definitions = isset($config['attributes']) && is_array($config['attributes']) ? $config['attributes'] : array();
@@ -190,7 +190,7 @@ function flz_ui_render_shortcode_block(array $config, array $attributes): string
  *
  * @return array<string,array<string,mixed>>
  */
-function flz_ui_shortcode_block_attribute_schema(array $attributes): array
+function flzlib_ui_shortcode_block_attribute_schema(array $attributes): array
 {
     $allowed_keys = array('type', 'default', 'enum', 'source', 'selector', 'attribute', 'query', 'items');
     $schema = array();
@@ -217,7 +217,7 @@ function flz_ui_shortcode_block_attribute_schema(array $attributes): array
  *
  * @return array<int,array<string,mixed>>
  */
-function flz_ui_shortcode_block_editor_fields(array $attributes, array $fields): array
+function flzlib_ui_shortcode_block_editor_fields(array $attributes, array $fields): array
 {
     $result = array();
 
@@ -241,7 +241,7 @@ function flz_ui_shortcode_block_editor_fields(array $attributes, array $fields):
         );
 
         if ('select' === $control) {
-            $editor_field['options'] = flz_ui_shortcode_block_editor_select_options(
+            $editor_field['options'] = flzlib_ui_shortcode_block_editor_select_options(
                 isset($field['options']) && is_array($field['options']) ? $field['options'] : array()
             );
         }
@@ -262,7 +262,7 @@ function flz_ui_shortcode_block_editor_fields(array $attributes, array $fields):
  *
  * @return array<int,array{value:string,label:string}>
  */
-function flz_ui_shortcode_block_editor_select_options(array $options): array
+function flzlib_ui_shortcode_block_editor_select_options(array $options): array
 {
     $result = array();
 

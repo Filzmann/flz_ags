@@ -25,23 +25,23 @@ function plugin_dir_url( string $file ): string {
 }
 
 // Sentinel: Standalone-Plugin (oder anderes Fachplugin) war zuerst aktiv.
-define( 'FLZ_DB_OBJECTS_VERSION', '2.1.0' );
-define( 'FLZ_UI_COMPONENTS_VERSION', '0.2.1-rc.3' );
+define( 'FLZLIB_DB_OBJECTS_VERSION', '2.1.0' );
+define( 'FLZLIB_UI_COMPONENTS_VERSION', '0.2.1-rc.3' );
 
 require dirname( __DIR__ ) . '/lib/loader.php';
 
 $failures = array();
 
-if ( defined( 'FLZ_DB_OBJECTS_EMBEDDED' ) || defined( 'FLZ_UI_COMPONENTS_EMBEDDED' ) ) {
+if ( defined( 'FLZLIB_DB_OBJECTS_EMBEDDED' ) || defined( 'FLZLIB_UI_COMPONENTS_EMBEDDED' ) ) {
 	$failures[] = 'EMBEDDED-Sentinel wurde gesetzt, obwohl bereits eine Kopie aktiv ist.';
 }
-if ( class_exists( 'flz_db_objects\\FlzDbObject', false ) ) {
+if ( class_exists( 'flzlib_db_objects\\FlzlibDbObject', false ) ) {
 	$failures[] = 'Vendored flz_db_objects wurde trotz aktivem Sentinel geladen.';
 }
-if ( function_exists( 'flz_ui' ) ) {
-	$failures[] = 'Vendored flz_ui_components wurde trotz aktivem Sentinel geladen.';
+if ( function_exists( 'flzlib_ui' ) ) {
+	$failures[] = 'Vendored flzlib_ui_components wurde trotz aktivem Sentinel geladen.';
 }
-if ( '2.1.0' !== FLZ_DB_OBJECTS_VERSION || '0.2.1-rc.3' !== FLZ_UI_COMPONENTS_VERSION ) {
+if ( '2.1.0' !== FLZLIB_DB_OBJECTS_VERSION || '0.2.1-rc.3' !== FLZLIB_UI_COMPONENTS_VERSION ) {
 	$failures[] = 'Versions-Konstanten wurden überschrieben.';
 }
 

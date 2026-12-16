@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-$ui = flz_ui();
+$ui = flzlib_ui();
 $leader_options = array();
 $category_options = array();
 foreach ((array) $courses as $course_option) {
@@ -21,8 +21,8 @@ natcasesort($category_options);
 <div data-flz-ags-admin-list>
 <div class="flz-ags-admin-toolbar">
 	<div class="flz-ags-admin-toolbar__actions">
-		<?php echo $ui->button_new(array('href' => flz_ags_admin_url(array('page' => 'flz-ags', 'action' => 'new')), 'label' => 'Neue AG anlegen')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-		<?php echo $ui->button_view(array('href' => flz_ags_admin_url(array('page' => 'flz-ags-demo')), 'label' => 'Demo-Setup anzeigen')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+		<?php echo wp_kses($ui->button_new(array('href' => flz_ags_admin_url(array('page' => 'flz-ags', 'action' => 'new')), 'label' => 'Neue AG anlegen')), flzlib_ui_components_kses_allowed_html()) ?>
+		<?php echo wp_kses($ui->button_view(array('href' => flz_ags_admin_url(array('page' => 'flz-ags-demo')), 'label' => 'Demo-Setup anzeigen')), flzlib_ui_components_kses_allowed_html()) ?>
 
 		<details class="flz-ags-csv-details">
 			<summary>CSV-Import und -Export</summary>
@@ -34,7 +34,7 @@ natcasesort($category_options);
 				<div class="flz-ui-csv-panel__actions">
 					<?php
 					// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped Formulare, Nonces und Felder vollständig.
-					echo $ui->form_start(array(
+					echo wp_kses($ui->form_start(array(
 						'method' => 'get',
 						'action' => esc_url(admin_url('admin-post.php')),
 						'nonce'  => 'flz_ags_export_courses_csv',
@@ -42,18 +42,18 @@ natcasesort($category_options);
 							'action'      => 'flz_ags_export_courses_csv',
 							'school_year' => $school_year,
 						),
-					));
-					echo $ui->button_export(array('label' => 'AG-Stammdaten herunterladen', 'type' => 'submit', 'hide_label' => false));
-					echo $ui->form_end();
+					)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->button_export(array('label' => 'AG-Stammdaten herunterladen', 'type' => 'submit', 'hide_label' => false)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
 
-					echo $ui->form_start(array(
+					echo wp_kses($ui->form_start(array(
 						'method' => 'get', 'action' => esc_url(admin_url('admin-post.php')), 'nonce' => 'flz_ags_export_slots_csv',
 						'hidden' => array('action' => 'flz_ags_export_slots_csv', 'school_year' => $school_year),
-					));
-					echo $ui->button_export(array('label' => 'AG-Termine herunterladen', 'type' => 'submit', 'hide_label' => false));
-					echo $ui->form_end();
+					)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->button_export(array('label' => 'AG-Termine herunterladen', 'type' => 'submit', 'hide_label' => false)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
 
-					echo $ui->form_start(array(
+					echo wp_kses($ui->form_start(array(
 						'method'  => 'post',
 						'action'  => esc_url(admin_url('admin-post.php')),
 						'enctype' => 'multipart/form-data',
@@ -62,14 +62,14 @@ natcasesort($category_options);
 							'action'      => 'flz_ags_import_courses_csv',
 							'school_year' => $school_year,
 						),
-					));
-					echo $ui->input('file', array(
+					)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->input('file', array(
 						'name'   => 'course-csv',
 						'id'     => 'flz-ags-course-csv-import',
 						'label'  => 'CSV-Datei (AG-Stammdaten, AG-Termine oder bisherige kombinierte Sicherung)',
 						'accept' => '.csv',
-					));
-					echo $ui->field(array(
+					)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->field(array(
 						'type'    => 'radio',
 						'name' => 'school_year_mode',
 						'label'   => 'Schuljahr beim Import',
@@ -78,23 +78,23 @@ natcasesort($category_options);
 							'preserve' => 'Schuljahre aus CSV behalten',
 							'replace'  => 'Alle AGs in folgendes Schuljahr importieren',
 						),
-					));
-					echo $ui->field(array(
+					)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->field(array(
 						'type'        => 'select',
 						'name'        => 'target_school_year',
 						'label'       => 'Zielschuljahr',
 						'value'       => $target_school_year,
 						'options'     => $school_year_options,
 						'description' => 'Wird nur verwendet, wenn alle AGs in ein gemeinsames Schuljahr importiert werden sollen.',
-					));
-					echo $ui->button_upload(array(
+					)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->button_upload(array(
 						'label'   => 'AG-CSV hochladen',
 						'confirm' => 'CSV jetzt prüfen?',
 						'attrs'   => array('name' => 'submit_csv'),
-					));
-					echo $ui->form_end();
+					)), flzlib_ui_components_kses_allowed_html());
+					echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
 					if ( $course_csv_stage_ready ) {
-						echo $ui->form_start(array(
+						echo wp_kses($ui->form_start(array(
 							'method' => 'post',
 							'action' => esc_url(admin_url('admin-post.php')),
 							'nonce' => 'flz_ags_import_courses_csv',
@@ -102,13 +102,13 @@ natcasesort($category_options);
 								'action'                     => 'flz_ags_import_courses_csv',
 								'confirm_course_csv_import' => '1',
 							),
-						));
-						echo $ui->button_save(array(
+						)), flzlib_ui_components_kses_allowed_html());
+						echo wp_kses($ui->button_save(array(
 							'label' => 'Geprüfte AG-CSV jetzt importieren',
 							'confirm' => 'Die geprüfte AG-CSV jetzt importieren? Die Zwischenspeicherung wird danach gelöscht.',
 							'hide_label' => false,
-						));
-						echo $ui->form_end();
+						)), flzlib_ui_components_kses_allowed_html());
+						echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
 					}
 					// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 					?>
@@ -117,10 +117,10 @@ natcasesort($category_options);
 		</details>
 	</div>
 
-	<?php echo $ui->form_start(array('method' => 'get', 'class' => 'flz-ags-admin-filter', 'hidden' => array('page' => 'flz-ags'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
-		<?php echo $ui->field(array('type' => 'select', 'name' => 'school_year', 'label' => 'Schuljahr', 'value' => $school_year, 'options' => $school_year_options, 'class' => 'flz-ui-field--inline')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-		<?php echo $ui->button_filter(array('label' => 'AG-Liste filtern')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-	<?php echo $ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
+	<?php echo wp_kses($ui->form_start(array('method' => 'get', 'class' => 'flz-ags-admin-filter', 'hidden' => array('page' => 'flz-ags'))), flzlib_ui_components_kses_allowed_html()) ?>
+		<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'school_year', 'label' => 'Schuljahr', 'value' => $school_year, 'options' => $school_year_options, 'class' => 'flz-ui-field--inline')), flzlib_ui_components_kses_allowed_html()) ?>
+		<?php echo wp_kses($ui->button_filter(array('label' => 'AG-Liste filtern')), flzlib_ui_components_kses_allowed_html()) ?>
+	<?php echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html()) ?>
 </div>
 
 <p class="screen-reader-text" aria-live="polite" data-flz-ags-admin-results-status></p>
@@ -132,7 +132,7 @@ natcasesort($category_options);
 		<p>Die übrigen Datensätze wurden verarbeitet. Folgende Angaben wurden automatisch korrigiert oder einzeln ausgelassen:</p>
 		<ul>
 			<?php foreach ($csv_warnings as $csv_warning) : ?>
-				<li><?php echo esc_html((string) $csv_warning); ?></li>
+				<li><?php echo esc_html((string) $csv_warning) ?></li>
 			<?php endforeach; ?>
 		</ul>
 	</section>
@@ -146,35 +146,35 @@ natcasesort($category_options);
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-admin-sort-button="title">AG</button>
 				<details class="flz-ags-admin-column-filter">
 					<summary>Filtern</summary>
-					<?php echo $ui->input('search', array('name' => 'course_search', 'label' => 'AG-Suche', 'placeholder' => 'Titel, Bereich …', 'attrs' => array('data-flz-ags-admin-search' => true))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->input('search', array('name' => 'course_search', 'label' => 'AG-Suche', 'placeholder' => 'Titel, Bereich …', 'attrs' => array('data-flz-ags-admin-search' => true))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-admin-sort-button="category">Bereich</button>
 				<details class="flz-ags-admin-column-filter">
 					<summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'category_filter', 'label' => 'Bereich', 'placeholder' => 'alle Bereiche', 'options' => $category_options, 'attrs' => array('data-flz-ags-admin-category' => true))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'category_filter', 'label' => 'Bereich', 'placeholder' => 'alle Bereiche', 'options' => $category_options, 'attrs' => array('data-flz-ags-admin-category' => true))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-admin-sort-button="grade">Klassenstufe</button>
 				<details class="flz-ags-admin-column-filter">
 					<summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'grade_filter', 'label' => 'Klassenstufe', 'placeholder' => 'alle Klassenstufen', 'options' => flz_ags_grade_options(), 'attrs' => array('data-flz-ags-admin-grade' => true))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'grade_filter', 'label' => 'Klassenstufe', 'placeholder' => 'alle Klassenstufen', 'options' => flz_ags_grade_options(), 'attrs' => array('data-flz-ags-admin-grade' => true))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-admin-sort-button="leader">Dozent</button>
 				<details class="flz-ags-admin-column-filter">
 					<summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'leader_filter', 'label' => 'Dozent', 'placeholder' => 'alle Dozenten', 'options' => $leader_options, 'attrs' => array('data-flz-ags-admin-leader' => true))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'leader_filter', 'label' => 'Dozent', 'placeholder' => 'alle Dozenten', 'options' => $leader_options, 'attrs' => array('data-flz-ags-admin-leader' => true))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-admin-sort-button="weekday">Wochentag / Slots</button>
 				<details class="flz-ags-admin-column-filter">
 					<summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'weekday_filter', 'label' => 'Wochentag', 'placeholder' => 'alle Tage', 'options' => flz_ags_weekdays(), 'attrs' => array('data-flz-ags-admin-weekday' => true))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'weekday_filter', 'label' => 'Wochentag', 'placeholder' => 'alle Tage', 'options' => flz_ags_weekdays(), 'attrs' => array('data-flz-ags-admin-weekday' => true))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col">Status</th>
@@ -327,7 +327,7 @@ natcasesort($category_options);
 			'extra_actions' => $full_edit_button,
 		));
 		?>
-		<?php echo $quick_edit_row; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Der Renderer escaped Zellen, Formular, Nonce und Felder. ?>
+		<?php echo wp_kses($quick_edit_row, flzlib_ui_components_kses_allowed_html()) ?>
 	<?php endforeach; ?>
 	<tr data-flz-ags-admin-no-results hidden><td colspan="8">Keine AG entspricht den gewählten Filtern.</td></tr>
 	</tbody>

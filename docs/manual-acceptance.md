@@ -84,14 +84,14 @@ AG-03 (parallele Doppelanmeldung) ist über `tests/registration-uniqueness-smoke
 ein HTTP-Level-Race gegen die Detailseite wurde in dieser Runde nicht ausgeführt (Detailseite im
 Teststand nicht angelegt).
 
-## Plugin Check (PCP) — 2026-12-07 (nach Rename flz_wpdb_objects → flz_db_objects erneut gelaufen)
+## Plugin Check (PCP) — 2026-12-07 (nach Rename flz_wpdb_objects → flzlib_db_objects erneut gelaufen)
 
 Offizieller Plugin Check (https://wordpress.org/plugins/plugin-check/) in DDEV (WP 7.1)
 gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_ags/second/flz_ags-0.7.8.zip`
 ausgeführt: `ddev wp plugin check flz_ags --format=json`. Ergebnis: **2 (plugin_header_invalid_requires_plugins x2 — siehe oben) ERROR(s)**.
 Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
 $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
-(Header `flz-ags`, Code `flz_ags`), nach dem Rename flz_wpdb_objects → flz_db_objects (2026-12-07) auch ohne trademarked_term. Details:
+(Header `flz-ags`, Code `flz_ags`), nach dem Rename flz_wpdb_objects → flzlib_db_objects (2026-12-07) auch ohne trademarked_term. Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 
 ## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08; readme.txt-Korrektur nachgezogen, ZIP neu gebaut und erneut PCP-geprueft: 0 ERRORs / 0 WARNINGs (Textdomain vereinheitlicht), Seiten 200)
@@ -104,8 +104,8 @@ SHA-256 `9688aaab46402f2ea62af58460d72fc254c160ebeca30ed55a075adbc0f1dcfa` (gege
 38 vendored `lib/`-Dateien gepackt; kein `Requires Plugins`; nur das Hauptfile mit `Plugin Name:`).
 
 Vendoring-Nachweise (neu gegenüber 2026-12-07): `*_dependencies_available()` true ohne
-aktive Infra-Plugins; `FLZ_DB_OBJECTS_VERSION` 2.1.0 / `FLZ_UI_COMPONENTS_VERSION`
-0.2.1-rc.3 aus der vendored Kopie (`FLZ_DB_OBJECTS_EMBEDDED` true); `FLZ_UI_COMPONENTS_URL`
+aktive Infra-Plugins; `FLZLIB_DB_OBJECTS_VERSION` 2.1.0 / `FLZLIB_UI_COMPONENTS_VERSION`
+0.2.1-rc.3 aus der vendored Kopie (`FLZLIB_DB_OBJECTS_EMBEDDED` true); `FLZLIB_UI_COMPONENTS_URL`
 zeigt auf die erstgeladene Kopie (`…/wp-content/plugins/flz_ags/lib/flz_ui_components/`),
 CSS/JS-Assets darunter HTTP 200. PCP 2026-12-08 (plugin-check 2.2.0, aus den exakten ZIPs):
 **0 ERRORs**. Alle drei Fachplugins gemeinsam aktiv: kein Fatal; alle sechs Plugins

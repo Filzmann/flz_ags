@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Rendert Tabellenzeilen, die von der Ansicht direkt in Eingabefelder wechseln.
  */
-trait Flz_Ui_Components_Editable_Row_Rendering
+trait Flzlib_Ui_Components_Editable_Row_Rendering
 {
     /**
      * Rendert eine Tabellenzeile mit optionaler Detailzeile zum direkten Bearbeiten.
@@ -24,7 +24,7 @@ trait Flz_Ui_Components_Editable_Row_Rendering
     {
         $cells = isset($args['cells']) && is_array($args['cells']) ? $args['cells'] : array();
         if (empty($cells)) {
-            throw new InvalidArgumentException('flz_ui editable_row benötigt mindestens eine Tabellenzelle.');
+            throw new InvalidArgumentException('flzlib_ui editable_row benötigt mindestens eine Tabellenzelle.');
         }
 
         $row_id = $this->editable_row_id($args);
@@ -251,7 +251,7 @@ trait Flz_Ui_Components_Editable_Row_Rendering
         $name = isset($editor['name']) ? (string) $editor['name'] : '';
 
         if ('' === $id || '' === $name || !function_exists('wp_editor')) {
-            throw new InvalidArgumentException('flz_ui editable_row editor benötigt id, name und die WordPress-Editor-API.');
+            throw new InvalidArgumentException('flzlib_ui editable_row editor benötigt id, name und die WordPress-Editor-API.');
         }
 
         $settings = isset($editor['settings']) && is_array($editor['settings']) ? $editor['settings'] : array();
@@ -273,7 +273,7 @@ trait Flz_Ui_Components_Editable_Row_Rendering
         );
 
         if (!is_string($bound_editor_html) || $bound_editor_html === $editor_html) {
-            throw new RuntimeException('flz_ui editable_row konnte den WordPress-Editor nicht an das Zeilenformular binden.');
+            throw new RuntimeException('flzlib_ui editable_row konnte den WordPress-Editor nicht an das Zeilenformular binden.');
         }
 
         $label = isset($editor['label']) ? (string) $editor['label'] : '';
@@ -365,7 +365,7 @@ trait Flz_Ui_Components_Editable_Row_Rendering
     {
         $id = isset($args['id']) ? (string) $args['id'] : '';
         if ('' === trim($id)) {
-            throw new InvalidArgumentException('flz_ui editable_row benötigt eine nicht-leere id.');
+            throw new InvalidArgumentException('flzlib_ui editable_row benötigt eine nicht-leere id.');
         }
 
         return $this->safe_token($id);

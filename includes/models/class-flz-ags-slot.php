@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-use flz_db_objects\FlzDbObjectsException;
+use flzlib_db_objects\FlzlibDbObjectsException;
 
 /**
  * Persistentes Modell eines wöchentlichen AG-Termins.
@@ -158,7 +158,7 @@ class FLZ_AGS_Slot extends FLZ_AGS_Model
             || !preg_match('/^\d{2}:\d{2}(?::\d{2})?$/', (string) $this->start_time)
             || !preg_match('/^\d{2}:\d{2}(?::\d{2})?$/', (string) $this->end_time)
         ) {
-            throw FlzDbObjectsException::invalid_model_state(
+            throw FlzlibDbObjectsException::invalid_model_state(
                 static::class,
                 'AG, Schuljahr, Wochentag sowie Beginn und Ende müssen gültig gesetzt sein.'
             );

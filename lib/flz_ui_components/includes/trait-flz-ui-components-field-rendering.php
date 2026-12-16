@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Rendert Inputs, Selects, Textareas, Checkboxen und Radiogruppen.
  */
-trait Flz_Ui_Components_Field_Rendering
+trait Flzlib_Ui_Components_Field_Rendering
 {
     /**
      * Rendert ein Formularfeld.

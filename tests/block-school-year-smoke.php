@@ -30,7 +30,7 @@ final class FLZ_AGS_Course {
 }
 
 $GLOBALS['registered_blocks'] = array();
-function flz_ui_register_shortcode_block( array $config ): void {
+function flzlib_ui_register_shortcode_block( array $config ): void {
 	$GLOBALS['registered_blocks'][] = $config;
 }
 

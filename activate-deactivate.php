@@ -328,7 +328,7 @@ function flz_ags_deactivate(): void
         flz_ags_unschedule_registration_cleanup();
         flz_ags_unschedule_unconfirmed_registration_release();
     } catch (Throwable $error) {
-        if (class_exists('flz_db_objects\\FlzDbObjectsException')) {
+        if (class_exists('flzlib_db_objects\\FlzlibDbObjectsException')) {
             flz_ags_log_error($error, 'Entfernen des AG-Löschtermins bei Deaktivierung');
         } else {
             wp_trigger_error( 'flz_ags_deactivate', '[flz_ags] Der tägliche Löschtermin konnte bei der Deaktivierung nicht entfernt werden.', E_USER_WARNING );

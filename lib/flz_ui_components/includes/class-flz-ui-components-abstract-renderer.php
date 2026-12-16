@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Bündelt HTML-, Klassen- und Feld-Helfer für die spezialisierten Renderer-Traits.
  */
-abstract class Flz_Ui_Components_Abstract_Renderer
+abstract class Flzlib_Ui_Components_Abstract_Renderer
 {
     /**
      * Rendert Beschreibung und Fehlertexte.
@@ -128,7 +128,7 @@ abstract class Flz_Ui_Components_Abstract_Renderer
 
         $errors = $args['errors'];
 
-        if ($errors instanceof Flz_Ui_Components_Validation_Result) {
+        if ($errors instanceof Flzlib_Ui_Components_Validation_Result) {
             return $errors->field_errors($name);
         }
 
@@ -194,7 +194,7 @@ abstract class Flz_Ui_Components_Abstract_Renderer
         $name = isset($args['name']) ? (string) $args['name'] : '';
 
         if ('' === trim($name)) {
-            throw new InvalidArgumentException('flz_ui field benötigt einen nicht-leeren Namen.');
+            throw new InvalidArgumentException('flzlib_ui field benötigt einen nicht-leeren Namen.');
         }
 
         return $name;

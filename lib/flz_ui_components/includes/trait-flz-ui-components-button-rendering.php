@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 /**
  * Rendert Buttons und zentrale Button-Presets.
  */
-trait Flz_Ui_Components_Button_Rendering
+trait Flzlib_Ui_Components_Button_Rendering
 {
     /**
      * Rendert einen Standardbutton oder Link im Button-Stil.
@@ -20,7 +20,7 @@ trait Flz_Ui_Components_Button_Rendering
         $label = isset($args['label']) ? (string) $args['label'] : '';
 
         if ('' === trim($label)) {
-            throw new InvalidArgumentException('flz_ui button benötigt ein nicht-leeres Label.');
+            throw new InvalidArgumentException('flzlib_ui button benötigt ein nicht-leeres Label.');
         }
 
         $variant = isset($args['variant']) ? (string) $args['variant'] : 'secondary';
@@ -93,11 +93,11 @@ trait Flz_Ui_Components_Button_Rendering
     public function icon_button(array $args = array()): string
     {
         if (empty($args['icon'])) {
-            throw new InvalidArgumentException('flz_ui icon_button benötigt ein Icon.');
+            throw new InvalidArgumentException('flzlib_ui icon_button benötigt ein Icon.');
         }
 
         if (empty($args['icon_alt'])) {
-            throw new InvalidArgumentException('flz_ui icon_button benötigt icon_alt als funktionalen Alternativtext.');
+            throw new InvalidArgumentException('flzlib_ui icon_button benötigt icon_alt als funktionalen Alternativtext.');
         }
 
         if (empty($args['label'])) {
@@ -228,7 +228,7 @@ trait Flz_Ui_Components_Button_Rendering
     {
         $presets = $this->button_presets();
         if (!isset($presets[$preset])) {
-            throw new InvalidArgumentException('Unbekanntes flz_ui Button-Preset: ' . esc_html($preset));
+            throw new InvalidArgumentException('Unbekanntes flzlib_ui Button-Preset: ' . esc_html($preset));
         }
 
         $defaults = $presets[$preset];

@@ -35,13 +35,13 @@ require $ui;
 
 $failures = array();
 
-if ( ! class_exists( 'flz_db_objects\\FlzDbObject', false ) || ! class_exists( 'FlzPerson', false ) ) {
+if ( ! class_exists( 'flzlib_db_objects\\FlzlibDbObject', false ) || ! class_exists( 'FlzPerson', false ) ) {
 	$failures[] = 'DB-Klassen fehlen nach Doppel-Include.';
 }
-if ( ! function_exists( 'flz_db_objects_csv_safe_cell' ) ) {
+if ( ! function_exists( 'flzlib_db_objects_csv_safe_cell' ) ) {
 	$failures[] = 'DB-Funktionen fehlen nach Doppel-Include.';
 }
-if ( ! class_exists( 'Flz_Ui_Components_Renderer', false ) || ! function_exists( 'flz_ui' ) ) {
+if ( ! class_exists( 'Flzlib_Ui_Components_Renderer', false ) || ! function_exists( 'flzlib_ui' ) ) {
 	$failures[] = 'UI-Vertrag fehlt nach Doppel-Include.';
 }
 

@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-$ui = flz_ui();
+$ui = flzlib_ui();
 $export_url = wp_nonce_url(
 	admin_url(
 		'admin-post.php?action=flz_ags_export_csv'
@@ -55,14 +55,14 @@ natcasesort($class_options);
 natcasesort($course_options);
 natcasesort($slot_options);
 ?>
-<?php echo $ui->form_start(array('method' => 'get', 'class' => 'flz-ags-admin-filter', 'hidden' => array('page' => 'flz-ags-registrations'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
-	<?php echo $ui->input('text', array('name' => 'school_year', 'label' => 'Schuljahr', 'value' => $school_year)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-	<?php echo $ui->button_filter(array('label' => 'Schuljahr anzeigen')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-<?php echo $ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
+<?php echo wp_kses($ui->form_start(array('method' => 'get', 'class' => 'flz-ags-admin-filter', 'hidden' => array('page' => 'flz-ags-registrations'))), flzlib_ui_components_kses_allowed_html()) ?>
+	<?php echo wp_kses($ui->input('text', array('name' => 'school_year', 'label' => 'Schuljahr', 'value' => $school_year)), flzlib_ui_components_kses_allowed_html()) ?>
+	<?php echo wp_kses($ui->button_filter(array('label' => 'Schuljahr anzeigen')), flzlib_ui_components_kses_allowed_html()) ?>
+<?php echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html()) ?>
 
 <?php
-// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flz_ui renderer escaped das CSV-Panel inklusive Link-Attribute.
-echo $ui->csv_panel(array(
+// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flzlib_ui renderer escaped das CSV-Panel inklusive Link-Attribute.
+echo wp_kses($ui->csv_panel(array(
 	'title'       => 'Anmeldungs-Backup als CSV',
 	'description' => 'Lädt alle Status des gewählten Schuljahrs in einem wiederherstellbaren Format herunter.',
 	'format'      => 'Zeitraum; Status; Klasse; Jahrgang; Nachname; Vorname; E-Mail; Datenschutz bestätigt; AG; Wochentag; Beginn; Ende; Raum; Abgemeldet am; Abmeldegrund; Angemeldet am; Zuletzt geändert',
@@ -71,7 +71,7 @@ echo $ui->csv_panel(array(
 		'href'  => esc_url($export_url),
 		'label' => 'Anmeldungs-CSV herunterladen',
 	),
-));
+)), flzlib_ui_components_kses_allowed_html());
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 ?>
 
@@ -81,7 +81,7 @@ echo $ui->csv_panel(array(
 	<div class="flz-ui-csv-panel__actions">
 		<?php
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped Formular, Nonce und Felder vollständig.
-		echo $ui->form_start(array(
+		echo wp_kses($ui->form_start(array(
 			'method'  => 'post',
 			'action'  => esc_url(admin_url('admin-post.php')),
 			'enctype' => 'multipart/form-data',
@@ -90,21 +90,21 @@ echo $ui->csv_panel(array(
 				'action'      => 'flz_ags_import_registrations_csv',
 				'school_year' => $school_year,
 			),
-		));
-		echo $ui->input('file', array(
+		)), flzlib_ui_components_kses_allowed_html());
+		echo wp_kses($ui->input('file', array(
 			'name'   => 'registration-csv',
 			'id'     => 'flz-ags-registration-csv-import',
 			'label'  => 'Anmeldungs-CSV-Datei',
 			'accept' => '.csv',
-		));
-		echo $ui->button_upload(array(
+		)), flzlib_ui_components_kses_allowed_html());
+		echo wp_kses($ui->button_upload(array(
 			'label'   => 'Anmeldungs-CSV prüfen',
 			'confirm' => 'Anmeldungsdaten jetzt prüfen?',
 			'attrs' => array('name' => 'submit_csv'),
-		));
-		echo $ui->form_end();
+		)), flzlib_ui_components_kses_allowed_html());
+		echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
 		if ( $registration_csv_stage_ready ) {
-			echo $ui->form_start(array(
+			echo wp_kses($ui->form_start(array(
 				'method' => 'post',
 				'action' => esc_url(admin_url('admin-post.php')),
 				'nonce' => 'flz_ags_import_registrations_csv',
@@ -112,13 +112,13 @@ echo $ui->csv_panel(array(
 					'action'                            => 'flz_ags_import_registrations_csv',
 					'confirm_registration_csv_import' => '1',
 				),
-			));
-			echo $ui->button_save(array(
+			)), flzlib_ui_components_kses_allowed_html());
+			echo wp_kses($ui->button_save(array(
 				'label' => 'Geprüfte Anmeldungs-CSV jetzt importieren',
 				'confirm' => 'Die geprüfte Anmeldungs-CSV jetzt importieren? Die Zwischenspeicherung wird danach gelöscht.',
 				'hide_label' => false,
-			));
-			echo $ui->form_end();
+			)), flzlib_ui_components_kses_allowed_html());
+			echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
 		}
 		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 		?>
@@ -126,15 +126,15 @@ echo $ui->csv_panel(array(
 </section>
 
 <?php if (is_array($csv_report)) : ?>
-	<section class="notice <?php echo !empty($csv_report['error']) ? 'notice-error' : 'notice-info'; ?> inline flz-ags-csv-report" aria-labelledby="flz-ags-registration-csv-report-title">
+	<section class="notice <?php echo wp_kses(!empty($csv_report['error']) ? 'notice-error' : 'notice-info', flzlib_ui_components_kses_allowed_html()); ?> inline flz-ags-csv-report" aria-labelledby="flz-ags-registration-csv-report-title">
 		<h3 id="flz-ags-registration-csv-report-title">Hinweise zum letzten Anmeldungs-Import</h3>
 		<?php if (empty($csv_report['error'])) : ?>
-			<p><?php echo esc_html((int) $csv_report['created'] . ' neu, ' . (int) $csv_report['updated'] . ' aktualisiert, ' . (int) $csv_report['skipped'] . ' übersprungen.'); ?></p>
+			<p><?php echo esc_html((int) $csv_report['created'] . ' neu, ' . (int) $csv_report['updated'] . ' aktualisiert, ' . (int) $csv_report['skipped'] . ' übersprungen.') ?></p>
 		<?php endif; ?>
 		<?php if (!empty($csv_report['warnings'])) : ?>
 			<ul>
 				<?php foreach ((array) $csv_report['warnings'] as $warning) : ?>
-					<li><?php echo esc_html((string) $warning); ?></li>
+					<li><?php echo esc_html((string) $warning) ?></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
@@ -143,12 +143,12 @@ echo $ui->csv_panel(array(
 
 <div data-flz-ags-registration-list>
 <p class="screen-reader-text" aria-live="polite" data-flz-ags-registration-results-status></p>
-<?php echo $ui->form_start(array('method' => 'post', 'action' => esc_url(admin_url('admin-post.php')), 'nonce' => 'flz_ags_bulk_registration', 'hidden' => array('action' => 'flz_ags_bulk_registration'), 'attrs' => array('id' => 'flz-ags-registration-bulk-form'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
+<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => esc_url(admin_url('admin-post.php')), 'nonce' => 'flz_ags_bulk_registration', 'hidden' => array('action' => 'flz_ags_bulk_registration'), 'attrs' => array('id' => 'flz-ags-registration-bulk-form'))), flzlib_ui_components_kses_allowed_html()) ?>
 	<p>
-		<?php echo $ui->button_save(array('label' => 'Markierte Vormerkungen bestätigen', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten Vormerkungen jetzt bestätigen?', 'attrs' => array('name' => 'registration_bulk_action', 'value' => 'confirm'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Button. ?>
-		<?php echo $ui->button_delete(array('label' => 'Markierte Vormerkungen freigeben', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten Vormerkungen löschen und Plätze freigeben?', 'attrs' => array('name' => 'registration_bulk_action', 'value' => 'delete'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Button. ?>
+		<?php echo wp_kses($ui->button_save(array('label' => 'Markierte Vormerkungen bestätigen', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten Vormerkungen jetzt bestätigen?', 'attrs' => array('name' => 'registration_bulk_action', 'value' => 'confirm'))), flzlib_ui_components_kses_allowed_html()) ?>
+		<?php echo wp_kses($ui->button_delete(array('label' => 'Markierte Vormerkungen freigeben', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten Vormerkungen löschen und Plätze freigeben?', 'attrs' => array('name' => 'registration_bulk_action', 'value' => 'delete'))), flzlib_ui_components_kses_allowed_html()) ?>
 	</p>
-<?php echo $ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
+<?php echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html()) ?>
 <table class="widefat striped">
 	<thead>
 		<tr>
@@ -156,49 +156,49 @@ echo $ui->csv_panel(array(
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="student">Schüler*in</button>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo $ui->input('search', array('name' => 'registration_student_filter', 'label' => 'Schüler*in', 'placeholder' => 'Name suchen', 'attrs' => array('data-flz-ags-registration-filter' => 'student', 'data-flz-ags-filter-mode' => 'contains'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->input('search', array('name' => 'registration_student_filter', 'label' => 'Schüler*in', 'placeholder' => 'Name suchen', 'attrs' => array('data-flz-ags-registration-filter' => 'student', 'data-flz-ags-filter-mode' => 'contains'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="class">Klasse</button>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'registration_class_filter', 'label' => 'Klasse', 'placeholder' => 'alle Klassen', 'options' => $class_options, 'attrs' => array('data-flz-ags-registration-filter' => 'class'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'registration_class_filter', 'label' => 'Klasse', 'placeholder' => 'alle Klassen', 'options' => $class_options, 'attrs' => array('data-flz-ags-registration-filter' => 'class'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="course">AG</button>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'registration_course_filter', 'label' => 'AG', 'placeholder' => 'alle AGs', 'options' => $course_options, 'attrs' => array('data-flz-ags-registration-filter' => 'course'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'registration_course_filter', 'label' => 'AG', 'placeholder' => 'alle AGs', 'options' => $course_options, 'attrs' => array('data-flz-ags-registration-filter' => 'course'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="slot">Slot</button>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'registration_slot_filter', 'label' => 'Slot', 'placeholder' => 'alle Slots', 'options' => $slot_options, 'attrs' => array('data-flz-ags-registration-filter' => 'slot'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'registration_slot_filter', 'label' => 'Slot', 'placeholder' => 'alle Slots', 'options' => $slot_options, 'attrs' => array('data-flz-ags-registration-filter' => 'slot'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="email">E-Mail Schüler*in</button>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo $ui->input('search', array('name' => 'registration_email_filter', 'label' => 'E-Mail Schüler*in', 'placeholder' => 'E-Mail suchen', 'attrs' => array('data-flz-ags-registration-filter' => 'email', 'data-flz-ags-filter-mode' => 'contains'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->input('search', array('name' => 'registration_email_filter', 'label' => 'E-Mail Schüler*in', 'placeholder' => 'E-Mail suchen', 'attrs' => array('data-flz-ags-registration-filter' => 'email', 'data-flz-ags-filter-mode' => 'contains'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="status">Status</button>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'registration_status_filter', 'label' => 'Status', 'placeholder' => 'alle Status', 'options' => flz_ags_status_labels(), 'attrs' => array('data-flz-ags-registration-filter' => 'status'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'registration_status_filter', 'label' => 'Status', 'placeholder' => 'alle Status', 'options' => flz_ags_status_labels(), 'attrs' => array('data-flz-ags-registration-filter' => 'status'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="date">Datum</button>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo $ui->input('date', array('name' => 'registration_date_filter', 'label' => 'Datum', 'attrs' => array('data-flz-ags-registration-filter' => 'date'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->input('date', array('name' => 'registration_date_filter', 'label' => 'Datum', 'attrs' => array('data-flz-ags-registration-filter' => 'date'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col">
 				<span>Aktion</span>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo $ui->field(array('type' => 'select', 'name' => 'registration_action_filter', 'label' => 'Aktion', 'placeholder' => 'alle Aktionen', 'options' => array('editable' => 'Bearbeitbar'), 'attrs' => array('data-flz-ags-registration-filter' => 'action'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'registration_action_filter', 'label' => 'Aktion', 'placeholder' => 'alle Aktionen', 'options' => array('editable' => 'Bearbeitbar'), 'attrs' => array('data-flz-ags-registration-filter' => 'action'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 		</tr>
@@ -248,8 +248,8 @@ echo $ui->csv_panel(array(
 			}
 			?>
 			<?php
-			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flz_ui rendert die vollständige, escapte Inline-Bearbeitungszeile.
-			echo $ui->editable_row(array(
+			// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- flzlib_ui rendert die vollständige, escapte Inline-Bearbeitungszeile.
+			echo wp_kses($ui->editable_row(array(
 				'id' => 'flz-ags-registration-' . absint($registration->id),
 				'attrs' => array(
 					'data-flz-ags-registration-item' => true,
@@ -287,7 +287,7 @@ echo $ui->csv_panel(array(
 					array('view' => $slot_label, 'field' => array('type' => 'select', 'name' => 'slot_id', 'label' => 'Slot', 'value' => (int) $registration->slot_id, 'options' => $row_slot_edit_options_by_course[$current_course_id], 'required' => true, 'attrs' => array('data-flz-ags-registration-slot' => true, 'data-flz-ags-registration-slot-map' => wp_json_encode($row_slot_edit_options_by_course)))),
 					array('view' => $email, 'field' => array('type' => 'email', 'name' => 'student_email', 'label' => 'E-Mail Schüler*in', 'value' => $email, 'required' => true, 'autocomplete' => 'email')),
 					array('view' => $status_label, 'field' => array('type' => 'select', 'name' => 'new_status', 'label' => 'Status', 'value' => $status_key, 'options' => flz_ags_status_labels())),
-					array('view' => flz_ui_format_datetime($registration->created_at, (string) $registration->created_at)),
+					array('view' => flzlib_ui_format_datetime($registration->created_at, (string) $registration->created_at)),
 				),
 				'edit' => array('label' => 'Anmeldung bearbeiten'),
 				'save' => array('label' => 'Anmeldung speichern'),
@@ -298,7 +298,7 @@ echo $ui->csv_panel(array(
 						array('type' => 'text', 'name' => 'student_first_name', 'label' => 'Vorname', 'value' => (string) $registration->student_first_name, 'required' => true),
 					),
 				),
-			));
+			)), flzlib_ui_components_kses_allowed_html());
 			// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 			?>
 		<?php endforeach; ?>

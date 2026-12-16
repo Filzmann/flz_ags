@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 
-use flz_db_objects\FlzDbObjectsException;
+use flzlib_db_objects\FlzlibDbObjectsException;
 
 /**
  * Stabiler, nicht rückrechenbarer Schlüssel für eine Schüler*in pro Schuljahr.
@@ -256,7 +256,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
             || trim((string) $this->student_last_name) === ''
             || !array_key_exists((string) $this->status, flz_ags_status_labels())
         ) {
-            throw FlzDbObjectsException::invalid_model_state(
+            throw FlzlibDbObjectsException::invalid_model_state(
                 static::class,
                 'AG, Termin, Schuljahr, Klasse, Name und Status müssen gültig gesetzt sein.'
             );

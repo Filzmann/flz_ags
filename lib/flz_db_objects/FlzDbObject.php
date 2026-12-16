@@ -1,6 +1,6 @@
 <?php
 
-namespace flz_db_objects;
+namespace flzlib_db_objects;
 
 require_once __DIR__ . '/FlzDbObjectsException.php';
 require_once __DIR__ . '/FlzDbTransaction.php';
@@ -14,7 +14,7 @@ use Throwable;
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-class FlzDbObject {
+class FlzlibDbObject {
 
 	public int|null $id;
 
@@ -28,7 +28,7 @@ class FlzDbObject {
 	 * Berechtigungen und Nonces müssen vom aufrufenden Admin- oder
 	 * Aktivierungscode geprüft werden; diese Modellklasse kennt keinen Request.
 	 *
-	 * @throws FlzDbObjectsException Bei Datenbank- oder Hook-Fehlern.
+	 * @throws FlzlibDbObjectsException Bei Datenbank- oder Hook-Fehlern.
 	 */
 	public static function delete_table(): void {
 		global $wpdb;
@@ -49,7 +49,7 @@ class FlzDbObject {
 	 * Leert die Tabelle und stellt eine vorübergehend deaktivierte
 	 * Fremdschlüsselprüfung zuverlässig wieder her.
 	 *
-	 * @throws FlzDbObjectsException Bei Datenbank- oder Hook-Fehlern.
+	 * @throws FlzlibDbObjectsException Bei Datenbank- oder Hook-Fehlern.
 	 */
 	public static function truncate_table( bool $disable_fk_check = false ): void {
 		global $wpdb;
@@ -94,7 +94,7 @@ class FlzDbObject {
 		}
 
 		if ( $truncate_error !== null && $restore_error !== null ) {
-			throw new FlzDbObjectsException(
+			throw new FlzlibDbObjectsException(
 				sprintf(
 					'Das Leeren der Tabelle "%s" ist fehlgeschlagen (%s). '
 					. 'Zusätzlich konnte die Fremdschlüsselprüfung nicht wiederhergestellt werden (%s).',
@@ -133,7 +133,7 @@ class FlzDbObject {
 	 * Spaltennamen werden validiert; sämtliche Nutzwerte gehen als Platzhalter
 	 * an $wpdb->prepare().
 	 *
-	 * @throws FlzDbObjectsException Bei Datenbank- oder Hydrierungsfehlern.
+	 * @throws FlzlibDbObjectsException Bei Datenbank- oder Hydrierungsfehlern.
 	 */
 	public static function get_by_fields( array $fields ): null|object {
 		if ( empty( $fields ) ) {
@@ -152,7 +152,7 @@ class FlzDbObject {
 	 * oder DESC begrenzt. SQL-Operatoren können nicht von Aufrufern übergeben
 	 * werden.
 	 *
-	 * @throws FlzDbObjectsException Bei Datenbank- oder Hydrierungsfehlern.
+	 * @throws FlzlibDbObjectsException Bei Datenbank- oder Hydrierungsfehlern.
 	 */
 	public static function get_all_by(
 		array $fields = [],
@@ -181,7 +181,7 @@ class FlzDbObject {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- Query besteht nur aus validierten Identifiern und vorbereiteten Platzhaltern.
 			$results = $wpdb->get_results( $query );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Laden von Datensätzen',
 				'Tabelle ' . $table,
 				$error
@@ -194,7 +194,7 @@ class FlzDbObject {
 		$objects = [];
 		foreach ( $results as $result ) {
 			if ( ! is_object( $result ) ) {
-				throw FlzDbObjectsException::invalid_model_state(
+				throw FlzlibDbObjectsException::invalid_model_state(
 					static::class,
 					'Die Datenbankabfrage lieferte eine Zeile in einem unerwarteten Format.'
 				);
@@ -211,7 +211,7 @@ class FlzDbObject {
 	 *
 	 * Eine Spalte wie teacher_id wird nur dann als Beziehung aufgelöst, wenn
 	 * das Modell eine passend typisierte Property $teacher besitzt und deren
-	 * Klasse von FlzDbObject erbt. Unbekannte *_id-Spalten bleiben Rohwerte;
+	 * Klasse von FlzlibDbObject erbt. Unbekannte *_id-Spalten bleiben Rohwerte;
 	 * dadurch führen Schemaerweiterungen nicht zu Reflection-Fatal-Errors.
 	 */
 	protected static function createObjectFromResult( object $result ): object {
@@ -234,14 +234,14 @@ class FlzDbObject {
 			try {
 				$relation = $relation_class::get_by_id( $relation_id );
 			} catch ( Throwable $error ) {
-				throw FlzDbObjectsException::operation(
+				throw FlzlibDbObjectsException::operation(
 					'Auflösen der Beziehung ' . $property_name,
 					static::class . ' -> ' . $relation_class . ' (ID ' . $relation_id . ')',
 					$error
 				);
 			}
 			if ( $relation === null ) {
-				throw FlzDbObjectsException::relation_not_found(
+				throw FlzlibDbObjectsException::relation_not_found(
 					static::class,
 					$property_name,
 					$relation_class,
@@ -254,7 +254,7 @@ class FlzDbObject {
 		try {
 			return new static( $cleaned_params );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Hydrieren einer Datenbankzeile',
 				static::class,
 				$error
@@ -273,7 +273,7 @@ class FlzDbObject {
 		try {
 			$property = new ReflectionProperty( static::class, $property_name );
 		} catch ( ReflectionException $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Lesen der Beziehungsmetadaten',
 				static::class . '::$' . $property_name,
 				$error
@@ -294,7 +294,7 @@ class FlzDbObject {
 				continue;
 			}
 			if ( $relation_class !== null ) {
-				throw FlzDbObjectsException::invalid_model_state(
+				throw FlzlibDbObjectsException::invalid_model_state(
 					static::class,
 					'Die Beziehungs-Property $' . $property_name . ' besitzt einen mehrdeutigen Union-Typ.'
 				);
@@ -306,9 +306,9 @@ class FlzDbObject {
 			return null;
 		}
 		if ( ! is_subclass_of( $relation_class, self::class ) ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
-				'Die Beziehungs-Property $' . $property_name . ' verweist nicht auf ein FlzDbObject-Modell.'
+				'Die Beziehungs-Property $' . $property_name . ' verweist nicht auf ein FlzlibDbObject-Modell.'
 			);
 		}
 
@@ -323,7 +323,7 @@ class FlzDbObject {
 	 * fachliche Sortierungen. SQL-Fragmente dürfen weiterhin nur aus dem Modell
 	 * stammen; Nutzwerte werden ausschließlich über Platzhalter übergeben.
 	 *
-	 * @throws FlzDbObjectsException Bei Datenbank- oder Vorbereitungsfehlern.
+	 * @throws FlzlibDbObjectsException Bei Datenbank- oder Vorbereitungsfehlern.
 	 */
 	protected static function query_rows(
 		string $sql,
@@ -342,7 +342,7 @@ class FlzDbObject {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- SQL-Fragment wurde fachlich kontrolliert aufgebaut; Werte werden per prepare() gebunden.
 			$rows = $wpdb->get_results( $query, $output );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation( $operation, 'Tabelle ' . $table, $error );
+			throw FlzlibDbObjectsException::operation( $operation, 'Tabelle ' . $table, $error );
 		}
 
 		if ( ! is_array( $rows ) || static::has_database_error() ) {
@@ -355,13 +355,13 @@ class FlzDbObject {
 	/**
 	 * Führt eine Custom-Leseabfrage aus und hydriert Ergebniszeilen als Modell.
 	 *
-	 * @throws FlzDbObjectsException Bei Datenbank- oder Hydrierungsfehlern.
+	 * @throws FlzlibDbObjectsException Bei Datenbank- oder Hydrierungsfehlern.
 	 */
 	protected static function query_models( string $sql, array $values, string $operation ): array {
 		$models = [];
 		foreach ( static::query_rows( $sql, $values, $operation ) as $row ) {
 			if ( ! is_object( $row ) ) {
-				throw FlzDbObjectsException::invalid_model_state(
+				throw FlzlibDbObjectsException::invalid_model_state(
 					static::class,
 					'Eine Datenbankzeile besitzt nicht das erwartete Objektformat.'
 				);
@@ -401,9 +401,19 @@ class FlzDbObject {
 		}
 
 		// Rückgabe in Backticks: Reservierte MySQL-Schlüsselwörter (z. B. `start`,
-		// `end`) müssen als Spalten-/Tabellennamen gequotet sein. dbDelta() streicht
-		// die Backticks beim Parsen wieder, $wpdb->update()/delete() vertragen sie.
+		// `end`) müssen als Spalten-/Tabellennamen in rohem SQL gequotet sein.
+		// dbDelta() streicht die Backticks beim Parsen wieder. Die wpdb-Row-Methoden
+		// insert()/update()/delete() quoten den Tabellennamen selbst und dürfen
+		// daher nur den nackten Namen erhalten (siehe validated_table_name_plain()).
 		return '`' . $identifier . '`';
+	}
+
+	/**
+	 * Liefert den validierten Tabellennamen ohne Backticks für
+	 * $wpdb->insert()/update()/delete(), die selbst quoten.
+	 */
+	private static function validated_table_name_plain(): string {
+		return trim( self::validated_identifier( static::table_name() ), '`' );
 	}
 
 	/**
@@ -519,7 +529,7 @@ class FlzDbObject {
 	/**
 	 * Legt die Tabelle des konkreten Modells an oder aktualisiert ihr Schema.
 	 *
-	 * @throws FlzDbObjectsException Bei Schema-, Datenbank- oder Hook-Fehlern.
+	 * @throws FlzlibDbObjectsException Bei Schema-, Datenbank- oder Hook-Fehlern.
 	 */
 	public static function create_table(): void {
 		global $wpdb;
@@ -529,14 +539,14 @@ class FlzDbObject {
 		try {
 			$table_schema = static::quote_schema_identifiers( static::get_table_schema() );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Ermitteln des Tabellenschemas',
 				static::class,
 				$error
 			);
 		}
 		if ( trim( $table_schema ) === '' ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Für das Anlegen der Tabelle wurde kein Tabellenschema definiert.'
 			);
@@ -549,7 +559,7 @@ class FlzDbObject {
 			require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 			dbDelta( $sql );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Anlegen oder Aktualisieren der Tabelle',
 				$table_name,
 				$error
@@ -569,22 +579,24 @@ class FlzDbObject {
 	/**
 	 * Speichert das Modell und liefert die Anzahl betroffener Zeilen.
 	 *
-	 * @throws FlzDbObjectsException Bei Modell-, Datenbank- oder Hook-Fehlern.
+	 * @throws FlzlibDbObjectsException Bei Modell-, Datenbank- oder Hook-Fehlern.
 	 */
 	public function save(): int {
 		global $wpdb;
-		$table_name = esc_sql( static::validated_identifier( static::table_name() ) );
+		// wpdb->insert()/update() quoten den Tabellennamen selbst; ein bereits
+		// quoteter Name ergäbe doppelte Backticks und ungültiges SQL.
+		$table_name = static::validated_table_name_plain();
 		try {
 			$data = $this->prepareDataForSaving();
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Vorbereiten der Speicherdaten',
 				static::class,
 				$error
 			);
 		}
 		if ( empty( $data ) ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Die Speicherdaten enthalten keine Tabellenspalten.'
 			);
@@ -613,7 +625,7 @@ class FlzDbObject {
 		);
 		$this->id = (int) $wpdb->insert_id;
 		if ( $this->id <= 0 ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Der Datensatz wurde eingefügt, aber $wpdb->insert_id enthält keine positive ID.'
 			);
@@ -639,14 +651,14 @@ class FlzDbObject {
 	 * hier zentral geprüft und mit einer aussagekräftigen Modell-Exception
 	 * gekapselt.
 	 *
-	 * @throws FlzDbObjectsException Wenn WordPress keine positive Insert-ID liefert.
+	 * @throws FlzlibDbObjectsException Wenn WordPress keine positive Insert-ID liefert.
 	 */
 	protected static function last_insert_id(): int {
 		global $wpdb;
 
 		$insert_id = (int) $wpdb->insert_id;
 		if ( $insert_id <= 0 ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Nach dem Einfügen des Datensatzes liegt keine positive Insert-ID vor.'
 			);
@@ -659,18 +671,19 @@ class FlzDbObject {
 	/**
 	 * Löscht das Modell anhand seiner positiven ID.
 	 *
-	 * @throws FlzDbObjectsException Bei Modell-, Datenbank- oder Hook-Fehlern.
+	 * @throws FlzlibDbObjectsException Bei Modell-, Datenbank- oder Hook-Fehlern.
 	 */
 	public function delete(): int {
 		global $wpdb;
 		if ( $this->id === null || $this->id <= 0 ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Ein Datensatz ohne positive ID kann nicht gelöscht werden.'
 			);
 		}
 
-		$table_name = esc_sql( static::validated_identifier( static::table_name() ) );
+		// wpdb->delete() quotet den Tabellennamen selbst (doppelte Backticks wären ungültiges SQL).
+		$table_name = static::validated_table_name_plain();
 		static::run_hook( 'beforeDelete', 'Vorbereitung vor dem Löschen des Datensatzes' );
 		$result = static::execute_database_call(
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Zentrale DB-Schicht: Queries laufen über prepare() und validierte Identifier.
@@ -683,7 +696,7 @@ class FlzDbObject {
 			$table_name
 		);
 		if ( $result === 0 ) {
-			throw FlzDbObjectsException::invalid_model_state(
+			throw FlzlibDbObjectsException::invalid_model_state(
 				static::class,
 				'Der zu löschende Datensatz mit ID ' . $this->id . ' wurde nicht gefunden.'
 			);
@@ -696,7 +709,7 @@ class FlzDbObject {
 	/**
 	 * Zählt Datensätze anhand sicher aufgebauter Gleichheitsbedingungen.
 	 *
-	 * @throws FlzDbObjectsException Bei Datenbankfehlern.
+	 * @throws FlzlibDbObjectsException Bei Datenbankfehlern.
 	 */
 	public static function count_by( array $fields = [] ): int {
 		global $wpdb;
@@ -713,7 +726,7 @@ class FlzDbObject {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery -- Query besteht nur aus validierten Identifiern und vorbereiteten Platzhaltern.
 			$count = $wpdb->get_var( $query );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				'Zählen von Datensätzen',
 				'Tabelle ' . $table,
 				$error
@@ -741,7 +754,7 @@ class FlzDbObject {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query enthält nur validierte Fragmente und Platzhalter.
 			$prepared_query = $wpdb->prepare( $query, $values );
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				$operation,
 				'Tabelle ' . $table,
 				$error
@@ -765,7 +778,7 @@ class FlzDbObject {
 		try {
 			$result = $callback();
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				$operation,
 				'Tabelle ' . $table,
 				$error
@@ -792,10 +805,10 @@ class FlzDbObject {
 		return trim( (string) ( $wpdb->last_error ?? '' ) ) !== '';
 	}
 
-	private static function database_exception( string $operation, string $table ): FlzDbObjectsException {
+	private static function database_exception( string $operation, string $table ): FlzlibDbObjectsException {
 		global $wpdb;
 
-		return FlzDbObjectsException::database(
+		return FlzlibDbObjectsException::database(
 			$operation,
 			$table,
 			(string) ( $wpdb->last_error ?? '' )
@@ -809,7 +822,7 @@ class FlzDbObject {
 		try {
 			static::{$hook}();
 		} catch ( Throwable $error ) {
-			throw FlzDbObjectsException::operation(
+			throw FlzlibDbObjectsException::operation(
 				$operation,
 				static::class . '::' . $hook . '()',
 				$error
@@ -857,7 +870,7 @@ class FlzDbObject {
 	 * wie Status oder Bestätigungstoken nicht per Mass Assignment änderbar sind.
 	 *
 	 * @throws \InvalidArgumentException Bei einer ungültigen Feldliste.
-	 * @throws FlzDbObjectsException   Bei Reflection- oder Zuweisungsfehlern.
+	 * @throws FlzlibDbObjectsException   Bei Reflection- oder Zuweisungsfehlern.
 	 */
 	public function assignPostData( array $data, array $allowed_fields ): void {
 		foreach ( $allowed_fields as $allowed_field ) {
@@ -888,7 +901,7 @@ class FlzDbObject {
 			try {
 				$property = new ReflectionProperty( $this, $key );
 			} catch ( ReflectionException $error ) {
-				throw FlzDbObjectsException::operation(
+				throw FlzlibDbObjectsException::operation(
 					'Lesen der Formularfeld-Metadaten',
 					static::class . '::$' . $key,
 					$error
@@ -919,7 +932,7 @@ class FlzDbObject {
 			try {
 				$this->$key = static::sanitize_property_value( $property, $key, $value );
 			} catch ( Throwable $error ) {
-				throw FlzDbObjectsException::operation(
+				throw FlzlibDbObjectsException::operation(
 					'Bereinigen und Zuweisen des Formularfelds $' . $key,
 					static::class,
 					$error
