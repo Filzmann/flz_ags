@@ -11,8 +11,8 @@ defined('ABSPATH') || exit;
  *
  * @param array<string,mixed> $vars Template-Variablen.
  */
-function flz_ags_render_backend_template(string $template, array $vars = array()): void
+function flzags_render_backend_template(string $template, array $vars = array()): void
 {
-    flz_ags_render_template('admin-' . $template, $vars);
+    flzags_render_template('admin-' . $template, $vars);
 }
 

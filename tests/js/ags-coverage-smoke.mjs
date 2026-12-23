@@ -493,7 +493,7 @@ const jquery = (subject) => subject === adminDocument ? documentWrapper : (subje
 jquery.trim = (value) => String(value).trim();
 jquery.each = (values, callback) => values.forEach((value, index) => callback(index, value));
 const window = {
-  flzAgsAdmin: {ajaxUrl: '/ajax', nonce: 'neutral', strings: {}},
+  FlzagsAdmin: {ajaxUrl: '/ajax', nonce: 'neutral', strings: {}},
   clearTimeout() {},
   setTimeout() { return 1; }
 };

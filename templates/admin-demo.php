@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 
 defined('ABSPATH') || exit;
 
@@ -12,11 +13,11 @@ $ui = flzlib_ui();
 <?php echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
 
 <?php if (empty($demo)) : ?>
-	<?php echo wp_kses_post(flz_ags_notice('Es wurden keine veröffentlichten AG-Unterseiten unter der eingestellten AG-Hauptseite gefunden.', 'error')); ?>
+	<?php echo wp_kses_post(flzags_notice('Es wurden keine veröffentlichten AG-Unterseiten unter der eingestellten AG-Hauptseite gefunden.', 'error')); ?>
 	<?php return; ?>
 <?php endif; ?>
 
-<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => admin_url('admin-post.php'), 'nonce' => 'flz_ags_install_demo', 'hidden' => array('action' => 'flz_ags_install_demo', 'school_year' => $school_year))), flzlib_ui_components_kses_allowed_html()); ?>
+<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => admin_url('admin-post.php'), 'nonce' => 'flzags_install_demo', 'hidden' => array('action' => 'flzags_install_demo', 'school_year' => $school_year))), flzlib_ui_components_kses_allowed_html()); ?>
 	<p><?php echo wp_kses($ui->button_new(array('label' => 'Synthetische Demo-AGs für ' . $school_year . ' anlegen', 'type' => 'submit')), flzlib_ui_components_kses_allowed_html()); ?></p>
 <?php echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
 
@@ -31,8 +32,8 @@ $ui = flzlib_ui();
 			'title'     => $course['title'],
 			'text'      => $course['short_description'],
 			'meta'      => array(
-				'Detailseite' => flz_ags_page_label((int) $course['detail_page_id']),
-				'Jahrgänge'   => flz_ags_allowed_grades_label((string) $course['allowed_grades']),
+				'Detailseite' => flzags_page_label((int) $course['detail_page_id']),
+				'Jahrgänge'   => flzags_allowed_grades_label((string) $course['allowed_grades']),
 				'Termine'     => count($course['slots']),
 			),
 		);

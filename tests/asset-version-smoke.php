@@ -6,42 +6,42 @@ if ( PHP_SAPI !== 'cli' ) {
 }
 
 define( 'ABSPATH', '/tmp/' );
-define( 'FLZ_AGS_VERSION', '0.7.0' );
-define( 'FLZ_AGS_DIR', dirname( __DIR__ ) . '/' );
+define( 'FLZAGS_VERSION', '0.7.0' );
+define( 'FLZAGS_DIR', dirname( __DIR__ ) . '/' );
 
 // Test-Exceptions werden ausschließlich von der CLI ausgewertet.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 require_once dirname( __DIR__ ) . '/includes/helpers.php';
 
-if ( ! function_exists( 'flz_ags_asset_version' ) ) {
+if ( ! function_exists( 'flzags_asset_version' ) ) {
 	throw new RuntimeException( 'Eine inhaltsabhängige Asset-Version fehlt; Browser können veraltetes JavaScript weiterverwenden.' );
 }
 
-$admin_version    = flz_ags_asset_version( 'assets/js/flz-ags-admin.js' );
-$frontend_version = flz_ags_asset_version( 'assets/js/flz-ags.js' );
-$missing_version  = flz_ags_asset_version( 'assets/js/fehlt.js' );
+$admin_version    = flzags_asset_version( 'assets/js/flz-ags-admin.js' );
+$frontend_version = flzags_asset_version( 'assets/js/flz-ags.js' );
+$missing_version  = flzags_asset_version( 'assets/js/fehlt.js' );
 
-if ( ! str_starts_with( $admin_version, FLZ_AGS_VERSION . '-' ) || $admin_version === $frontend_version ) {
+if ( ! str_starts_with( $admin_version, FLZAGS_VERSION . '-' ) || $admin_version === $frontend_version ) {
 	throw new RuntimeException( 'Asset-Versionen bilden den jeweiligen Dateiinhalt nicht deterministisch ab.' );
 }
 
-if ( FLZ_AGS_VERSION !== $missing_version ) {
+if ( FLZAGS_VERSION !== $missing_version ) {
 	throw new RuntimeException( 'Bei einem fehlenden Asset greift die Versionierung nicht sicher auf die Plugin-Version zurück.' );
 }
 
-$plugin_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-flz-ags.php' );
+$plugin_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
 if (
 	false === $plugin_source
-	|| ! str_contains( $plugin_source, "flz_ags_asset_version('assets/js/flz-ags-admin.js')" )
-	|| ! str_contains( $plugin_source, "flz_ags_asset_version('assets/css/flz-ags.css')" )
+	|| ! str_contains( $plugin_source, "flzags_asset_version('assets/js/flz-ags-admin.js')" )
+	|| ! str_contains( $plugin_source, "flzags_asset_version('assets/css/flz-ags.css')" )
 ) {
 	throw new RuntimeException( 'Admin-Script und Stylesheet verwenden die inhaltsabhängige Asset-Version nicht.' );
 }
 
 $main_source = (string) file_get_contents( dirname( __DIR__ ) . '/flz_ags.php' );
-if ( ! str_contains( $main_source, "plugin_dir_url(FLZ_AGS_FILE)" ) && ! str_contains( $main_source, "plugins_url( '', FLZ_AGS_FILE )" ) ) {
-	throw new RuntimeException( 'FLZ_AGS_URL muss an der Hauptdatei verankert sein (plugin_dir_url(FLZ_AGS_FILE)) — sonst 404 unter dem Hyphen-Slug flz-ags.' );
+if ( ! str_contains( $main_source, "plugin_dir_url(FLZAGS_FILE)" ) && ! str_contains( $main_source, "plugins_url( '', FLZAGS_FILE )" ) ) {
+	throw new RuntimeException( 'FLZAGS_URL muss an der Hauptdatei verankert sein (plugin_dir_url(FLZAGS_FILE)) — sonst 404 unter dem Hyphen-Slug flz-ags.' );
 }
 
 echo "OK: flz_ags asset version smoke test\n";

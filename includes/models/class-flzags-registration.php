@@ -7,7 +7,7 @@ use flzlib_db_objects\FlzlibDbObjectsException;
 /**
  * Stabiler, nicht rückrechenbarer Schlüssel für eine Schüler*in pro Schuljahr.
  */
-function flz_ags_registration_student_key(
+function flzags_registration_student_key(
     string $school_year,
     string $class_name,
     string $first_name,
@@ -28,7 +28,7 @@ function flz_ags_registration_student_key(
 /**
  * Persistentes Modell einer AG-Anmeldung.
  */
-class FLZ_AGS_Registration extends FLZ_AGS_Model
+class FLZAGS_Registration extends FLZAGS_Model
 {
     public ?string $record_uuid;
     public ?int $course_id;
@@ -101,8 +101,8 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
         $values = 'all' === $status ? array($school_year) : array($school_year, $status);
         $sql = 'SELECT r.*, c.title, c.slug, s.weekday, s.start_time, s.end_time, s.room '
             . 'FROM ' . esc_sql( static::table_name() ) . ' r '
-            . 'INNER JOIN ' . FLZ_AGS_Course::table_name() . ' c ON c.id = r.course_id '
-            . 'INNER JOIN ' . FLZ_AGS_Slot::table_name() . ' s ON s.id = r.slot_id '
+            . 'INNER JOIN ' . FLZAGS_Course::table_name() . ' c ON c.id = r.course_id '
+            . 'INNER JOIN ' . FLZAGS_Slot::table_name() . ' s ON s.id = r.slot_id '
             . 'WHERE r.school_year = %s' . $status_sql . ' ORDER BY ' . $order_sql;
 
         return static::query_models(
@@ -117,8 +117,8 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
     {
         $sql = 'SELECT r.*, c.title, c.slug, s.weekday, s.start_time, s.end_time, s.room '
             . 'FROM ' . esc_sql( static::table_name() ) . ' r '
-            . 'INNER JOIN ' . FLZ_AGS_Course::table_name() . ' c ON c.id = r.course_id '
-            . 'INNER JOIN ' . FLZ_AGS_Slot::table_name() . ' s ON s.id = r.slot_id '
+            . 'INNER JOIN ' . FLZAGS_Course::table_name() . ' c ON c.id = r.course_id '
+            . 'INNER JOIN ' . FLZAGS_Slot::table_name() . ' s ON s.id = r.slot_id '
             . 'WHERE r.school_year = %s AND c.leader_user_id = %d '
             . 'ORDER BY c.title ASC, s.weekday ASC, r.class_name ASC, r.student_last_name ASC, r.student_first_name ASC';
         return static::query_models($sql, array($school_year, $leader_user_id), 'Laden der zugewiesenen AG-Anmeldungen');
@@ -254,7 +254,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
             || trim((string) $this->class_name) === ''
             || trim((string) $this->student_first_name) === ''
             || trim((string) $this->student_last_name) === ''
-            || !array_key_exists((string) $this->status, flz_ags_status_labels())
+            || !array_key_exists((string) $this->status, flzags_status_labels())
         ) {
             throw FlzlibDbObjectsException::invalid_model_state(
                 static::class,
@@ -262,7 +262,7 @@ class FLZ_AGS_Registration extends FLZ_AGS_Model
             );
         }
 
-        $this->student_key = flz_ags_registration_student_key(
+        $this->student_key = flzags_registration_student_key(
             (string) $this->school_year,
             (string) $this->class_name,
             (string) $this->student_first_name,

@@ -1,14 +1,15 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 
 defined('ABSPATH') || exit;
 
 $ui = flzlib_ui();
-$registration_form_notice = flz_ags_registration_form_notice();
+$registration_form_notice = flzags_registration_form_notice();
 ?>
-<?php echo wp_kses($ui->form_start(array('method' => 'post', 'class' => 'flz-ags-registration-form', 'nonce' => 'flz_ags_frontend_registration', 'nonce_name' => 'flz_ags_nonce', 'hidden' => array('flz_ags_registration_submit' => '1', 'flz_ags_course_id' => (int) $course->id), 'attrs' => array('data-flz-ags-registration-form' => true))), flzlib_ui_components_kses_allowed_html()); ?>
+<?php echo wp_kses($ui->form_start(array('method' => 'post', 'class' => 'flz-ags-registration-form', 'nonce' => 'flzags_frontend_registration', 'nonce_name' => 'flzags_nonce', 'hidden' => array('flzags_registration_submit' => '1', 'flzags_course_id' => (int) $course->id), 'attrs' => array('data-flz-ags-registration-form' => true))), flzlib_ui_components_kses_allowed_html()); ?>
 	<div class="flz-ags-registration-notice"><?php echo wp_kses_post( wpautop( $registration_form_notice ) ); ?></div>
 	<div class="flz-ags-form-grid">
-		<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'class_name', 'label' => 'Klasse', 'value' => $posted['class_name'], 'required' => true, 'placeholder' => '– Bitte auswählen –', 'options' => flz_ags_class_options(), 'attrs' => array('data-flz-ags-class-select' => true))), flzlib_ui_components_kses_allowed_html()); ?>
+		<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'class_name', 'label' => 'Klasse', 'value' => $posted['class_name'], 'required' => true, 'placeholder' => '– Bitte auswählen –', 'options' => flzags_class_options(), 'attrs' => array('data-flz-ags-class-select' => true))), flzlib_ui_components_kses_allowed_html()); ?>
 		<?php echo wp_kses($ui->input('text', array('name' => 'student_first_name', 'label' => 'Vorname Schüler*in', 'value' => $posted['student_first_name'], 'required' => true)), flzlib_ui_components_kses_allowed_html()); ?>
 		<?php echo wp_kses($ui->input('text', array('name' => 'student_last_name', 'label' => 'Nachname Schüler*in', 'value' => $posted['student_last_name'], 'required' => true)), flzlib_ui_components_kses_allowed_html()); ?>
 		<?php echo wp_kses($ui->input('email', array('name' => 'student_email', 'label' => 'E-Mail Schüler*in', 'value' => $posted['student_email'], 'required' => true, 'autocomplete' => 'email')), flzlib_ui_components_kses_allowed_html()); ?>

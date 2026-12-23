@@ -5,16 +5,16 @@
  * @package Flz_ags
  */
 
-class FLZ_AGS_Slot_CSV_Import_Test extends WP_UnitTestCase {
+class FLZAGS_Slot_CSV_Import_Test extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
-		FLZ_AGS_Slot::truncate_table();
-		FLZ_AGS_Course::truncate_table();
+		FLZAGS_Slot::truncate_table();
+		FLZAGS_Course::truncate_table();
 	}
 
 	public function test_existing_course_keeps_its_metadata_and_receives_imported_slots(): void {
 		$course = $this->create_course( 'Robotics AG' );
-		$key    = FLZ_AGS_Course_CSV::course_key( '2026/2027', 'robotics-ag' );
+		$key    = FLZAGS_Course_CSV::course_key( '2026/2027', 'robotics-ag' );
 
 		$result = $this->import_slots(
 			array(
@@ -41,7 +41,7 @@ class FLZ_AGS_Slot_CSV_Import_Test extends WP_UnitTestCase {
 		$this->assertSame( 'Technik', $result['courses'][ $key ]['course']['category'] );
 		$this->assertSame( 1, $result['courses'][ $key ]['course']['is_visible'] );
 		$this->assertSame( 18, $result['courses'][ $key ]['slots'][0]['max_participants'] );
-		$this->assertSame( $course->id, FLZ_AGS_Course::get_by_id( $course->id )->id );
+		$this->assertSame( $course->id, FLZAGS_Course::get_by_id( $course->id )->id );
 
 		$plan = $this->build_import_plan( $result['courses'] );
 		$this->assertSame( 1, $plan['courses_updated'] );
@@ -53,7 +53,7 @@ class FLZ_AGS_Slot_CSV_Import_Test extends WP_UnitTestCase {
 	}
 
 	public function test_unknown_course_is_denied_without_creating_courses_or_slots(): void {
-		$key = FLZ_AGS_Course_CSV::course_key( '2026/2027', 'unbekannte-ag' );
+		$key = FLZAGS_Course_CSV::course_key( '2026/2027', 'unbekannte-ag' );
 
 		$this->expectException( UnexpectedValueException::class );
 		$this->expectExceptionMessage( 'keine Termine für vorhandene AGs' );
@@ -69,13 +69,13 @@ class FLZ_AGS_Slot_CSV_Import_Test extends WP_UnitTestCase {
 				)
 			);
 		} finally {
-			$this->assertSame( 0, FLZ_AGS_Course::count_by() );
-			$this->assertSame( 0, FLZ_AGS_Slot::count_by() );
+			$this->assertSame( 0, FLZAGS_Course::count_by() );
+			$this->assertSame( 0, FLZAGS_Slot::count_by() );
 		}
 	}
 
-	private function create_course( string $title ): FLZ_AGS_Course {
-		$course = new FLZ_AGS_Course(
+	private function create_course( string $title ): FLZAGS_Course {
+		$course = new FLZAGS_Course(
 			array(
 				'school_year'       => '2026/2027',
 				'title'             => $title,
@@ -95,17 +95,17 @@ class FLZ_AGS_Slot_CSV_Import_Test extends WP_UnitTestCase {
 
 	/** @param array<string,array{school_year:string,title:string,slots:array<int,array<string,mixed>>}> $items */
 	private function import_slots( array $items ): array {
-		$method = new ReflectionMethod( FLZ_AGS_Plugin::class, 'slot_csv_import_data' );
+		$method = new ReflectionMethod( FLZAGS_Plugin::class, 'slot_csv_import_data' );
 		$method->setAccessible( true );
 
-		return $method->invoke( FLZ_AGS_Plugin::instance(), $items );
+		return $method->invoke( FLZAGS_Plugin::instance(), $items );
 	}
 
 	/** @param array<string,array{course:array<string,mixed>,slots:array<int,array<string,mixed>>}> $courses */
 	private function build_import_plan( array $courses ): array {
-		$method = new ReflectionMethod( FLZ_AGS_Plugin::class, 'build_course_csv_import_plan' );
+		$method = new ReflectionMethod( FLZAGS_Plugin::class, 'build_course_csv_import_plan' );
 		$method->setAccessible( true );
 
-		return $method->invoke( FLZ_AGS_Plugin::instance(), $courses );
+		return $method->invoke( FLZAGS_Plugin::instance(), $courses );
 	}
 }

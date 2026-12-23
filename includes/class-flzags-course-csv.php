@@ -8,9 +8,9 @@ defined('ABSPATH') || exit;
 /**
  * Versionierter, portabler CSV-Vertrag für AG-Stammdaten und ihre Termine.
  */
-final class FLZ_AGS_Course_CSV
+final class FLZAGS_Course_CSV
 {
-    public const VERSION = 'flz_ags_courses_v1';
+    public const VERSION = 'flzags_courses_v1';
 
     /** @return array<int,string> */
     private static function legacy_header(): array
@@ -399,7 +399,7 @@ final class FLZ_AGS_Course_CSV
                         'detail_page_path'  => self::page_path($row[9], $line_number),
                         'category'          => sanitize_text_field($row[10]),
                         'leader_name'       => sanitize_text_field($row[11]),
-                        'allowed_grades'    => flz_ags_sanitize_allowed_grades(sanitize_text_field($row[12])),
+                        'allowed_grades'    => flzags_sanitize_allowed_grades(sanitize_text_field($row[12])),
                         'only_grade_7'      => self::boolean($row[13], $line_number, 'only_grade_7'),
                         'is_active'         => self::boolean($row[14], $line_number, 'is_active'),
                         'is_visible'        => self::boolean($row[15], $line_number, 'is_visible'),
@@ -559,7 +559,7 @@ final class FLZ_AGS_Course_CSV
             }
         }
 
-        $normalized_grades = flz_ags_sanitize_allowed_grades(sanitize_text_field($row[12]));
+        $normalized_grades = flzags_sanitize_allowed_grades(sanitize_text_field($row[12]));
         if ($row[12] !== $normalized_grades) {
             $row[12] = $normalized_grades;
             $warnings[] = 'Zeile ' . $line_number . ': Ungültige Zielgruppenanteile wurden entfernt.';

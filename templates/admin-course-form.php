@@ -1,10 +1,11 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 
 defined('ABSPATH') || exit;
 
 $ui = flzlib_ui();
 $leader_options = array('0' => 'Nicht zugewiesen');
-foreach (get_users(array('role' => flz_ags_leader_role_slug(), 'orderby' => 'display_name', 'order' => 'ASC')) as $leader_user) {
+foreach (get_users(array('role' => flzags_leader_role_slug(), 'orderby' => 'display_name', 'order' => 'ASC')) as $leader_user) {
     if ($leader_user instanceof WP_User) {
         $leader_options[(string) $leader_user->ID] = $leader_user->display_name . ' (' . $leader_user->user_login . ')';
     }
@@ -17,7 +18,7 @@ $admin_text_row = static function (string $label, string $name, string $value, s
 };
 
 $admin_image_row = static function (string $label, string $name, string $value) use ($ui): void {
-    $preview = flz_ags_course_image_url($value);
+    $preview = flzags_course_image_url($value);
     echo wp_kses('<tr><th scope="row"><label for="' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>', flzlib_ui_components_kses_allowed_html());
     echo '<div class="flz-ags-image-field">';
     echo wp_kses('<img class="flz-ags-image-preview" data-flz-ags-image-preview src="' . esc_url($preview) . '" alt="">', flzlib_ui_components_kses_allowed_html());
@@ -43,7 +44,7 @@ $admin_page_picker_row = static function (
     $safe_hidden_name = sanitize_key($hidden_name);
     $safe_search_id = sanitize_key($search_id);
     $safe_search_label = sanitize_text_field($search_label);
-    $selected_label = $page_id > 0 ? flz_ags_page_label($page_id) : $empty_label;
+    $selected_label = $page_id > 0 ? flzags_page_label($page_id) : $empty_label;
     $selected_permalink = $page_id > 0 ? get_permalink($page_id) : '';
     $selected_edit_url = $page_id > 0 ? get_edit_post_link($page_id, '') : '';
 
@@ -86,11 +87,11 @@ $admin_page_picker_row = static function (
 };
 
 $admin_detail_page_row = static function (?object $course) use ($admin_page_picker_row): void {
-    $detail_page_id = $course ? flz_ags_course_detail_page_id($course) : 0;
+    $detail_page_id = $course ? flzags_course_detail_page_id($course) : 0;
     $admin_page_picker_row(
         'Detailseite',
         'detail_page_id',
-        'flz_ags_detail_page_search',
+        'flzags_detail_page_search',
         $detail_page_id,
         'Keine Detailseite ausgewählt.',
         'AG-Detailseite suchen',
@@ -111,7 +112,7 @@ $admin_checkbox = static function (string $name, string $label, bool $checked, s
     echo wp_kses(flzlib_ui()->field(array("type" => "checkbox", "name" => $name, "label" => $label, "checked" => $checked, "description" => $description, "class" => "flz-ags-admin-checkbox")), flzlib_ui_components_kses_allowed_html());
 };
 
-$weekdays = flz_ags_weekdays();
+$weekdays = flzags_weekdays();
 $slot_rows = array();
 foreach ($slots as $index => $slot) {
     $slot_rows[] = array(
@@ -130,20 +131,20 @@ if (empty($slot_rows)) {
 }
 ?>
 
-<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => admin_url('admin-post.php'), 'class' => 'flz-ags-admin-form', 'nonce' => 'flz_ags_save_course', 'hidden' => array('action' => 'flz_ags_save_course', 'course_id' => $course_id))), flzlib_ui_components_kses_allowed_html()); ?>
+<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => admin_url('admin-post.php'), 'class' => 'flz-ags-admin-form', 'nonce' => 'flzags_save_course', 'hidden' => array('action' => 'flzags_save_course', 'course_id' => $course_id))), flzlib_ui_components_kses_allowed_html()); ?>
 	<h2><?php echo esc_html($course ? 'AG bearbeiten' : 'Neue AG'); ?></h2>
 	<table class="form-table" role="presentation">
 		<tbody>
 			<?php
-			$admin_text_row('Schuljahr', 'school_year', $course->school_year ?? flz_ags_current_school_year(), 'Format: 2026/2027');
+			$admin_text_row('Schuljahr', 'school_year', $course->school_year ?? flzags_current_school_year(), 'Format: 2026/2027');
 			$admin_text_row('Titel', 'title', $course->title ?? '', 'Pflichtfeld');
 			$admin_text_row('Bereich/Kategorie', 'category', $course->category ?? '', 'z. B. Sport, Musik, Naturwissenschaften');
 			$admin_text_row('Leitung', 'leader_name', $course->leader_name ?? '', 'Name oder Funktionsbezeichnung');
 			?>
 			<tr>
-				<th scope="row"><label for="flz_ags_leader_user_id">WordPress-AG-Leiter</label></th>
+				<th scope="row"><label for="flzags_leader_user_id">WordPress-AG-Leiter</label></th>
 				<td>
-					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'leader_user_id', 'id' => 'flz_ags_leader_user_id', 'label' => 'WordPress-AG-Leiter', 'value' => (string) ($course->leader_user_id ?? 0), 'options' => $leader_options, 'description' => 'Dieser Benutzer darf die Anmeldungen ausschließlich für diese AG lesen. Die Rolle „AG-Leiter“ wird über WordPress-Benutzerrollen vergeben.')), flzlib_ui_components_kses_allowed_html()); ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'leader_user_id', 'id' => 'flzags_leader_user_id', 'label' => 'WordPress-AG-Leiter', 'value' => (string) ($course->leader_user_id ?? 0), 'options' => $leader_options, 'description' => 'Dieser Benutzer darf die Anmeldungen ausschließlich für diese AG lesen. Die Rolle „AG-Leiter“ wird über WordPress-Benutzerrollen vergeben.')), flzlib_ui_components_kses_allowed_html()); ?>
 				</td>
 			</tr>
 			<?php
@@ -153,12 +154,12 @@ if (empty($slot_rows)) {
 			$admin_text_row('Erlaubte Jahrgänge', 'allowed_grades', $course->allowed_grades ?? '', 'Leer = alle; erlaubt: 7,8,9,10,11,12. Einzelklassen wie 7.1 werden automatisch auf den Jahrgang 7 reduziert.');
 			?>
 			<tr>
-				<th scope="row"><label for="flz_ags_course_description">Beschreibung</label></th>
+				<th scope="row"><label for="flzags_course_description">Beschreibung</label></th>
 				<td>
 					<?php
 					wp_editor(
 						(string) ( $course->description ?? '' ),
-						'flz_ags_course_description',
+						'flzags_course_description',
 						array(
 							'textarea_name' => 'description',
 							'textarea_rows' => 8,

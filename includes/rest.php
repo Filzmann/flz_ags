@@ -5,12 +5,12 @@
 
 defined('ABSPATH') || exit;
 
-function flz_ags_register_rest_routes(): void
+function flzags_register_rest_routes(): void
 {
     register_rest_route('flz/v1', '/ags/courses', array(
         'methods'             => 'GET',
         'permission_callback' => '__return_true',
-        'callback'            => 'flz_ags_rest_courses',
+        'callback'            => 'flzags_rest_courses',
         'args'                => array(
             'school_year' => array(
                 'required'            => false,
@@ -23,18 +23,18 @@ function flz_ags_register_rest_routes(): void
         ),
     ));
 }
-add_action('rest_api_init', 'flz_ags_register_rest_routes');
+add_action('rest_api_init', 'flzags_register_rest_routes');
 
-function flz_ags_rest_courses(WP_REST_Request $request): WP_REST_Response
+function flzags_rest_courses(WP_REST_Request $request): WP_REST_Response
 {
     $school_year = $request->get_param('school_year');
     if (empty($school_year)) {
-        $school_year = (string) get_option('flz_ags_current_school_year', '');
+        $school_year = (string) get_option('flzags_current_school_year', '');
     }
-    $courses = FLZ_AGS_Course::find_for_school_year($school_year, true);
+    $courses = FLZAGS_Course::find_for_school_year($school_year, true);
     $out = array();
     foreach ($courses as $course) {
-        $slots = FLZ_AGS_Slot::get_all_by(array('course_id' => $course->id, 'is_active' => 1), 'sort_order', 'ASC');
+        $slots = FLZAGS_Slot::get_all_by(array('course_id' => $course->id, 'is_active' => 1), 'sort_order', 'ASC');
         $slot_data = array();
         foreach ($slots as $slot) {
             $slot_data[] = array(
@@ -44,7 +44,7 @@ function flz_ags_rest_courses(WP_REST_Request $request): WP_REST_Response
                 'end_time'         => $slot->end_time,
                 'room'             => $slot->room,
                 'max_participants' => (int) $slot->max_participants,
-                'reserved'         => FLZ_AGS_Registration::count_by(array('slot_id' => $slot->id, 'status' => 'active')),
+                'reserved'         => FLZAGS_Registration::count_by(array('slot_id' => $slot->id, 'status' => 'active')),
             );
         }
         $out[] = array(

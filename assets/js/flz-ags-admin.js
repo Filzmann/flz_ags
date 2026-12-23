@@ -2,7 +2,7 @@
   'use strict';
 
   var pageSearchTimers = {};
-  var pageSettings = window.flzAgsAdmin || { ajaxUrl: '', nonce: '', strings: {} };
+  var pageSettings = window.FlzagsAdmin || { ajaxUrl: '', nonce: '', strings: {} };
   var strings = pageSettings.strings || {};
 
   function pageString(key, fallback) {
@@ -36,8 +36,8 @@
     var grade = gradeSelect ? gradeSelect.value : '';
     var leader = leaderSelect ? normalizeListValue(leaderSelect.value) : '';
     var weekday = weekdaySelect ? weekdaySelect.value : '';
-    var sortKey = scope.flzAgsSortKey || 'default';
-    var sortDirection = scope.flzAgsSortDirection === 'descending' ? -1 : 1;
+    var sortKey = scope.FlzagsSortKey || 'default';
+    var sortDirection = scope.FlzagsSortDirection === 'descending' ? -1 : 1;
     var allowedSorts = ['default', 'title', 'category', 'grade', 'leader', 'weekday'];
     var items = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-admin-item]'));
     var visibleCount = 0;
@@ -122,11 +122,11 @@
 
           if (allowedSorts.indexOf(sortKey) === -1) return;
 
-          if (scope.flzAgsSortKey === sortKey) {
-            scope.flzAgsSortDirection = scope.flzAgsSortDirection === 'ascending' ? 'descending' : 'ascending';
+          if (scope.FlzagsSortKey === sortKey) {
+            scope.FlzagsSortDirection = scope.FlzagsSortDirection === 'ascending' ? 'descending' : 'ascending';
           } else {
-            scope.flzAgsSortKey = sortKey;
-            scope.flzAgsSortDirection = 'ascending';
+            scope.FlzagsSortKey = sortKey;
+            scope.FlzagsSortDirection = 'ascending';
           }
           applyAdminCourseList(scope);
         });
@@ -142,8 +142,8 @@
     var filters = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-registration-filter]'));
     var items = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-registration-item]'));
     var allowedSorts = ['default', 'student', 'class', 'course', 'slot', 'email', 'status', 'date'];
-    var sortKey = scope.flzAgsRegistrationSortKey || 'default';
-    var sortDirection = scope.flzAgsRegistrationSortDirection === 'descending' ? -1 : 1;
+    var sortKey = scope.FlzagsRegistrationSortKey || 'default';
+    var sortDirection = scope.FlzagsRegistrationSortDirection === 'descending' ? -1 : 1;
     var visibleCount = 0;
 
     if (allowedSorts.indexOf(sortKey) === -1) sortKey = 'default';
@@ -207,11 +207,11 @@
 
           if (allowedSorts.indexOf(sortKey) === -1) return;
 
-          if (scope.flzAgsRegistrationSortKey === sortKey) {
-            scope.flzAgsRegistrationSortDirection = scope.flzAgsRegistrationSortDirection === 'ascending' ? 'descending' : 'ascending';
+          if (scope.FlzagsRegistrationSortKey === sortKey) {
+            scope.FlzagsRegistrationSortDirection = scope.FlzagsRegistrationSortDirection === 'ascending' ? 'descending' : 'ascending';
           } else {
-            scope.flzAgsRegistrationSortKey = sortKey;
-            scope.flzAgsRegistrationSortDirection = 'ascending';
+            scope.FlzagsRegistrationSortKey = sortKey;
+            scope.FlzagsRegistrationSortDirection = 'ascending';
           }
           applyAdminRegistrationList(scope);
         });

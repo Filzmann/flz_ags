@@ -20,9 +20,9 @@ foreach (
 	array(
 		'wp_privacy_personal_data_exporters' => $privacy,
 		'wp_privacy_personal_data_erasers' => $privacy,
-		'FLZ_AGS_Model::transaction' => $privacy,
+		'FLZAGS_Model::transaction' => $privacy,
 		'find_by_email' => $privacy,
-		"require_once FLZ_AGS_DIR . 'includes/privacy.php'" => $entrypoint,
+		"require_once FLZAGS_DIR . 'includes/privacy.php'" => $entrypoint,
 	) as $needle => $source
 ) {
 	if (!is_string($source) || !str_contains($source, $needle)) {

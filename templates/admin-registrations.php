@@ -1,14 +1,15 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 
 defined('ABSPATH') || exit;
 
 $ui = flzlib_ui();
 $export_url = wp_nonce_url(
 	admin_url(
-		'admin-post.php?action=flz_ags_export_csv'
+		'admin-post.php?action=flzags_export_csv'
 		. '&school_year=' . rawurlencode($school_year)
 	),
-	'flz_ags_export_csv'
+	'flzags_export_csv'
 );
 $class_options = array();
 $course_options = array();
@@ -16,7 +17,7 @@ $slot_options = array();
 $course_edit_options = array();
 $slot_edit_options_by_course = array();
 foreach ((array) $slots as $slot_option) {
-	$taken = FLZ_AGS_Registration::count_by(array('slot_id' => (int) $slot_option->id, 'status' => 'active'));
+	$taken = FLZAGS_Registration::count_by(array('slot_id' => (int) $slot_option->id, 'status' => 'active'));
 	$max_participants = (int) ($slot_option->max_participants ?? 0);
 	if ($max_participants > 0 && $taken >= $max_participants) {
 		continue;
@@ -25,9 +26,9 @@ foreach ((array) $slots as $slot_option) {
 	$course_id = (int) ($slot_option->course_id ?? 0);
 	$course_title = (string) ($slot_option->title ?? '');
 	$slot_label = (string) ($slot_option->title ?? '') . ' · '
-		. flz_ags_weekday_label((int) ($slot_option->weekday ?? 0))
-		. ', ' . flz_ags_format_time((string) ($slot_option->start_time ?? ''))
-		. '–' . flz_ags_format_time((string) ($slot_option->end_time ?? ''))
+		. flzags_weekday_label((int) ($slot_option->weekday ?? 0))
+		. ', ' . flzags_format_time((string) ($slot_option->start_time ?? ''))
+		. '–' . flzags_format_time((string) ($slot_option->end_time ?? ''))
 		. (!empty($slot_option->room) ? ', ' . (string) $slot_option->room : '');
 	if ($course_id > 0 && $course_title !== '' && !empty($slot_option->id)) {
 		$course_edit_options[$course_id] = $course_title;
@@ -37,12 +38,12 @@ foreach ((array) $slots as $slot_option) {
 foreach ((array) $registrations as $registration_option) {
 	$class_value = (string) ($registration_option->class_name ?? '');
 	$course_value = (string) ($registration_option->title ?? '');
-	$slot_value = flz_ags_weekday_label((int) ($registration_option->weekday ?? 0))
-		. ', ' . flz_ags_format_time((string) ($registration_option->start_time ?? ''))
-		. '–' . flz_ags_format_time((string) ($registration_option->end_time ?? ''))
+	$slot_value = flzags_weekday_label((int) ($registration_option->weekday ?? 0))
+		. ', ' . flzags_format_time((string) ($registration_option->start_time ?? ''))
+		. '–' . flzags_format_time((string) ($registration_option->end_time ?? ''))
 		. (!empty($registration_option->room) ? ', ' . (string) $registration_option->room : '');
 	if ($class_value !== '') {
-		$class_options[$class_value] = flz_ags_class_label($class_value);
+		$class_options[$class_value] = flzags_class_label($class_value);
 	}
 	if ($course_value !== '') {
 		$course_options[$course_value] = $course_value;
@@ -85,9 +86,9 @@ echo wp_kses($ui->csv_panel(array(
 			'method'  => 'post',
 			'action'  => esc_url(admin_url('admin-post.php')),
 			'enctype' => 'multipart/form-data',
-			'nonce'   => 'flz_ags_import_registrations_csv',
+			'nonce'   => 'flzags_import_registrations_csv',
 			'hidden'  => array(
-				'action'      => 'flz_ags_import_registrations_csv',
+				'action'      => 'flzags_import_registrations_csv',
 				'school_year' => $school_year,
 			),
 		)), flzlib_ui_components_kses_allowed_html());
@@ -107,9 +108,9 @@ echo wp_kses($ui->csv_panel(array(
 			echo wp_kses($ui->form_start(array(
 				'method' => 'post',
 				'action' => esc_url(admin_url('admin-post.php')),
-				'nonce' => 'flz_ags_import_registrations_csv',
+				'nonce' => 'flzags_import_registrations_csv',
 				'hidden' => array(
-					'action'                            => 'flz_ags_import_registrations_csv',
+					'action'                            => 'flzags_import_registrations_csv',
 					'confirm_registration_csv_import' => '1',
 				),
 			)), flzlib_ui_components_kses_allowed_html());
@@ -143,7 +144,7 @@ echo wp_kses($ui->csv_panel(array(
 
 <div data-flz-ags-registration-list>
 <p class="screen-reader-text" aria-live="polite" data-flz-ags-registration-results-status></p>
-<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => esc_url(admin_url('admin-post.php')), 'nonce' => 'flz_ags_bulk_registration', 'hidden' => array('action' => 'flz_ags_bulk_registration'), 'attrs' => array('id' => 'flz-ags-registration-bulk-form'))), flzlib_ui_components_kses_allowed_html()) ?>
+<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => esc_url(admin_url('admin-post.php')), 'nonce' => 'flzags_bulk_registration', 'hidden' => array('action' => 'flzags_bulk_registration'), 'attrs' => array('id' => 'flz-ags-registration-bulk-form'))), flzlib_ui_components_kses_allowed_html()) ?>
 	<p>
 		<?php echo wp_kses($ui->button_save(array('label' => 'Markierte Vormerkungen bestätigen', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten Vormerkungen jetzt bestätigen?', 'attrs' => array('name' => 'registration_bulk_action', 'value' => 'confirm'))), flzlib_ui_components_kses_allowed_html()) ?>
 		<?php echo wp_kses($ui->button_delete(array('label' => 'Markierte Vormerkungen freigeben', 'type' => 'submit', 'hide_label' => false, 'confirm' => 'Alle markierten Vormerkungen löschen und Plätze freigeben?', 'attrs' => array('name' => 'registration_bulk_action', 'value' => 'delete'))), flzlib_ui_components_kses_allowed_html()) ?>
@@ -186,7 +187,7 @@ echo wp_kses($ui->csv_panel(array(
 			<th scope="col" aria-sort="none">
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-registration-sort="status">Status</button>
 				<details class="flz-ags-admin-column-filter"><summary>Filtern</summary>
-					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'registration_status_filter', 'label' => 'Status', 'placeholder' => 'alle Status', 'options' => flz_ags_status_labels(), 'attrs' => array('data-flz-ags-registration-filter' => 'status'))), flzlib_ui_components_kses_allowed_html()) ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'registration_status_filter', 'label' => 'Status', 'placeholder' => 'alle Status', 'options' => flzags_status_labels(), 'attrs' => array('data-flz-ags-registration-filter' => 'status'))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
@@ -211,15 +212,15 @@ echo wp_kses($ui->csv_panel(array(
 		<?php foreach ($registrations as $registration) : ?>
 			<?php
 			$student_label = (string) $registration->student_last_name . ', ' . (string) $registration->student_first_name;
-			$class_label = flz_ags_class_label((string) $registration->class_name);
+			$class_label = flzags_class_label((string) $registration->class_name);
 			$course_label = (string) $registration->title;
-			$slot_label = flz_ags_weekday_label($registration->weekday)
-				. ', ' . flz_ags_format_time($registration->start_time)
-				. '–' . flz_ags_format_time($registration->end_time)
+			$slot_label = flzags_weekday_label($registration->weekday)
+				. ', ' . flzags_format_time($registration->start_time)
+				. '–' . flzags_format_time($registration->end_time)
 				. ($registration->room ? ', ' . $registration->room : '');
 			$email = (string) $registration->student_email;
 			$status_key = (string) $registration->status;
-			$status_label = flz_ags_status_label($status_key);
+			$status_label = flzags_status_label($status_key);
 			$selection = empty($registration->is_confirmed)
 				? '<input type="checkbox" name="registration_bulk_ids[]" value="' . esc_attr((string) $registration->id) . '" form="flz-ags-registration-bulk-form" aria-label="Vormerkung markieren" />'
 				: '';
@@ -231,8 +232,8 @@ echo wp_kses($ui->csv_panel(array(
 					'button' => array('type' => 'submit', 'icon' => '', 'hide_label' => false, 'confirm' => 'Diese Anmeldung jetzt bestätigen?'),
 					'method' => 'post',
 					'action' => esc_url(admin_url('admin-post.php')),
-					'nonce' => 'flz_ags_confirm_registration',
-					'hidden' => array('action' => 'flz_ags_confirm_registration', 'registration_id' => absint($registration->id)),
+					'nonce' => 'flzags_confirm_registration',
+					'hidden' => array('action' => 'flzags_confirm_registration', 'registration_id' => absint($registration->id)),
 				));
 			}
 			$date_value = substr((string) $registration->created_at, 0, 10);
@@ -273,9 +274,9 @@ echo wp_kses($ui->csv_panel(array(
 				'form' => array(
 					'method' => 'post',
 					'action' => esc_url(admin_url('admin-post.php')),
-					'nonce' => 'flz_ags_update_registration',
+					'nonce' => 'flzags_update_registration',
 					'hidden' => array(
-						'action' => 'flz_ags_update_registration',
+						'action' => 'flzags_update_registration',
 						'registration_id' => absint($registration->id),
 					),
 				),
@@ -286,7 +287,7 @@ echo wp_kses($ui->csv_panel(array(
 					array('view' => $course_label, 'field' => array('type' => 'select', 'name' => 'course_id', 'label' => 'AG', 'value' => $current_course_id, 'options' => $row_course_edit_options, 'attrs' => array('data-flz-ags-registration-course' => true))),
 					array('view' => $slot_label, 'field' => array('type' => 'select', 'name' => 'slot_id', 'label' => 'Slot', 'value' => (int) $registration->slot_id, 'options' => $row_slot_edit_options_by_course[$current_course_id], 'required' => true, 'attrs' => array('data-flz-ags-registration-slot' => true, 'data-flz-ags-registration-slot-map' => wp_json_encode($row_slot_edit_options_by_course)))),
 					array('view' => $email, 'field' => array('type' => 'email', 'name' => 'student_email', 'label' => 'E-Mail Schüler*in', 'value' => $email, 'required' => true, 'autocomplete' => 'email')),
-					array('view' => $status_label, 'field' => array('type' => 'select', 'name' => 'new_status', 'label' => 'Status', 'value' => $status_key, 'options' => flz_ags_status_labels())),
+					array('view' => $status_label, 'field' => array('type' => 'select', 'name' => 'new_status', 'label' => 'Status', 'value' => $status_key, 'options' => flzags_status_labels())),
 					array('view' => flzlib_ui_format_datetime($registration->created_at, (string) $registration->created_at)),
 				),
 				'edit' => array('label' => 'Anmeldung bearbeiten'),

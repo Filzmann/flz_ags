@@ -9,7 +9,7 @@ if ( PHP_SAPI !== 'cli' ) {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/admin-registrations.php' );
-$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flz-ags.php' );
+$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
 $script_source   = file_get_contents( dirname( __DIR__ ) . '/assets/js/flz-ags-admin.js' );
 $style_source    = file_get_contents( dirname( __DIR__ ) . '/assets/css/flz-ags.css' );
 
@@ -55,7 +55,7 @@ if (
 }
 
 if (
-	! str_contains( $plugin_source, "FLZ_AGS_Registration::find_for_admin(\$school_year, 'all')" )
+	! str_contains( $plugin_source, "FLZAGS_Registration::find_for_admin(\$school_year, 'all')" )
 	|| str_contains( $template_source, "'name' => 'status'" )
 ) {
 	throw new RuntimeException( 'Die Tabelle lädt nicht alle Status für den spaltenweisen Clientfilter oder bietet den alten Doppelfilter weiter an.' );

@@ -8,28 +8,28 @@ defined('ABSPATH') || exit;
 /**
  * Liefert eine reproduzierbare, inhaltsabhängige Version für Plugin-Assets.
  */
-function flz_ags_asset_version(string $relative_path): string
+function flzags_asset_version(string $relative_path): string
 {
     $relative_path = ltrim(str_replace('\\', '/', $relative_path), '/');
     if ($relative_path === '' || str_contains($relative_path, '../')) {
-        return FLZ_AGS_VERSION;
+        return FLZAGS_VERSION;
     }
 
-    $file = FLZ_AGS_DIR . $relative_path;
+    $file = FLZAGS_DIR . $relative_path;
     if (!is_file($file) || !is_readable($file)) {
-        return FLZ_AGS_VERSION;
+        return FLZAGS_VERSION;
     }
 
     $hash = hash_file('sha256', $file);
     return is_string($hash) && $hash !== ''
-        ? FLZ_AGS_VERSION . '-' . substr($hash, 0, 12)
-        : FLZ_AGS_VERSION;
+        ? FLZAGS_VERSION . '-' . substr($hash, 0, 12)
+        : FLZAGS_VERSION;
 }
 
 /**
  * Protokolliert technische Ursachen ohne sie an Besucher auszugeben.
  */
-function flz_ags_log_error(Throwable $error, string $context): void
+function flzags_log_error(Throwable $error, string $context): void
 {
     flzlib_db_objects\FlzlibDbObjectsException::log_error($error, 'flz_ags', $context);
 }
@@ -37,7 +37,7 @@ function flz_ags_log_error(Throwable $error, string $context): void
 /**
  * Liefert sichere Meldungen für bekannte Fehlercodes aus Weiterleitungen.
  */
-function flz_ags_error_message(string $code): string
+function flzags_error_message(string $code): string
 {
     $messages = array(
         'save-course' => 'Die AG konnte nicht vollständig gespeichert werden. Es wurden keine Teiländerungen übernommen.',
@@ -59,7 +59,7 @@ function flz_ags_error_message(string $code): string
 /**
  * Führt eine interne Weiterleitung aus und behandelt auch deren Fehlschlag.
  */
-function flz_ags_safe_redirect(string $url): void
+function flzags_safe_redirect(string $url): void
 {
     if (!wp_safe_redirect($url)) {
         wp_die(esc_html__('Die interne Weiterleitung ist fehlgeschlagen.', 'flz-ags'));
@@ -75,10 +75,10 @@ function flz_ags_safe_redirect(string $url): void
  *
  * @param array<string,mixed> $vars Template-Variablen.
  */
-function flz_ags_render_template(string $template, array $vars = array()): void
+function flzags_render_template(string $template, array $vars = array()): void
 {
     $template = trim(str_replace(array('..', '\\'), '', $template), '/');
-    $file = FLZ_AGS_DIR . 'templates/' . $template . '.php';
+    $file = FLZAGS_DIR . 'templates/' . $template . '.php';
     if (!is_readable($file)) {
         throw new RuntimeException('Das AG-Template "' . $template . '" wurde nicht gefunden.');
     }
@@ -92,57 +92,57 @@ function flz_ags_render_template(string $template, array $vars = array()): void
  *
  * @param array<string,mixed> $vars Template-Variablen.
  */
-function flz_ags_get_template(string $template, array $vars = array()): string
+function flzags_get_template(string $template, array $vars = array()): string
 {
     ob_start();
-    flz_ags_render_template($template, $vars);
+    flzags_render_template($template, $vars);
 
     return (string) ob_get_clean();
 }
 
-function flz_ags_manage_capability(): string
+function flzags_manage_capability(): string
 {
-    return (string) apply_filters('flz_ags_manage_capability', 'manage_options');
+    return (string) apply_filters('flzags_manage_capability', 'manage_options');
 }
 
-function flz_ags_view_assigned_courses_capability(): string
+function flzags_view_assigned_courses_capability(): string
 {
-    return 'flz_ags_view_assigned_courses';
+    return 'flzags_view_assigned_courses';
 }
 
-function flz_ags_view_all_registrations_capability(): string
+function flzags_view_all_registrations_capability(): string
 {
-    return 'flz_ags_view_all_registrations';
+    return 'flzags_view_all_registrations';
 }
 
-function flz_ags_leader_role_slug(): string
+function flzags_leader_role_slug(): string
 {
-    return 'flz_ags_leader';
+    return 'flzags_leader';
 }
 
-function flz_ags_administration_role_slug(): string
+function flzags_administration_role_slug(): string
 {
-    return 'flz_ags_administration';
+    return 'flzags_administration';
 }
 
-function flz_ags_multiple_registrations_enabled(): bool
+function flzags_multiple_registrations_enabled(): bool
 {
-    return (bool) get_option('flz_ags_multiple_registrations_enabled', 0);
+    return (bool) get_option('flzags_multiple_registrations_enabled', 0);
 }
 
 /** Standardtext für den editierbaren Hinweis in jedem öffentlichen Anmeldeformular. */
-function flz_ags_default_registration_form_notice(): string
+function flzags_default_registration_form_notice(): string
 {
     return 'Die Anmeldung für diese AG gilt nur für ein Schulhalbjahr. Wenn ihr im darauffolgenden Halbjahr wieder eine AG besuchen wollt, dann müsst ihr euch am Anfang des Halbjahres neu anmelden. Das gilt auch, wenn ihr in dieser AG bleiben wollt. Die nächste Anmeldemöglichkeit ist ab dem 31.01.2027 möglich.';
 }
 
-function flz_ags_registration_form_notice(): string
+function flzags_registration_form_notice(): string
 {
-    $notice = get_option( 'flz_ags_registration_form_notice', '' );
+    $notice = get_option( 'flzags_registration_form_notice', '' );
 
     return is_string( $notice ) && trim( $notice ) !== ''
         ? $notice
-        : flz_ags_default_registration_form_notice();
+        : flzags_default_registration_form_notice();
 }
 
 /**
@@ -151,7 +151,7 @@ function flz_ags_registration_form_notice(): string
  * Schließen hat Vorrang, falls ein manipulierter Request mehrere Aktionen
  * gleichzeitig übermittelt.
  */
-function flz_ags_course_save_redirect_args(int $course_id, bool $save_and_new, bool $save_and_close): array
+function flzags_course_save_redirect_args(int $course_id, bool $save_and_new, bool $save_and_close): array
 {
     if ($save_and_close) {
         return array('page' => 'flz-ags', 'saved' => 1);
@@ -163,41 +163,41 @@ function flz_ags_course_save_redirect_args(int $course_id, bool $save_and_new, b
     return array('page' => 'flz-ags', 'action' => 'edit', 'course_id' => $course_id, 'saved' => 1);
 }
 
-function flz_ags_default_school_year(): string
+function flzags_default_school_year(): string
 {
-    return flz_ags_default_school_year_for_date(current_datetime());
+    return flzags_default_school_year_for_date(current_datetime());
 }
 
 /** Der Modus beeinflusst ausschließlich neue Perioden; historische Jahreswerte bleiben gültig. */
-function flz_ags_period_mode(): string
+function flzags_period_mode(): string
 {
-    return 'semester' === get_option('flz_ags_period_mode', 'school_year') ? 'semester' : 'school_year';
+    return 'semester' === get_option('flzags_period_mode', 'school_year') ? 'semester' : 'school_year';
 }
 
-function flz_ags_default_period_for_date(DateTimeInterface $date, ?string $mode = null): string
+function flzags_default_period_for_date(DateTimeInterface $date, ?string $mode = null): string
 {
-    $school_year = flz_ags_default_school_year_for_date($date);
-    if ('semester' !== ($mode ?? flz_ags_period_mode())) {
+    $school_year = flzags_default_school_year_for_date($date);
+    if ('semester' !== ($mode ?? flzags_period_mode())) {
         return $school_year;
     }
 
     return $school_year . ((int) $date->format('n') >= 2 && (int) $date->format('n') <= 7 ? '-2' : '-1');
 }
 
-function flz_ags_current_period(): string
+function flzags_current_period(): string
 {
-    $value = (string) get_option('flz_ags_current_school_year', '');
-    return '' !== $value ? flz_ags_sanitize_period($value) : flz_ags_default_period_for_date(current_datetime());
+    $value = (string) get_option('flzags_current_school_year', '');
+    return '' !== $value ? flzags_sanitize_period($value) : flzags_default_period_for_date(current_datetime());
 }
 
-function flz_ags_sanitize_period($value): string
+function flzags_sanitize_period($value): string
 {
     $value = preg_replace('/\s+/', '', sanitize_text_field((string) $value));
     if (preg_match('/^(\d{4})\/(\d{4})(?:-([12]))?$/', $value, $matches) && (int) $matches[2] === (int) $matches[1] + 1) {
         return $value;
     }
 
-    return flz_ags_default_period_for_date(current_datetime());
+    return flzags_default_period_for_date(current_datetime());
 }
 
 /**
@@ -207,7 +207,7 @@ function flz_ags_sanitize_period($value): string
  * Kultusministerkonferenz, Beschluss vom 09.12.2021.
  * https://www.kmk.org/fileadmin/Dateien/pdf/Ferienkalender/Sommerferienregelung_2025-2030_2022-09-21.pdf
  */
-function flz_ags_default_school_year_for_date(DateTimeInterface $date): string
+function flzags_default_school_year_for_date(DateTimeInterface $date): string
 {
     $year = (int) $date->format('Y');
     $summer_holiday_starts = array(
@@ -236,16 +236,16 @@ function flz_ags_default_school_year_for_date(DateTimeInterface $date): string
  *
  * @return array{default:string,options:array<string,string>}
  */
-function flz_ags_block_school_year_selection(): array
+function flzags_block_school_year_selection(): array
 {
-    $default = flz_ags_current_period();
+    $default = flzags_current_period();
     $school_years = array($default);
 
-    if (class_exists('FLZ_AGS_Course')) {
+    if (class_exists('FLZAGS_Course')) {
         try {
-            $school_years = array_merge($school_years, FLZ_AGS_Course::find_school_years());
+            $school_years = array_merge($school_years, FLZAGS_Course::find_school_years());
         } catch (Throwable $error) {
-            flz_ags_log_error($error, 'Laden der Schuljahre für Gutenberg-Blöcke');
+            flzags_log_error($error, 'Laden der Schuljahre für Gutenberg-Blöcke');
         }
     }
 
@@ -268,43 +268,43 @@ function flz_ags_block_school_year_selection(): array
     );
 }
 
-function flz_ags_current_school_year(): string
+function flzags_current_school_year(): string
 {
-    return flz_ags_current_period();
+    return flzags_current_period();
 }
 
-function flz_ags_sanitize_school_year($value): string
+function flzags_sanitize_school_year($value): string
 {
-    return flz_ags_sanitize_period($value);
+    return flzags_sanitize_period($value);
 }
 
-function flz_ags_registration_grade_7_exclusive_start(): string
+function flzags_registration_grade_7_exclusive_start(): string
 {
-    $value = (string) get_option('flz_ags_registration_grade_7_exclusive_start', '');
+    $value = (string) get_option('flzags_registration_grade_7_exclusive_start', '');
     return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ? $value : '';
 }
 
-function flz_ags_registration_grade_7_exclusive_days(): int
+function flzags_registration_grade_7_exclusive_days(): int
 {
-    return max(1, min(31, (int) get_option('flz_ags_registration_grade_7_exclusive_days', 7)));
+    return max(1, min(31, (int) get_option('flzags_registration_grade_7_exclusive_days', 7)));
 }
 
-function flz_ags_grade_7_exclusive_window_active(?DateTimeInterface $now = null): bool
+function flzags_grade_7_exclusive_window_active(?DateTimeInterface $now = null): bool
 {
-    $start_value = flz_ags_registration_grade_7_exclusive_start();
+    $start_value = flzags_registration_grade_7_exclusive_start();
     if ('' === $start_value) {
         return false;
     }
     $now = $now ?? current_datetime();
     $start = new DateTimeImmutable($start_value . ' 00:00:00', $now->getTimezone());
-    $end = $start->modify('+' . flz_ags_registration_grade_7_exclusive_days() . ' days');
+    $end = $start->modify('+' . flzags_registration_grade_7_exclusive_days() . ' days');
     return $now >= $start && $now < $end;
 }
 
-function flz_ags_default_classes(): array
+function flzags_default_classes(): array
 {
     // Klassenliste für das Anmeldeformular: Schüler*innen wählen ihre echte
-    // Klasse. AG-Zielgruppen werden separat über flz_ags_default_grades()
+    // Klasse. AG-Zielgruppen werden separat über flzags_default_grades()
     // auf Jahrgänge reduziert.
     return array(
         '7.1', '7.2', '7.3', '7.4', '7.5',
@@ -316,34 +316,34 @@ function flz_ags_default_classes(): array
     );
 }
 
-function flz_ags_default_grades(): array
+function flzags_default_grades(): array
 {
     return array('7', '8', '9', '10', '11', '12');
 }
 
-function flz_ags_get_classes(): array
+function flzags_get_classes(): array
 {
-    $classes = get_option('flz_ags_classes', array());
+    $classes = get_option('flzags_classes', array());
     if (!is_array($classes) || empty($classes)) {
-        return flz_ags_default_classes();
+        return flzags_default_classes();
     }
 
-    $classes = flz_ags_normalize_classes($classes);
+    $classes = flzags_normalize_classes($classes);
 
-    if (empty($classes) || flz_ags_classes_are_grade_only($classes)) {
-        return flz_ags_default_classes();
+    if (empty($classes) || flzags_classes_are_grade_only($classes)) {
+        return flzags_default_classes();
     }
 
     return $classes;
 }
 
-function flz_ags_sanitize_classes_from_text(string $text): array
+function flzags_sanitize_classes_from_text(string $text): array
 {
     $lines = preg_split('/[\r\n,;]+/', $text);
     $classes = array();
 
     foreach ((array) $lines as $line) {
-        $line = flz_ags_normalize_class_name(sanitize_text_field($line));
+        $line = flzags_normalize_class_name(sanitize_text_field($line));
         if ($line !== '') {
             $classes[] = $line;
         }
@@ -351,15 +351,15 @@ function flz_ags_sanitize_classes_from_text(string $text): array
 
     $classes = array_values(array_unique($classes));
 
-    return flz_ags_classes_are_grade_only($classes) ? flz_ags_default_classes() : $classes;
+    return flzags_classes_are_grade_only($classes) ? flzags_default_classes() : $classes;
 }
 
-function flz_ags_normalize_classes(array $classes): array
+function flzags_normalize_classes(array $classes): array
 {
     $normalized = array();
 
     foreach ($classes as $class_name) {
-        $class_name = flz_ags_normalize_class_name((string) $class_name);
+        $class_name = flzags_normalize_class_name((string) $class_name);
         if ($class_name !== '') {
             $normalized[] = $class_name;
         }
@@ -368,14 +368,14 @@ function flz_ags_normalize_classes(array $classes): array
     return array_values(array_unique($normalized));
 }
 
-function flz_ags_classes_are_grade_only(array $classes): bool
+function flzags_classes_are_grade_only(array $classes): bool
 {
     if (empty($classes)) {
         return false;
     }
 
     foreach ($classes as $class_name) {
-        if (!in_array((string) $class_name, flz_ags_default_grades(), true)) {
+        if (!in_array((string) $class_name, flzags_default_grades(), true)) {
             return false;
         }
     }
@@ -383,7 +383,7 @@ function flz_ags_classes_are_grade_only(array $classes): bool
     return true;
 }
 
-function flz_ags_normalize_class_name(string $class_name): string
+function flzags_normalize_class_name(string $class_name): string
 {
     $class_name = strtoupper(trim(str_replace("\xc2\xa0", ' ', $class_name)));
     $class_name = preg_replace('/\s+/', '', $class_name) ?? $class_name;
@@ -397,34 +397,34 @@ function flz_ags_normalize_class_name(string $class_name): string
         return $matches[1] . '_' . $matches[2];
     }
 
-    if (in_array($class_name, flz_ags_default_grades(), true)) {
+    if (in_array($class_name, flzags_default_grades(), true)) {
         return $class_name;
     }
 
     return '';
 }
 
-function flz_ags_class_label(string $class_name): string
+function flzags_class_label(string $class_name): string
 {
-    $class_name = flz_ags_normalize_class_name($class_name);
+    $class_name = flzags_normalize_class_name($class_name);
 
     return $class_name;
 }
 
-function flz_ags_class_options(): array
+function flzags_class_options(): array
 {
     $options = array();
 
-    foreach (flz_ags_get_classes() as $class_name) {
-        $options[$class_name] = flz_ags_class_label($class_name);
+    foreach (flzags_get_classes() as $class_name) {
+        $options[$class_name] = flzags_class_label($class_name);
     }
 
     return $options;
 }
 
-function flz_ags_allowed_grades_label(string $allowed_grades): string
+function flzags_allowed_grades_label(string $allowed_grades): string
 {
-    $allowed_grades = flz_ags_sanitize_allowed_grades($allowed_grades);
+    $allowed_grades = flzags_sanitize_allowed_grades($allowed_grades);
     if ($allowed_grades === '') {
         return 'alle Jahrgänge';
     }
@@ -432,31 +432,31 @@ function flz_ags_allowed_grades_label(string $allowed_grades): string
     return implode(
         ', ',
         array_map(
-            'flz_ags_grade_label',
+            'flzags_grade_label',
             explode(',', $allowed_grades)
         )
     );
 }
 
-function flz_ags_grade_label(string $grade_key): string
+function flzags_grade_label(string $grade_key): string
 {
-    $grade_key = flz_ags_extract_grade_key($grade_key);
+    $grade_key = flzags_extract_grade_key($grade_key);
 
     return $grade_key !== '' ? 'Klasse ' . $grade_key : '';
 }
 
-function flz_ags_grade_options(): array
+function flzags_grade_options(): array
 {
     $options = array();
 
-    foreach (flz_ags_default_grades() as $grade_key) {
-        $options[$grade_key] = flz_ags_grade_label($grade_key);
+    foreach (flzags_default_grades() as $grade_key) {
+        $options[$grade_key] = flzags_grade_label($grade_key);
     }
 
     return $options;
 }
 
-function flz_ags_extract_grade_key(string $class_name): string
+function flzags_extract_grade_key(string $class_name): string
 {
     $class_name = strtoupper(trim(str_replace("\xc2\xa0", ' ', $class_name)));
 
@@ -471,12 +471,12 @@ function flz_ags_extract_grade_key(string $class_name): string
     return '';
 }
 
-function flz_ags_is_valid_class(string $class_name): bool
+function flzags_is_valid_class(string $class_name): bool
 {
-    return in_array(flz_ags_normalize_class_name($class_name), flz_ags_get_classes(), true);
+    return in_array(flzags_normalize_class_name($class_name), flzags_get_classes(), true);
 }
 
-function flz_ags_sanitize_allowed_grades($value): string
+function flzags_sanitize_allowed_grades($value): string
 {
     if (is_array($value)) {
         $items = $value;
@@ -490,8 +490,8 @@ function flz_ags_sanitize_allowed_grades($value): string
         if ($item === '') {
             continue;
         }
-        $grade_key = flz_ags_extract_grade_key($item);
-        if (in_array($grade_key, flz_ags_default_grades(), true)) {
+        $grade_key = flzags_extract_grade_key($item);
+        if (in_array($grade_key, flzags_default_grades(), true)) {
             $allowed[] = $grade_key;
         }
     }
@@ -499,15 +499,15 @@ function flz_ags_sanitize_allowed_grades($value): string
     return implode(',', array_values(array_unique($allowed)));
 }
 
-function flz_ags_grade_is_allowed(string $class_name, string $allowed_grades, bool $only_grade_7): bool
+function flzags_grade_is_allowed(string $class_name, string $allowed_grades, bool $only_grade_7): bool
 {
-    $grade_key = flz_ags_extract_grade_key($class_name);
+    $grade_key = flzags_extract_grade_key($class_name);
 
     if ($only_grade_7 && $grade_key !== '7') {
         return false;
     }
 
-    $allowed_grades = flz_ags_sanitize_allowed_grades($allowed_grades);
+    $allowed_grades = flzags_sanitize_allowed_grades($allowed_grades);
     if ($allowed_grades === '') {
         return true;
     }
@@ -516,7 +516,7 @@ function flz_ags_grade_is_allowed(string $class_name, string $allowed_grades, bo
     return in_array($grade_key, $allowed, true);
 }
 
-function flz_ags_weekdays(): array
+function flzags_weekdays(): array
 {
     return array(
         1 => 'Montag',
@@ -529,14 +529,14 @@ function flz_ags_weekdays(): array
     );
 }
 
-function flz_ags_weekday_label($weekday): string
+function flzags_weekday_label($weekday): string
 {
-    $weekdays = flz_ags_weekdays();
+    $weekdays = flzags_weekdays();
     $weekday = (int) $weekday;
     return $weekdays[$weekday] ?? '';
 }
 
-function flz_ags_status_labels(): array
+function flzags_status_labels(): array
 {
     return array(
 		'active' => 'aktiv',
@@ -546,39 +546,39 @@ function flz_ags_status_labels(): array
     );
 }
 
-function flz_ags_status_label(string $status): string
+function flzags_status_label(string $status): string
 {
-    $labels = flz_ags_status_labels();
+    $labels = flzags_status_labels();
     return $labels[$status] ?? $status;
 }
 
-function flz_ags_registration_retention_months(): int
+function flzags_registration_retention_months(): int
 {
-    return max(1, min(120, absint(get_option('flz_ags_registration_retention_months', 24))));
+    return max(1, min(120, absint(get_option('flzags_registration_retention_months', 24))));
 }
 
-function flz_ags_unconfirmed_registration_release_hours(): int
+function flzags_unconfirmed_registration_release_hours(): int
 {
-    return max(1, min(720, absint(get_option('flz_ags_unconfirmed_registration_release_hours', 48))));
+    return max(1, min(720, absint(get_option('flzags_unconfirmed_registration_release_hours', 48))));
 }
 
-function flz_ags_unconfirmed_registration_warning_hours(): int
+function flzags_unconfirmed_registration_warning_hours(): int
 {
-    return max(0, min(flz_ags_unconfirmed_registration_release_hours() - 1, absint(get_option('flz_ags_unconfirmed_registration_warning_hours', 24))));
+    return max(0, min(flzags_unconfirmed_registration_release_hours() - 1, absint(get_option('flzags_unconfirmed_registration_warning_hours', 24))));
 }
 
 /**
  * Das ursprüngliche Anmeldedatum ist die alleinige Fristbasis; Statusänderungen
  * verlängern die Speicherung personenbezogener Daten nicht.
  */
-function flz_ags_registration_retention_cutoff(): string
+function flzags_registration_retention_cutoff(): string
 {
     return current_datetime()
-        ->modify('-' . flz_ags_registration_retention_months() . ' months')
+        ->modify('-' . flzags_registration_retention_months() . ' months')
         ->format('Y-m-d H:i:s');
 }
 
-function flz_ags_format_time(?string $time): string
+function flzags_format_time(?string $time): string
 {
     if (function_exists('flzlib_ui_format_time')) {
         return flzlib_ui_format_time($time);
@@ -592,12 +592,12 @@ function flz_ags_format_time(?string $time): string
     return substr($time, 0, 5);
 }
 
-function flz_ags_admin_url(array $args = array()): string
+function flzags_admin_url(array $args = array()): string
 {
     return add_query_arg($args, admin_url('admin.php'));
 }
 
-function flz_ags_notice(string $message, string $type = 'success'): string
+function flzags_notice(string $message, string $type = 'success'): string
 {
     if (function_exists( 'flzlib_ui' )) {
         return flzlib_ui()->notice($message, $type);
@@ -607,20 +607,20 @@ function flz_ags_notice(string $message, string $type = 'success'): string
     return '<div class="' . esc_attr($class) . '"><p>' . esc_html($message) . '</p></div>';
 }
 
-function flz_ags_course_image_url($image_url): string
+function flzags_course_image_url($image_url): string
 {
     $image_url = trim((string) $image_url);
     if ($image_url !== '') {
         return esc_url($image_url);
     }
 
-    return esc_url(FLZ_AGS_URL . 'assets/img/default-course.svg');
+    return esc_url(FLZAGS_URL . 'assets/img/default-course.svg');
 }
 
 /**
  * Ermittelt die WordPress-Seite, die als öffentliche AG-Detailseite dient.
  */
-function flz_ags_course_detail_page_id(object $course): int
+function flzags_course_detail_page_id(object $course): int
 {
     $detail_page_id = isset($course->detail_page_id) ? absint($course->detail_page_id) : 0;
     if ($detail_page_id > 0 && get_post_type($detail_page_id) === 'page') {
@@ -633,9 +633,9 @@ function flz_ags_course_detail_page_id(object $course): int
 /**
  * Liefert die öffentliche URL zur Detailseite einer AG.
  */
-function flz_ags_course_detail_url(object $course): string
+function flzags_course_detail_url(object $course): string
 {
-    $detail_page_id = flz_ags_course_detail_page_id($course);
+    $detail_page_id = flzags_course_detail_page_id($course);
     if ($detail_page_id <= 0) {
         return '';
     }
@@ -647,9 +647,9 @@ function flz_ags_course_detail_url(object $course): string
 /**
  * Liefert die explizit eingestellte AG-Hauptseite.
  */
-function flz_ags_configured_detail_parent_page_id(): int
+function flzags_configured_detail_parent_page_id(): int
 {
-    $page_id = absint(get_option('flz_ags_parent_page_id', 0));
+    $page_id = absint(get_option('flzags_parent_page_id', 0));
     if ($page_id <= 0) {
         return 0;
     }
@@ -665,7 +665,7 @@ function flz_ags_configured_detail_parent_page_id(): int
 /**
  * Sucht die Sammelseite „AGs“, falls noch keine Seite explizit eingestellt ist.
  */
-function flz_ags_detect_detail_parent_page_id(): int
+function flzags_detect_detail_parent_page_id(): int
 {
     foreach (array('unser-angebot/ags', 'ags') as $path) {
         $page = get_page_by_path($path, OBJECT, 'page');
@@ -695,17 +695,17 @@ function flz_ags_detect_detail_parent_page_id(): int
 /**
  * Liefert die AG-Hauptseite, unter der Detailseiten angelegt und Demo-Seiten gelesen werden.
  */
-function flz_ags_detail_parent_page_id(): int
+function flzags_detail_parent_page_id(): int
 {
-    $configured_page_id = flz_ags_configured_detail_parent_page_id();
+    $configured_page_id = flzags_configured_detail_parent_page_id();
     if ($configured_page_id > 0) {
         return $configured_page_id;
     }
 
-    return flz_ags_detect_detail_parent_page_id();
+    return flzags_detect_detail_parent_page_id();
 }
 
-function flz_ags_page_status_label(string $status): string
+function flzags_page_status_label(string $status): string
 {
     $labels = array(
         'publish' => 'veröffentlicht',
@@ -721,7 +721,7 @@ function flz_ags_page_status_label(string $status): string
 /**
  * Kompakte, im Backend gut lesbare Beschriftung für eine WordPress-Seite.
  */
-function flz_ags_page_label(int $page_id): string
+function flzags_page_label(int $page_id): string
 {
     $page = get_post($page_id);
     if (!$page instanceof WP_Post || $page->post_type !== 'page') {
@@ -736,14 +736,14 @@ function flz_ags_page_label(int $page_id): string
     $parts[] = get_the_title($page_id);
 
     $path = implode(' › ', array_filter($parts));
-    return $path . ' (' . flz_ags_page_status_label($page->post_status) . ')';
+    return $path . ' (' . flzags_page_status_label($page->post_status) . ')';
 }
 
-function flz_ags_demo_courses(): array
+function flzags_demo_courses(): array
 {
     $courses = array();
-    foreach (flz_ags_demo_source_pages() as $index => $page) {
-        $course = flz_ags_demo_course_from_page($page, $index);
+    foreach (flzags_demo_source_pages() as $index => $page) {
+        $course = flzags_demo_course_from_page($page, $index);
         if (!empty($course)) {
             $courses[] = $course;
         }
@@ -759,9 +759,9 @@ function flz_ags_demo_courses(): array
  * sind die fachliche Quelle; fehlen dort Zeiten, werden keine künstlichen
  * Demo-Slots erfunden.
  */
-function flz_ags_demo_source_pages(): array
+function flzags_demo_source_pages(): array
 {
-    $parent_id = flz_ags_detail_parent_page_id();
+    $parent_id = flzags_detail_parent_page_id();
     if ($parent_id <= 0) {
         return array();
     }
@@ -780,11 +780,11 @@ function flz_ags_demo_source_pages(): array
     }));
 }
 
-function flz_ags_demo_course_from_page(WP_Post $page, int $index): array
+function flzags_demo_course_from_page(WP_Post $page, int $index): array
 {
-    $plain = flz_ags_page_plain_text((string) $page->post_content);
-    $allowed_grades = flz_ags_allowed_grades_from_demo_text(
-        flz_ags_extract_labeled_value($plain, 'Jahrgang')
+    $plain = flzags_page_plain_text((string) $page->post_content);
+    $allowed_grades = flzags_allowed_grades_from_demo_text(
+        flzags_extract_labeled_value($plain, 'Jahrgang')
     );
 
     return array(
@@ -798,11 +798,11 @@ function flz_ags_demo_course_from_page(WP_Post $page, int $index): array
         'image_url' => '',
         'detail_page_id' => (int) $page->ID,
         'sort_order' => ($index + 1) * 10,
-        'slots' => flz_ags_demo_slots_from_page_text($plain),
+        'slots' => flzags_demo_slots_from_page_text($plain),
     );
 }
 
-function flz_ags_page_plain_text(string $content): string
+function flzags_page_plain_text(string $content): string
 {
     $content = str_replace(array('</td>', '</tr>', '</p>', '<br>', '<br/>', '<br />'), ' ', $content);
     $plain = wp_strip_all_tags($content);
@@ -812,7 +812,7 @@ function flz_ags_page_plain_text(string $content): string
     return trim((string) preg_replace('/\s+/u', ' ', $plain));
 }
 
-function flz_ags_extract_labeled_value(string $plain, string $label): string
+function flzags_extract_labeled_value(string $plain, string $label): string
 {
     $labels = array(
         'Das soll dabei im Fokus stehen',
@@ -840,7 +840,7 @@ function flz_ags_extract_labeled_value(string $plain, string $label): string
     return trim((string) $matches[1]);
 }
 
-function flz_ags_allowed_grades_from_demo_text(string $value): string
+function flzags_allowed_grades_from_demo_text(string $value): string
 {
     $value = strtoupper(str_replace(array('–', '—'), '-', $value));
     $grades = array();
@@ -859,12 +859,12 @@ function flz_ags_allowed_grades_from_demo_text(string $value): string
         $grades = array_merge($grades, $matches[0]);
     }
 
-    return flz_ags_sanitize_allowed_grades($grades);
+    return flzags_sanitize_allowed_grades($grades);
 }
 
-function flz_ags_demo_slots_from_page_text(string $plain): array
+function flzags_demo_slots_from_page_text(string $plain): array
 {
-    $time_text = flz_ags_extract_labeled_value($plain, 'Zeit');
+    $time_text = flzags_extract_labeled_value($plain, 'Zeit');
     if ($time_text === '') {
         $time_text = $plain;
     }
@@ -876,9 +876,9 @@ function flz_ags_demo_slots_from_page_text(string $plain): array
 
     $slots = array();
     $room = '';
-    $max_participants = flz_ags_demo_max_participants($plain);
+    $max_participants = flzags_demo_max_participants($plain);
     foreach ($matches as $match) {
-        $weekday = flz_ags_weekday_from_label((string) $match[1]);
+        $weekday = flzags_weekday_from_label((string) $match[1]);
         if ($weekday <= 0) {
             continue;
         }
@@ -895,10 +895,10 @@ function flz_ags_demo_slots_from_page_text(string $plain): array
     return $slots;
 }
 
-function flz_ags_weekday_from_label(string $label): int
+function flzags_weekday_from_label(string $label): int
 {
     $label = strtolower($label);
-    foreach (flz_ags_weekdays() as $weekday => $weekday_label) {
+    foreach (flzags_weekdays() as $weekday => $weekday_label) {
         if ($label === strtolower($weekday_label)) {
             return (int) $weekday;
         }
@@ -907,9 +907,9 @@ function flz_ags_weekday_from_label(string $label): int
     return 0;
 }
 
-function flz_ags_demo_max_participants(string $plain): int
+function flzags_demo_max_participants(string $plain): int
 {
-    $value = flz_ags_extract_labeled_value($plain, 'Anzahl Teilnehmende');
+    $value = flzags_extract_labeled_value($plain, 'Anzahl Teilnehmende');
     if ($value === '' || !preg_match_all('/\d+/', $value, $matches)) {
         return 0;
     }

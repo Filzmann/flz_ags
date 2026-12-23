@@ -10,8 +10,8 @@ if ( false === $source ) {
 	throw new RuntimeException( 'Die AG-Demoquelle konnte nicht gelesen werden.' );
 }
 
-$start = strpos( $source, 'function flz_ags_demo_course_from_page' );
-$end   = strpos( $source, 'function flz_ags_page_plain_text', $start ?: 0 );
+$start = strpos( $source, 'function flzags_demo_course_from_page' );
+$end   = strpos( $source, 'function flzags_page_plain_text', $start ?: 0 );
 if ( false === $start || false === $end ) {
 	throw new RuntimeException( 'Der AG-Demo-Konverter wurde nicht gefunden.' );
 }
@@ -20,8 +20,8 @@ $converter = substr( $source, $start, $end - $start );
 $forbidden = array(
 	'get_the_title',
 	'post_excerpt',
-	'flz_ags_demo_leader_from_page',
-	'flz_ags_page_image_url',
+	'flzags_demo_leader_from_page',
+	'flzags_page_image_url',
 );
 
 foreach ( $forbidden as $value ) {
@@ -36,8 +36,8 @@ foreach ( array( "'leader_name' => ''", "'image_url' => ''", "'title' => sprintf
 	}
 }
 
-$slots_start = strpos( $source, 'function flz_ags_demo_slots_from_page_text' );
-$slots_end   = strpos( $source, 'function flz_ags_weekday_from_label', $slots_start ?: 0 );
+$slots_start = strpos( $source, 'function flzags_demo_slots_from_page_text' );
+$slots_end   = strpos( $source, 'function flzags_weekday_from_label', $slots_start ?: 0 );
 if ( false === $slots_start || false === $slots_end ) {
 	throw new RuntimeException( 'Der AG-Demo-Slot-Konverter wurde nicht gefunden.' );
 }

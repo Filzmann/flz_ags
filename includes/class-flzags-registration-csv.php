@@ -8,9 +8,9 @@ defined('ABSPATH') || exit;
 /**
  * Versionierter, portabler Backupvertrag für AG-Anmeldungen.
  */
-final class FLZ_AGS_Registration_CSV
+final class FLZAGS_Registration_CSV
 {
-    public const VERSION = 'flz_ags_registrations_v1';
+    public const VERSION = 'flzags_registrations_v1';
 
     /** @return array<int,string> */
     private static function legacy_header(): array

@@ -22,7 +22,7 @@ function absint( $value ): int {
 // Test-Exceptions werden ausschließlich von der CLI ausgewertet.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flz-ags.php' );
+$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
 $frontend_source = file_get_contents( dirname( __DIR__ ) . '/frontend/frontend.php' );
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/frontend-course-card.php' );
 $script_source   = file_get_contents( dirname( __DIR__ ) . '/assets/js/flz-ags.js' );
@@ -37,7 +37,7 @@ $checks = array(
 		'Die AG-Liste bereitet für eine AG ohne Detailseite keine eingeblendete Anmeldung vor.',
 	),
 	array(
-		str_contains( $plugin_source, 'flz_ags_course_detail_page_id($course) <= 0' )
+		str_contains( $plugin_source, 'flzags_course_detail_page_id($course) <= 0' )
 		&& str_contains( $plugin_source, '!empty($course->registration_open)' ),
 		'Die eingeblendete Anmeldung ist nicht auf AGs ohne Detailseite und mit geöffneter Anmeldung begrenzt.',
 	),
@@ -92,13 +92,13 @@ foreach ( $checks as list( $passed, $message ) ) {
 	}
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-flz-ags.php';
-$plugin = ( new ReflectionClass( FLZ_AGS_Plugin::class ) )->newInstanceWithoutConstructor();
-$post_match = new ReflectionMethod( FLZ_AGS_Plugin::class, 'is_registration_post_for_course' );
+require_once dirname( __DIR__ ) . '/includes/class-flzags.php';
+$plugin = ( new ReflectionClass( FLZAGS_Plugin::class ) )->newInstanceWithoutConstructor();
+$post_match = new ReflectionMethod( FLZAGS_Plugin::class, 'is_registration_post_for_course' );
 $post_match->setAccessible( true );
 
 $_SERVER['REQUEST_METHOD'] = 'POST';
-$_POST['flz_ags_course_id'] = '17';
+$_POST['flzags_course_id'] = '17';
 if ( true !== $post_match->invoke( $plugin, 17 ) || false !== $post_match->invoke( $plugin, 18 ) ) {
 	throw new RuntimeException( 'Ein Anmelde-POST wird nicht ausschließlich seiner eigenen AG zugeordnet.' );
 }

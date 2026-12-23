@@ -35,7 +35,7 @@ require $ui;
 
 $failures = array();
 
-if ( ! class_exists( 'flzlib_db_objects\\FlzlibDbObject', false ) || ! class_exists( 'FlzPerson', false ) ) {
+if ( ! class_exists( 'flzlib_db_objects\\FlzlibDbObject', false ) || ! class_exists( 'FlzlibPerson', false ) ) {
 	$failures[] = 'DB-Klassen fehlen nach Doppel-Include.';
 }
 if ( ! function_exists( 'flzlib_db_objects_csv_safe_cell' ) ) {

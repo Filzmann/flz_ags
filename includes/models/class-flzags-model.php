@@ -15,7 +15,7 @@ use flzlib_db_objects\FlzlibDbTransaction;
  * von FlzlibDbObject. Diese Klasse bündelt nur noch den fachlichen Zugriff auf
  * Transaktionen, damit AG-Servicecode keine Infrastrukturdetails kennen muss.
  */
-abstract class FLZ_AGS_Model extends FlzlibDbObject
+abstract class FLZAGS_Model extends FlzlibDbObject
 {
     /**
      * Führt einen mehrteiligen Schreibvorgang innerhalb einer Transaktion aus.

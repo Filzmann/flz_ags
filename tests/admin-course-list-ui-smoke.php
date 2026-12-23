@@ -9,7 +9,7 @@ if ( PHP_SAPI !== 'cli' ) {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/admin-course-list.php' );
-$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flz-ags.php' );
+$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
 $style_source    = file_get_contents( dirname( __DIR__ ) . '/assets/css/flz-ags.css' );
 
 if ( false === $template_source || false === $plugin_source || false === $style_source ) {
@@ -38,12 +38,12 @@ $checks = array(
 	),
 	array(
 		str_contains( $template_source, '$ui->editable_row(' )
-		&& str_contains( $template_source, "'flz_ags_quick_edit_course'" )
-		&& str_contains( $template_source, "'nonce'  => 'flz_ags_quick_edit_course_'" ),
+		&& str_contains( $template_source, "'flzags_quick_edit_course'" )
+		&& str_contains( $template_source, "'nonce'  => 'flzags_quick_edit_course_'" ),
 		'Die Tabellenzeilen verwenden keinen geschützten Quick-Edit-Vertrag.',
 	),
 	array(
-		str_contains( $plugin_source, "admin_post_flz_ags_quick_edit_course" )
+		str_contains( $plugin_source, "admin_post_flzags_quick_edit_course" )
 		&& str_contains( $plugin_source, 'public function handle_quick_edit_course(): void' ),
 		'Der Quick-Edit-Endpunkt ist nicht registriert.',
 	),

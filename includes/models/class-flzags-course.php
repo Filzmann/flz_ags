@@ -7,7 +7,7 @@ use flzlib_db_objects\FlzlibDbObjectsException;
 /**
  * Persistentes Modell einer Arbeitsgemeinschaft.
  */
-class FLZ_AGS_Course extends FLZ_AGS_Model
+class FLZAGS_Course extends FLZAGS_Model
 {
     public ?string $record_uuid;
     public ?string $school_year;

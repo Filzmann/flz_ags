@@ -2,38 +2,38 @@
 
 defined('ABSPATH') || exit;
 
-add_filter('wp_privacy_personal_data_exporters', 'flz_ags_register_privacy_exporter');
-add_filter('wp_privacy_personal_data_erasers', 'flz_ags_register_privacy_eraser');
+add_filter('wp_privacy_personal_data_exporters', 'flzags_register_privacy_exporter');
+add_filter('wp_privacy_personal_data_erasers', 'flzags_register_privacy_eraser');
 
-function flz_ags_register_privacy_exporter(array $exporters): array
+function flzags_register_privacy_exporter(array $exporters): array
 {
     $exporters['flz-ags'] = array(
         'exporter_friendly_name' => __('FLZ AG-Anmeldungen', 'flz-ags'),
-        'callback' => 'flz_ags_privacy_exporter',
+        'callback' => 'flzags_privacy_exporter',
     );
 
     return $exporters;
 }
 
-function flz_ags_register_privacy_eraser(array $erasers): array
+function flzags_register_privacy_eraser(array $erasers): array
 {
     $erasers['flz-ags'] = array(
         'eraser_friendly_name' => __('FLZ AG-Anmeldungen', 'flz-ags'),
-        'callback' => 'flz_ags_privacy_eraser',
+        'callback' => 'flzags_privacy_eraser',
     );
 
     return $erasers;
 }
 
-function flz_ags_privacy_exporter(string $email_address, int $page = 1): array
+function flzags_privacy_exporter(string $email_address, int $page = 1): array
 {
     if ($page > 1 || !is_email($email_address)) {
         return array('data' => array(), 'done' => true);
     }
 
     $data = array();
-    foreach (FLZ_AGS_Registration::find_by_email($email_address) as $registration) {
-        if (!$registration instanceof FLZ_AGS_Registration) {
+    foreach (FLZAGS_Registration::find_by_email($email_address) as $registration) {
+        if (!$registration instanceof FLZAGS_Registration) {
             continue;
         }
         $data[] = array(
@@ -56,7 +56,7 @@ function flz_ags_privacy_exporter(string $email_address, int $page = 1): array
     return array('data' => $data, 'done' => true);
 }
 
-function flz_ags_privacy_eraser(string $email_address, int $page = 1): array
+function flzags_privacy_eraser(string $email_address, int $page = 1): array
 {
     $result = array(
         'items_removed' => false,
@@ -69,11 +69,11 @@ function flz_ags_privacy_eraser(string $email_address, int $page = 1): array
     }
 
     try {
-        $removed = FLZ_AGS_Model::transaction(
+        $removed = FLZAGS_Model::transaction(
             static function () use ($email_address): int {
                 $count = 0;
-                foreach (FLZ_AGS_Registration::find_by_email($email_address) as $registration) {
-                    if ($registration instanceof FLZ_AGS_Registration) {
+                foreach (FLZAGS_Registration::find_by_email($email_address) as $registration) {
+                    if ($registration instanceof FLZAGS_Registration) {
                         $count += $registration->delete();
                     }
                 }
@@ -83,7 +83,7 @@ function flz_ags_privacy_eraser(string $email_address, int $page = 1): array
         );
         $result['items_removed'] = $removed > 0;
     } catch (Throwable $error) {
-        flz_ags_log_error($error, 'Löschen von AG-Anmeldungen über den WordPress-Privacy-Eraser');
+        flzags_log_error($error, 'Löschen von AG-Anmeldungen über den WordPress-Privacy-Eraser');
         $result['items_retained'] = true;
         $result['messages'][] = __('Eine AG-Anmeldung konnte nicht sicher gelöscht werden.', 'flz-ags');
     }

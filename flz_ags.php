@@ -17,32 +17,32 @@ defined('ABSPATH') || exit;
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
 
-define('FLZ_AGS_VERSION', '0.7.12');
-define('FLZ_AGS_DB_VERSION', '2.4.0');
-define('FLZ_AGS_FILE', __FILE__);
-define('FLZ_AGS_DIR', plugin_dir_path(__FILE__));
-define('FLZ_AGS_URL', plugin_dir_url(FLZ_AGS_FILE));
+define('FLZAGS_VERSION', '0.7.12');
+define('FLZAGS_DB_VERSION', '2.5.0');
+define('FLZAGS_FILE', __FILE__);
+define('FLZAGS_DIR', plugin_dir_path(__FILE__));
+define('FLZAGS_URL', plugin_dir_url(FLZAGS_FILE));
 
-require_once FLZ_AGS_DIR . 'includes/helpers.php';
+require_once FLZAGS_DIR . 'includes/helpers.php';
 
-const FLZ_AGS_MIN_DB_OBJECTS_VERSION = '2.1.0';
-const FLZ_AGS_MIN_UI_COMPONENTS_VERSION = '0.2.0';
+const FLZAGS_MIN_DB_OBJECTS_VERSION = '2.1.0';
+const FLZAGS_MIN_UI_COMPONENTS_VERSION = '0.2.0';
 
-function flz_ags_dependencies_available(): bool
+function flzags_dependencies_available(): bool
 {
     return defined('FLZLIB_DB_OBJECTS_VERSION')
-        && version_compare(FLZLIB_DB_OBJECTS_VERSION, FLZ_AGS_MIN_DB_OBJECTS_VERSION, '>=')
+        && version_compare(FLZLIB_DB_OBJECTS_VERSION, FLZAGS_MIN_DB_OBJECTS_VERSION, '>=')
         && class_exists('flzlib_db_objects\\FlzlibDbObject')
         && defined('FLZLIB_UI_COMPONENTS_VERSION')
-        && version_compare(FLZLIB_UI_COMPONENTS_VERSION, FLZ_AGS_MIN_UI_COMPONENTS_VERSION, '>=')
+        && version_compare(FLZLIB_UI_COMPONENTS_VERSION, FLZAGS_MIN_UI_COMPONENTS_VERSION, '>=')
         && function_exists( 'flzlib_ui' );
 }
 
-function flz_ags_dependency_notice(): void
+function flzags_dependency_notice(): void
 {
     add_action('admin_notices', static function (): void {
         echo wp_kses_post(
-            flz_ags_notice(
+            flzags_notice(
                 'FLZ AGs benötigt aktuelle, aktive Versionen von flzlib_db_objects und flzlib_ui_components. Die AG-Verwaltung wurde nicht gestartet.',
                 'error'
             )
@@ -50,38 +50,38 @@ function flz_ags_dependency_notice(): void
     });
 }
 
-function flz_ags_bootstrap(): bool
+function flzags_bootstrap(): bool
 {
     static $loaded = false;
 
     if ($loaded) {
         return true;
     }
-    if (!flz_ags_dependencies_available()) {
-        flz_ags_dependency_notice();
+    if (!flzags_dependencies_available()) {
+        flzags_dependency_notice();
         return false;
     }
 
-    require_once FLZ_AGS_DIR . 'includes/models/class-flz-ags-model.php';
-    require_once FLZ_AGS_DIR . 'includes/models/class-flz-ags-course.php';
-    require_once FLZ_AGS_DIR . 'includes/models/class-flz-ags-slot.php';
-    require_once FLZ_AGS_DIR . 'includes/models/class-flz-ags-registration.php';
-    require_once FLZ_AGS_DIR . 'includes/class-flz-ags-course-csv.php';
-    require_once FLZ_AGS_DIR . 'includes/class-flz-ags-registration-csv.php';
-    require_once FLZ_AGS_DIR . 'includes/privacy.php';
-    require_once FLZ_AGS_DIR . 'includes/rest.php';
-    require_once FLZ_AGS_DIR . 'activate-deactivate.php';
-    require_once FLZ_AGS_DIR . 'backend/backend.php';
-    require_once FLZ_AGS_DIR . 'frontend/frontend.php';
-    require_once FLZ_AGS_DIR . 'includes/class-flz-ags.php';
+    require_once FLZAGS_DIR . 'includes/models/class-flzags-model.php';
+    require_once FLZAGS_DIR . 'includes/models/class-flzags-course.php';
+    require_once FLZAGS_DIR . 'includes/models/class-flzags-slot.php';
+    require_once FLZAGS_DIR . 'includes/models/class-flzags-registration.php';
+    require_once FLZAGS_DIR . 'includes/class-flzags-course-csv.php';
+    require_once FLZAGS_DIR . 'includes/class-flzags-registration-csv.php';
+    require_once FLZAGS_DIR . 'includes/privacy.php';
+    require_once FLZAGS_DIR . 'includes/rest.php';
+    require_once FLZAGS_DIR . 'activate-deactivate.php';
+    require_once FLZAGS_DIR . 'backend/backend.php';
+    require_once FLZAGS_DIR . 'frontend/frontend.php';
+    require_once FLZAGS_DIR . 'includes/class-flzags.php';
 
     try {
-        flz_ags_maybe_upgrade();
+        flzags_maybe_upgrade();
     } catch (Throwable $error) {
-        flz_ags_log_error($error, 'Aktualisieren des AG-Datenbankschemas');
+        flzags_log_error($error, 'Aktualisieren des AG-Datenbankschemas');
         add_action('admin_notices', static function (): void {
             echo wp_kses_post(
-                flz_ags_notice(
+                flzags_notice(
                     'Die AG-Datenbank konnte nicht aktualisiert werden. Details stehen im Serverprotokoll.',
                     'error'
                 )
@@ -89,32 +89,32 @@ function flz_ags_bootstrap(): bool
         });
         return false;
     }
-    FLZ_AGS_Plugin::instance();
+    FLZAGS_Plugin::instance();
     $loaded = true;
 
     return true;
 }
 
-function flz_ags_activate_plugin(): void
+function flzags_activate_plugin(): void
 {
-    if (!flz_ags_bootstrap()) {
+    if (!flzags_bootstrap()) {
         wp_die(esc_html__('Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt.', 'flz-ags'));
     }
-    flz_ags_activate();
+    flzags_activate();
 }
 
-function flz_ags_deactivate_plugin(): void
+function flzags_deactivate_plugin(): void
 {
-    if (!function_exists('flz_ags_deactivate')) {
-        require_once FLZ_AGS_DIR . 'activate-deactivate.php';
+    if (!function_exists('flzags_deactivate')) {
+        require_once FLZAGS_DIR . 'activate-deactivate.php';
     }
-    flz_ags_deactivate();
+    flzags_deactivate();
 }
 
-register_activation_hook(__FILE__, 'flz_ags_activate_plugin');
-register_deactivation_hook(__FILE__, 'flz_ags_deactivate_plugin');
-add_action('plugins_loaded', 'flz_ags_bootstrap', 20);
+register_activation_hook(__FILE__, 'flzags_activate_plugin');
+register_deactivation_hook(__FILE__, 'flzags_deactivate_plugin');
+add_action('plugins_loaded', 'flzags_bootstrap', 20);
 
 if (did_action('plugins_loaded')) {
-    flz_ags_bootstrap();
+    flzags_bootstrap();
 }

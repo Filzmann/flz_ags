@@ -5,9 +5,13 @@ Ein Datum wird erst bei einer tatsächlichen Veröffentlichung ergänzt.
 
 ## Unreleased
 
+- Migration (DB 2.5.0): `flzags_migrate_legacy_prefix()` benennt einmalig/idempotent alle Optionen, Cron-Hooks, Tabellen sowie Rollen/Capabilities `flz_ags_*` -> `flzags_*` um (Flag `flzags_legacy_prefix_migrated`).
+
+- Präfix-Rename (wordpress.org-Regel, Präfix >= 4 Zeichen): `flz_ags_*` -> `flzags_*`, `FlzAgs*` -> `Flzags*`, `FLZ_AGS_*` -> `FLZAGS_*`, `flz_ag_*` -> `flzags_*` inkl. Tabellennamen und Dateiendungen.
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
+
 ## 0.7.12 (2026-12-09)
 
 - - Review round 3 (wordpress.org): `esc_sql()`-Markierung der Tabellennamen in Aktivierung/Destrukturierung und Model, Nonce-Hinweise an read-only GET-Stellen per `phpcs:ignore` dokumentiert, `error_log()` auf `wp_trigger_error()` umgestellt, `WordPress.DB.DirectDatabaseQuery`-Hinweise mit Begründung unterdrückt, vendored Libs aktualisiert (`flz_db_objects` 2.1.2, `flz_ui_components` 0.2.1-rc.4). PCP-Scan (alle Kategorien): 0 Errors, 0 Warnings.
@@ -120,3 +124,8 @@ Ein Datum wird erst bei einer tatsächlichen Veröffentlichung ergänzt.
 - Datenschutzexport, Datenlöschung und datensparsames Mail-Fallback ergänzt.
 - AG-/Slot- und Anmeldungs-CSV-Verträge für geschützte Direktimporte und
   -exporte gehärtet.
+- Plugin Check: Slow-Query-Hinweise (`meta_value`) in der Legacy-Migration mit
+  begründeten `phpcs:ignore` versehen (einmalige Migration auf festem meta_key).
+- Plugin Check: 131 PrefixAllGlobals-Warnungen auf Template-Variablen per begruendeter
+  file-scoped phpcs:disable entfernt (Templates laufen per extract() im Funktions-Scope).
+  Danach 0 Errors, 0 Warnings.

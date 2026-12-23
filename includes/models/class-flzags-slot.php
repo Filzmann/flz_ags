@@ -7,7 +7,7 @@ use flzlib_db_objects\FlzlibDbObjectsException;
 /**
  * Persistentes Modell eines wöchentlichen AG-Termins.
  */
-class FLZ_AGS_Slot extends FLZ_AGS_Model
+class FLZAGS_Slot extends FLZAGS_Model
 {
     public ?string $record_uuid;
     public ?int $course_id;
@@ -103,7 +103,7 @@ class FLZ_AGS_Slot extends FLZ_AGS_Model
         $sql = 'SELECT s.*, c.title, c.allowed_grades, c.only_grade_7, c.registration_open, c.detail_page_id, '
             . 'c.is_active AS course_active, c.is_visible AS course_visible '
             . 'FROM ' . static::table_name() . ' s '
-            . 'INNER JOIN ' . FLZ_AGS_Course::table_name() . ' c ON c.id = s.course_id '
+            . 'INNER JOIN ' . FLZAGS_Course::table_name() . ' c ON c.id = s.course_id '
             . 'WHERE s.id = %d'
             . ($for_update ? ' FOR UPDATE' : '');
         $models = static::query_models($sql, array($slot_id), 'Laden eines AG-Termins mit AG-Daten');
@@ -116,7 +116,7 @@ class FLZ_AGS_Slot extends FLZ_AGS_Model
         $sql = 'SELECT s.*, c.title, c.short_description, c.description, c.image_url, c.detail_page_id, '
             . 'c.category, c.leader_name, c.allowed_grades, c.only_grade_7, c.registration_open '
             . 'FROM ' . static::table_name() . ' s '
-            . 'INNER JOIN ' . FLZ_AGS_Course::table_name() . ' c ON c.id = s.course_id '
+            . 'INNER JOIN ' . FLZAGS_Course::table_name() . ' c ON c.id = s.course_id '
             . 'WHERE s.school_year = %s AND s.is_active = 1 AND c.is_active = 1 AND c.is_visible = 1 '
             . 'ORDER BY c.sort_order ASC, c.title ASC, s.weekday ASC, s.start_time ASC';
 

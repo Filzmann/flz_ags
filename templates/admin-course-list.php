@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 
 defined('ABSPATH') || exit;
 
@@ -21,8 +22,8 @@ natcasesort($category_options);
 <div data-flz-ags-admin-list>
 <div class="flz-ags-admin-toolbar">
 	<div class="flz-ags-admin-toolbar__actions">
-		<?php echo wp_kses($ui->button_new(array('href' => flz_ags_admin_url(array('page' => 'flz-ags', 'action' => 'new')), 'label' => 'Neue AG anlegen')), flzlib_ui_components_kses_allowed_html()) ?>
-		<?php echo wp_kses($ui->button_view(array('href' => flz_ags_admin_url(array('page' => 'flz-ags-demo')), 'label' => 'Demo-Setup anzeigen')), flzlib_ui_components_kses_allowed_html()) ?>
+		<?php echo wp_kses($ui->button_new(array('href' => flzags_admin_url(array('page' => 'flz-ags', 'action' => 'new')), 'label' => 'Neue AG anlegen')), flzlib_ui_components_kses_allowed_html()) ?>
+		<?php echo wp_kses($ui->button_view(array('href' => flzags_admin_url(array('page' => 'flz-ags-demo')), 'label' => 'Demo-Setup anzeigen')), flzlib_ui_components_kses_allowed_html()) ?>
 
 		<details class="flz-ags-csv-details">
 			<summary>CSV-Import und -Export</summary>
@@ -37,9 +38,9 @@ natcasesort($category_options);
 					echo wp_kses($ui->form_start(array(
 						'method' => 'get',
 						'action' => esc_url(admin_url('admin-post.php')),
-						'nonce'  => 'flz_ags_export_courses_csv',
+						'nonce'  => 'flzags_export_courses_csv',
 						'hidden' => array(
-							'action'      => 'flz_ags_export_courses_csv',
+							'action'      => 'flzags_export_courses_csv',
 							'school_year' => $school_year,
 						),
 					)), flzlib_ui_components_kses_allowed_html());
@@ -47,8 +48,8 @@ natcasesort($category_options);
 					echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
 
 					echo wp_kses($ui->form_start(array(
-						'method' => 'get', 'action' => esc_url(admin_url('admin-post.php')), 'nonce' => 'flz_ags_export_slots_csv',
-						'hidden' => array('action' => 'flz_ags_export_slots_csv', 'school_year' => $school_year),
+						'method' => 'get', 'action' => esc_url(admin_url('admin-post.php')), 'nonce' => 'flzags_export_slots_csv',
+						'hidden' => array('action' => 'flzags_export_slots_csv', 'school_year' => $school_year),
 					)), flzlib_ui_components_kses_allowed_html());
 					echo wp_kses($ui->button_export(array('label' => 'AG-Termine herunterladen', 'type' => 'submit', 'hide_label' => false)), flzlib_ui_components_kses_allowed_html());
 					echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
@@ -57,9 +58,9 @@ natcasesort($category_options);
 						'method'  => 'post',
 						'action'  => esc_url(admin_url('admin-post.php')),
 						'enctype' => 'multipart/form-data',
-						'nonce'   => 'flz_ags_import_courses_csv',
+						'nonce'   => 'flzags_import_courses_csv',
 						'hidden'  => array(
-							'action'      => 'flz_ags_import_courses_csv',
+							'action'      => 'flzags_import_courses_csv',
 							'school_year' => $school_year,
 						),
 					)), flzlib_ui_components_kses_allowed_html());
@@ -97,9 +98,9 @@ natcasesort($category_options);
 						echo wp_kses($ui->form_start(array(
 							'method' => 'post',
 							'action' => esc_url(admin_url('admin-post.php')),
-							'nonce' => 'flz_ags_import_courses_csv',
+							'nonce' => 'flzags_import_courses_csv',
 							'hidden' => array(
-								'action'                     => 'flz_ags_import_courses_csv',
+								'action'                     => 'flzags_import_courses_csv',
 								'confirm_course_csv_import' => '1',
 							),
 						)), flzlib_ui_components_kses_allowed_html());
@@ -160,7 +161,7 @@ natcasesort($category_options);
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-admin-sort-button="grade">Klassenstufe</button>
 				<details class="flz-ags-admin-column-filter">
 					<summary>Filtern</summary>
-					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'grade_filter', 'label' => 'Klassenstufe', 'placeholder' => 'alle Klassenstufen', 'options' => flz_ags_grade_options(), 'attrs' => array('data-flz-ags-admin-grade' => true))), flzlib_ui_components_kses_allowed_html()) ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'grade_filter', 'label' => 'Klassenstufe', 'placeholder' => 'alle Klassenstufen', 'options' => flzags_grade_options(), 'attrs' => array('data-flz-ags-admin-grade' => true))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col" aria-sort="none">
@@ -174,7 +175,7 @@ natcasesort($category_options);
 				<button type="button" class="flz-ags-admin-sort-button" data-flz-ags-admin-sort-button="weekday">Wochentag / Slots</button>
 				<details class="flz-ags-admin-column-filter">
 					<summary>Filtern</summary>
-					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'weekday_filter', 'label' => 'Wochentag', 'placeholder' => 'alle Tage', 'options' => flz_ags_weekdays(), 'attrs' => array('data-flz-ags-admin-weekday' => true))), flzlib_ui_components_kses_allowed_html()) ?>
+					<?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'weekday_filter', 'label' => 'Wochentag', 'placeholder' => 'alle Tage', 'options' => flzags_weekdays(), 'attrs' => array('data-flz-ags-admin-weekday' => true))), flzlib_ui_components_kses_allowed_html()) ?>
 				</details>
 			</th>
 			<th scope="col">Status</th>
@@ -187,14 +188,14 @@ natcasesort($category_options);
 	<?php endif; ?>
 	<?php foreach ($courses as $course) : ?>
 		<?php
-		$slots = FLZ_AGS_Slot::find_for_course((int) $course->id, false);
+		$slots = FLZAGS_Slot::find_for_course((int) $course->id, false);
 		$slot_labels = array();
 		foreach ($slots as $slot) {
-			$slot_labels[] = flz_ags_weekday_label($slot->weekday) . ', ' . flz_ags_format_time($slot->start_time) . '–' . flz_ags_format_time($slot->end_time) . ($slot->room ? ', ' . $slot->room : '');
+			$slot_labels[] = flzags_weekday_label($slot->weekday) . ', ' . flzags_format_time($slot->start_time) . '–' . flzags_format_time($slot->end_time) . ($slot->room ? ', ' . $slot->room : '');
 		}
-		$target = $course->only_grade_7 ? 'nur Klasse 7' : flz_ags_allowed_grades_label((string) $course->allowed_grades);
+		$target = $course->only_grade_7 ? 'nur Klasse 7' : flzags_allowed_grades_label((string) $course->allowed_grades);
 		$weekdays = array_values(array_unique(array_map(static fn($slot): int => (int) $slot->weekday, $slots)));
-		$allowed_grades = flz_ags_sanitize_allowed_grades((string) $course->allowed_grades);
+		$allowed_grades = flzags_sanitize_allowed_grades((string) $course->allowed_grades);
 		$grade_keys = $allowed_grades !== '' ? array_map('intval', explode(',', $allowed_grades)) : array();
 		$sort_grade = !empty($course->only_grade_7) ? 7 : (!empty($grade_keys) ? min($grade_keys) : 0);
 		$sort_weekday = !empty($weekdays) ? min($weekdays) : 99;
@@ -205,7 +206,7 @@ natcasesort($category_options);
 			$course->registration_open ? 'Anmeldung offen' : 'Anmeldung geschlossen',
 		);
 		$full_edit_button = $ui->button_view(array(
-			'href'  => flz_ags_admin_url(array('page' => 'flz-ags', 'action' => 'edit', 'course_id' => (int) $course->id)),
+			'href'  => flzags_admin_url(array('page' => 'flz-ags', 'action' => 'edit', 'course_id' => (int) $course->id)),
 			'label' => 'Vollständig bearbeiten',
 		));
 		$quick_edit_row = $ui->editable_row(array(
@@ -228,16 +229,16 @@ natcasesort($category_options);
 			'form' => array(
 				'method' => 'post',
 				'action' => esc_url(admin_url('admin-post.php')),
-				'nonce'  => 'flz_ags_quick_edit_course_' . (int) $course->id,
+				'nonce'  => 'flzags_quick_edit_course_' . (int) $course->id,
 				'hidden' => array(
-					'action'             => 'flz_ags_quick_edit_course',
+					'action'             => 'flzags_quick_edit_course',
 					'course_id'          => (int) $course->id,
 					'school_year_return' => $school_year,
 				),
 			),
 			'cells' => array(
 				array(
-					'view_html' => '<img class="flz-ags-admin-thumb" src="' . esc_url(flz_ags_course_image_url($course->image_url ?? '')) . '" alt="">',
+					'view_html' => '<img class="flz-ags-admin-thumb" src="' . esc_url(flzags_course_image_url($course->image_url ?? '')) . '" alt="">',
 				),
 				array(
 					'view_html' => '<strong>' . esc_html((string) $course->title) . '</strong><br><small>' . esc_html((string) $course->school_year) . '</small>',

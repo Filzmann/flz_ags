@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Template: Top-Level-Variablen landen per extract() im Funktions-Scope des Aufrufs, nie im globalen Scope.
 
 defined('ABSPATH') || exit;
 
@@ -13,7 +14,7 @@ $page_picker_row = static function (
     string $search_label,
     string $description
 ) use ($ui): void {
-    $selected_label = $page_id > 0 ? flz_ags_page_label($page_id) : $empty_label;
+    $selected_label = $page_id > 0 ? flzags_page_label($page_id) : $empty_label;
     $selected_permalink = $page_id > 0 ? get_permalink($page_id) : '';
     $selected_edit_url = $page_id > 0 ? get_edit_post_link($page_id, '') : '';
     ?>
@@ -46,29 +47,29 @@ $page_picker_row = static function (
 
 <p class="description">Hier werden die Grunddaten gepflegt, die Lehrkräfte und Sekretariat im Alltag benötigen: aktueller Zeitraum, öffentliche AG-Hauptseite und die Klassenliste für das Anmeldeformular.</p>
 
-<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => admin_url('admin-post.php'), 'nonce' => 'flz_ags_save_settings', 'hidden' => array('action' => 'flz_ags_save_settings'))), flzlib_ui_components_kses_allowed_html()); ?>
+<?php echo wp_kses($ui->form_start(array('method' => 'post', 'action' => admin_url('admin-post.php'), 'nonce' => 'flzags_save_settings', 'hidden' => array('action' => 'flzags_save_settings'))), flzlib_ui_components_kses_allowed_html()); ?>
     <div class="flz-ags-settings-grid">
         <section class="flz-ags-settings-card flz-ags-settings-card--organisation">
             <h2>Organisation</h2>
             <table class="form-table" role="presentation">
                 <tbody>
                     <tr>
-                        <th scope="row"><label for="flz_ags_current_school_year">Aktueller Zeitraum</label></th>
+                        <th scope="row"><label for="flzags_current_school_year">Aktueller Zeitraum</label></th>
                         <td>
-                            <?php echo wp_kses($ui->input('text', array('name' => 'current_school_year', 'id' => 'flz_ags_current_school_year', 'value' => flz_ags_current_school_year(), 'description' => 'Schuljahr: 2026/2027; Schulhalbjahr: 2026/2027-1 oder 2026/2027-2. Neue Daten verwenden die unten ausgewählte Zeitraumeinstellung.', 'input_class' => 'regular-text', 'attrs' => array('aria-label' => 'Aktueller Zeitraum'))), flzlib_ui_components_kses_allowed_html()); ?>
+                            <?php echo wp_kses($ui->input('text', array('name' => 'current_school_year', 'id' => 'flzags_current_school_year', 'value' => flzags_current_school_year(), 'description' => 'Schuljahr: 2026/2027; Schulhalbjahr: 2026/2027-1 oder 2026/2027-2. Neue Daten verwenden die unten ausgewählte Zeitraumeinstellung.', 'input_class' => 'regular-text', 'attrs' => array('aria-label' => 'Aktueller Zeitraum'))), flzlib_ui_components_kses_allowed_html()); ?>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="flz_ags_period_mode">Zeitraum der AGs und Anmeldungen</label></th>
+                        <th scope="row"><label for="flzags_period_mode">Zeitraum der AGs und Anmeldungen</label></th>
                         <td>
-                            <?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'period_mode', 'id' => 'flz_ags_period_mode', 'value' => flz_ags_period_mode(), 'options' => array('school_year' => 'Schuljahr', 'semester' => 'Schulhalbjahr'), 'description' => 'Neue AGs und Anmeldungen verwenden den gewählten Zeitraum. Bereits gespeicherte Schuljahresdaten bleiben als Historie erhalten.')), flzlib_ui_components_kses_allowed_html()); ?>
+                            <?php echo wp_kses($ui->field(array('type' => 'select', 'name' => 'period_mode', 'id' => 'flzags_period_mode', 'value' => flzags_period_mode(), 'options' => array('school_year' => 'Schuljahr', 'semester' => 'Schulhalbjahr'), 'description' => 'Neue AGs und Anmeldungen verwenden den gewählten Zeitraum. Bereits gespeicherte Schuljahresdaten bleiben als Historie erhalten.')), flzlib_ui_components_kses_allowed_html()); ?>
                         </td>
                     </tr>
                     <?php
                     $page_picker_row(
                         'AG-Hauptseite',
                         'parent_page_id',
-                        'flz_ags_parent_page_search',
+                        'flzags_parent_page_search',
                         $parent_page_id,
                         'Keine AG-Hauptseite ausgewählt.',
                         'AG-Hauptseite suchen',
@@ -89,9 +90,9 @@ $page_picker_row = static function (
             <table class="form-table" role="presentation">
                 <tbody>
                     <tr>
-                        <th scope="row"><label for="flz_ags_classes">Klassen im Anmeldeformular</label></th>
+                        <th scope="row"><label for="flzags_classes">Klassen im Anmeldeformular</label></th>
                         <td>
-                            <?php echo wp_kses($ui->field(array('type' => 'textarea', 'name' => 'classes_text', 'id' => 'flz_ags_classes', 'value' => implode("\n", flz_ags_get_classes()), 'rows' => 12, 'description' => 'Eine Klasse pro Zeile, z. B. 7.1 oder 8.5. Für AG-Zielgruppen und Slot-Prüfung wird daraus automatisch der Jahrgang abgeleitet.', 'input_class' => 'large-text code', 'attrs' => array('aria-label' => 'Klassen im Anmeldeformular'))), flzlib_ui_components_kses_allowed_html()); ?>
+                            <?php echo wp_kses($ui->field(array('type' => 'textarea', 'name' => 'classes_text', 'id' => 'flzags_classes', 'value' => implode("\n", flzags_get_classes()), 'rows' => 12, 'description' => 'Eine Klasse pro Zeile, z. B. 7.1 oder 8.5. Für AG-Zielgruppen und Slot-Prüfung wird daraus automatisch der Jahrgang abgeleitet.', 'input_class' => 'large-text code', 'attrs' => array('aria-label' => 'Klassen im Anmeldeformular'))), flzlib_ui_components_kses_allowed_html()); ?>
                         </td>
                     </tr>
                     <tr>
@@ -111,7 +112,7 @@ $page_picker_row = static function (
                     <tr>
                         <th scope="row">Mehrfachanmeldung</th>
                         <td>
-                            <?php echo wp_kses($ui->field(array('type' => 'checkbox', 'name' => 'multiple_registrations_enabled', 'label' => 'Mehrere AG-Anmeldungen pro Schüler*in und Schuljahr erlauben', 'checked' => flz_ags_multiple_registrations_enabled(), 'description' => 'Ist diese Option aus, bleibt genau eine aktive AG-Anmeldung pro Schüler*in und Schuljahr erlaubt. Dieselbe AG kann nie doppelt aktiv gebucht werden.')), flzlib_ui_components_kses_allowed_html()); ?>
+                            <?php echo wp_kses($ui->field(array('type' => 'checkbox', 'name' => 'multiple_registrations_enabled', 'label' => 'Mehrere AG-Anmeldungen pro Schüler*in und Schuljahr erlauben', 'checked' => flzags_multiple_registrations_enabled(), 'description' => 'Ist diese Option aus, bleibt genau eine aktive AG-Anmeldung pro Schüler*in und Schuljahr erlaubt. Dieselbe AG kann nie doppelt aktiv gebucht werden.')), flzlib_ui_components_kses_allowed_html()); ?>
                         </td>
                     </tr>
                     <tr class="flz-ags-settings-section-row">
@@ -121,24 +122,24 @@ $page_picker_row = static function (
                         </th>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="flz_ags_registration_grade_7_exclusive_start">Startdatum Klasse 7</label></th>
+                        <th scope="row"><label for="flzags_registration_grade_7_exclusive_start">Startdatum Klasse 7</label></th>
                         <td>
-                            <?php echo wp_kses($ui->input('date', array('name' => 'registration_grade_7_exclusive_start', 'id' => 'flz_ags_registration_grade_7_exclusive_start', 'value' => flz_ags_registration_grade_7_exclusive_start(), 'description' => 'Leer lassen, um die Ein-AG-Regel für Klasse 7 auszuschalten.')), flzlib_ui_components_kses_allowed_html()); ?>
+                            <?php echo wp_kses($ui->input('date', array('name' => 'registration_grade_7_exclusive_start', 'id' => 'flzags_registration_grade_7_exclusive_start', 'value' => flzags_registration_grade_7_exclusive_start(), 'description' => 'Leer lassen, um die Ein-AG-Regel für Klasse 7 auszuschalten.')), flzlib_ui_components_kses_allowed_html()); ?>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="flz_ags_registration_grade_7_exclusive_days">Dauer Klasse 7</label></th>
+                        <th scope="row"><label for="flzags_registration_grade_7_exclusive_days">Dauer Klasse 7</label></th>
                         <td>
-                            <?php echo wp_kses($ui->input('number', array('name' => 'registration_grade_7_exclusive_days', 'id' => 'flz_ags_registration_grade_7_exclusive_days', 'value' => flz_ags_registration_grade_7_exclusive_days(), 'min' => 1, 'max' => 31, 'description' => 'Tage ab dem Startdatum; Vorgabe sind sieben Tage.')), flzlib_ui_components_kses_allowed_html()); ?>
+                            <?php echo wp_kses($ui->input('number', array('name' => 'registration_grade_7_exclusive_days', 'id' => 'flzags_registration_grade_7_exclusive_days', 'value' => flzags_registration_grade_7_exclusive_days(), 'min' => 1, 'max' => 31, 'description' => 'Tage ab dem Startdatum; Vorgabe sind sieben Tage.')), flzlib_ui_components_kses_allowed_html()); ?>
                         </td>
                     </tr>
                     <tr>
-						<th scope="row"><label for="flz_ags_registration_form_notice">Hinweis im Anmeldeformular</label></th>
+						<th scope="row"><label for="flzags_registration_form_notice">Hinweis im Anmeldeformular</label></th>
                         <td>
 							<?php
 							wp_editor(
-								flz_ags_registration_form_notice(),
-								'flz_ags_registration_form_notice',
+								flzags_registration_form_notice(),
+								'flzags_registration_form_notice',
 								array(
 									'textarea_name' => 'registration_form_notice',
 									'textarea_rows' => 6,
@@ -168,9 +169,9 @@ $page_picker_row = static function (
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><label for="flz_ags_registration_retention_months">Aufbewahrungsfrist</label></th>
+                        <th scope="row"><label for="flzags_registration_retention_months">Aufbewahrungsfrist</label></th>
                         <td>
-                            <?php echo wp_kses($ui->input('number', array('name' => 'registration_retention_months', 'id' => 'flz_ags_registration_retention_months', 'label' => 'Monate nach Anmeldedatum', 'value' => $registration_retention_months, 'min' => 1, 'max' => 120, 'description' => 'Zulässig sind 1 bis 120 Monate.')), flzlib_ui_components_kses_allowed_html()); ?>
+                            <?php echo wp_kses($ui->input('number', array('name' => 'registration_retention_months', 'id' => 'flzags_registration_retention_months', 'label' => 'Monate nach Anmeldedatum', 'value' => $registration_retention_months, 'min' => 1, 'max' => 120, 'description' => 'Zulässig sind 1 bis 120 Monate.')), flzlib_ui_components_kses_allowed_html()); ?>
                         </td>
                     </tr>
                 </tbody>
@@ -180,8 +181,8 @@ $page_picker_row = static function (
             <p class="description">Neue AG-Anmeldungen werden per E-Mail bestätigt. Die automatische Freigabe ist standardmäßig ausgeschaltet.</p>
             <table class="form-table" role="presentation"><tbody>
                 <tr><th scope="row">Automatische Freigabe</th><td><?php echo wp_kses($ui->field(array('type' => 'checkbox', 'name' => 'unconfirmed_registration_release_enabled', 'label' => 'Vorgemerkte Anmeldungen automatisch freigeben', 'checked' => $unconfirmed_registration_release_enabled)), flzlib_ui_components_kses_allowed_html()); ?></td></tr>
-                <tr><th scope="row"><label for="flz_ags_unconfirmed_registration_release_hours">Freigabefrist</label></th><td><?php echo wp_kses($ui->input('number', array('name' => 'unconfirmed_registration_release_hours', 'id' => 'flz_ags_unconfirmed_registration_release_hours', 'label' => 'Stunden bis zur Freigabe', 'value' => $unconfirmed_registration_release_hours, 'min' => 1, 'max' => 720)), flzlib_ui_components_kses_allowed_html()); ?></td></tr>
-                <tr><th scope="row"><label for="flz_ags_unconfirmed_registration_warning_hours">Warnung vor der Freigabe</label></th><td><?php echo wp_kses($ui->input('number', array('name' => 'unconfirmed_registration_warning_hours', 'id' => 'flz_ags_unconfirmed_registration_warning_hours', 'label' => 'Stunden vor Ablauf', 'value' => $unconfirmed_registration_warning_hours, 'min' => 0, 'max' => 719)), flzlib_ui_components_kses_allowed_html()); ?></td></tr>
+                <tr><th scope="row"><label for="flzags_unconfirmed_registration_release_hours">Freigabefrist</label></th><td><?php echo wp_kses($ui->input('number', array('name' => 'unconfirmed_registration_release_hours', 'id' => 'flzags_unconfirmed_registration_release_hours', 'label' => 'Stunden bis zur Freigabe', 'value' => $unconfirmed_registration_release_hours, 'min' => 1, 'max' => 720)), flzlib_ui_components_kses_allowed_html()); ?></td></tr>
+                <tr><th scope="row"><label for="flzags_unconfirmed_registration_warning_hours">Warnung vor der Freigabe</label></th><td><?php echo wp_kses($ui->input('number', array('name' => 'unconfirmed_registration_warning_hours', 'id' => 'flzags_unconfirmed_registration_warning_hours', 'label' => 'Stunden vor Ablauf', 'value' => $unconfirmed_registration_warning_hours, 'min' => 0, 'max' => 719)), flzlib_ui_components_kses_allowed_html()); ?></td></tr>
             </tbody></table>
 
             <h3>Alte Anmeldungen jetzt löschen</h3>
@@ -220,8 +221,8 @@ $page_picker_row = static function (
 echo wp_kses($ui->form_start(array(
     'method' => 'post',
     'action' => esc_url(admin_url('admin-post.php')),
-    'nonce' => 'flz_ags_delete_old_registrations',
-    'hidden' => array('action' => 'flz_ags_delete_old_registrations'),
+    'nonce' => 'flzags_delete_old_registrations',
+    'hidden' => array('action' => 'flzags_delete_old_registrations'),
     'attrs' => array('id' => 'flz-ags-delete-old-registrations'),
 )), flzlib_ui_components_kses_allowed_html());
 echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
@@ -236,8 +237,8 @@ echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());
         echo wp_kses($ui->form_start(array(
             'method' => 'post',
             'action' => esc_url(admin_url('admin-post.php')),
-            'nonce' => 'flz_ags_clear_mock_mail_capture',
-            'hidden' => array('action' => 'flz_ags_clear_mock_mail_capture'),
+            'nonce' => 'flzags_clear_mock_mail_capture',
+            'hidden' => array('action' => 'flzags_clear_mock_mail_capture'),
         )), flzlib_ui_components_kses_allowed_html());
         echo wp_kses($ui->button_delete(array('label' => 'Lokalen Versandnachweis jetzt löschen')), flzlib_ui_components_kses_allowed_html());
         echo wp_kses($ui->form_end(), flzlib_ui_components_kses_allowed_html());

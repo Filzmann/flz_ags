@@ -11,7 +11,7 @@ define( 'ABSPATH', '/tmp/' );
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/admin-course-form.php' );
-$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flz-ags.php' );
+$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
 $style_source    = file_get_contents( dirname( __DIR__ ) . '/assets/css/flz-ags.css' );
 
 require_once dirname( __DIR__ ) . '/includes/helpers.php';
@@ -27,9 +27,9 @@ if ( false === $save_handler_start || false === $save_handler_end ) {
 }
 $save_handler_source = substr( $plugin_source, $save_handler_start, $save_handler_end - $save_handler_start );
 
-$close_redirect = flz_ags_course_save_redirect_args( 17, true, true );
-$new_redirect   = flz_ags_course_save_redirect_args( 17, true, false );
-$edit_redirect  = flz_ags_course_save_redirect_args( 17, false, false );
+$close_redirect = flzags_course_save_redirect_args( 17, true, true );
+$new_redirect   = flzags_course_save_redirect_args( 17, true, false );
+$edit_redirect  = flzags_course_save_redirect_args( 17, false, false );
 
 $checks = array(
 	array(
@@ -71,14 +71,14 @@ $checks = array(
 	array(
 		strpos( $save_handler_source, '$this->assert_admin_permission();' )
 		< strpos( $save_handler_source, "isset(\$_POST['save_and_close'])" )
-		&& strpos( $save_handler_source, "check_admin_referer('flz_ags_save_course');" )
+		&& strpos( $save_handler_source, "check_admin_referer('flzags_save_course');" )
 		< strpos( $save_handler_source, "isset(\$_POST['save_and_close'])" ),
 		'Die neue Speicheraktion wird ausgewertet, bevor Capability und Nonce geprüft wurden.',
 	),
 	array(
 		str_contains(
 			$save_handler_source,
-			'$redirect_args = flz_ags_course_save_redirect_args($course_id, $save_and_new, $save_and_close);'
+			'$redirect_args = flzags_course_save_redirect_args($course_id, $save_and_new, $save_and_close);'
 		),
 		'Der Speichervorgang verwendet nicht die geprüfte Zielauswahl für alle drei Speicheraktionen.',
 	),

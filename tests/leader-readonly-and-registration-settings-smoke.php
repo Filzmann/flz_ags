@@ -9,9 +9,9 @@ if (PHP_SAPI !== 'cli') {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $root = dirname(__DIR__);
-$plugin = file_get_contents($root . '/includes/class-flz-ags.php');
-$course = file_get_contents($root . '/includes/models/class-flz-ags-course.php');
-$registration = file_get_contents($root . '/includes/models/class-flz-ags-registration.php');
+$plugin = file_get_contents($root . '/includes/class-flzags.php');
+$course = file_get_contents($root . '/includes/models/class-flzags-course.php');
+$registration = file_get_contents($root . '/includes/models/class-flzags-registration.php');
 $settings = file_get_contents($root . '/templates/admin-settings.php');
 $form = file_get_contents($root . '/templates/frontend-registration-form.php');
 $helpers = file_get_contents($root . '/includes/helpers.php');
@@ -26,7 +26,7 @@ foreach (array($plugin, $course, $registration, $settings, $form, $helpers, $css
 }
 
 foreach (array(
-    'flz_ags_view_assigned_courses_capability' => $plugin,
+    'flzags_view_assigned_courses_capability' => $plugin,
     "c.leader_user_id = %d" => $registration,
     'find_for_leader' => $course,
     'find_for_leader' => $registration,
@@ -41,17 +41,17 @@ foreach (array(
     'z-index: 2003 !important' => $css,
     '.flz-ags-registration-panel .flz-ags-registration > h2' => $css,
     'display: none' => $css,
-    'flz_ags_create_leader_role' => $activation,
+    'flzags_create_leader_role' => $activation,
 ) as $needle => $source) {
     if (!str_contains($source, $needle)) {
         throw new RuntimeException('Der gewünschte AG-Leitungs- oder Anmeldevertrag fehlt: ' . $needle);
     }
 }
 
-if ( ! str_contains( $helpers, 'function flz_ags_default_registration_form_notice()' ) ) {
+if ( ! str_contains( $helpers, 'function flzags_default_registration_form_notice()' ) ) {
     throw new RuntimeException( 'Der editierbare Standardhinweis für die AG-Anmeldung fehlt.' );
 }
-if ( str_contains( $form, 'flz_ags_required_registration_notice' ) ) {
+if ( str_contains( $form, 'flzags_required_registration_notice' ) ) {
     throw new RuntimeException( 'Das öffentliche AG-Formular verwendet weiterhin einen nicht editierbaren Hinweis.' );
 }
 if ( ! str_contains( $settings, 'Hinweis im Anmeldeformular' ) ) {
