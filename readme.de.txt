@@ -37,6 +37,9 @@ Abhängigkeiten: keine — das Plugin ist self-contained. Die verwendeten Shared
 2. 2. Anmeldungen im Backoffice (screenshot-2.png)
 3. 3. Einstellungen (screenshot-3.png)
 4. 4. Öffentliche AG-Liste (screenshot-4.png)
+5. 5. Anmeldung Schritt 1: öffentliche AG-Liste (screenshot-5.png)
+6. 6. Anmeldung Schritt 2: Anmeldeformular (screenshot-6.png)
+7. 7. Anmeldung Schritt 3: Bestätigung (screenshot-7.png)
 
 == Changelog ==
 

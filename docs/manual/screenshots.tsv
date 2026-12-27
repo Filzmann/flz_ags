@@ -1,5 +1,7 @@
 id	kategorie	zielgruppe	datei	beschreibung	synthetische_daten
-ag-liste	hauptansicht	nutzer	screenshots/ag-liste.png	Öffentliche AG-Liste mit Anmeldemöglichkeit und synthetischen Demo-Daten	ja
-admin-ags	bedienung	admin	screenshots/admin-ags.png	Admin-Ansicht der Arbeitsgemeinschaften mit synthetischen Demo-Daten	ja
+schritt-1	hauptansicht	nutzer	screenshots/schritt-1-ag-liste.png	Schritt 1 der AG-Anmeldung: AG-Liste mit Filtern, mit synthetischen Demo-Daten	ja
+schritt-2	bedienung	nutzer	screenshots/schritt-2-anmeldung.png	Schritt 2 der AG-Anmeldung: Anmeldeformular zu einer AG, mit synthetischen Demo-Daten	ja
+schritt-3	bedienung	nutzer	screenshots/schritt-3-bestaetigung.png	Schritt 3 der AG-Anmeldung: Bestätigung nach dem Absenden, mit synthetischen Demo-Daten	ja
+admin-ags	admin	admin	screenshots/admin-ags.png	Admin-Ansicht der Arbeitsgemeinschaften mit synthetischen Demo-Daten	ja
 admin-anmeldungen	admin	admin	screenshots/admin-anmeldungen.png	Admin-Ansicht der AG-Anmeldungen mit synthetischen Demo-Daten	ja
 admin-einstellungen	admin	admin	screenshots/admin-einstellungen.png	Admin-Einstellungen der AG-Verwaltung mit synthetischen Demo-Daten	ja

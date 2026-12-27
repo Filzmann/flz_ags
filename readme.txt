@@ -37,6 +37,9 @@ Dependencies: none — the plugin is self-contained. The shared libraries it use
 2. Registrations in the back office (screenshot-2.png)
 3. Settings (screenshot-3.png)
 4. Public course list (screenshot-4.png)
+5. Registration step 1: public course list (screenshot-5.png)
+6. Registration step 2: registration form (screenshot-6.png)
+7. Registration step 3: confirmation (screenshot-7.png)
 
 == Changelog ==
 

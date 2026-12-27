@@ -7,13 +7,29 @@ ausschließlich synthetische Demo-Daten.
 
 ## Für Anwenderinnen und Anwender
 
-### AG-Liste und Anmeldung (Hauptansicht)
+### Schritt 1: AG-Liste (Hauptansicht)
 
-Die öffentliche AG-Liste zeigt alle Arbeitsgemeinschaften mit Zeit, Ort,
-Leitung und freien Plätzen. Über den Anmelden-Button reservieren Sie einen
-Platz; nach der Anmeldung erhalten Sie eine Bestätigung.
+Die öffentliche AG-Liste zeigt alle Arbeitsgemeinschaften mit Bereich,
+Leitung, Zielgruppe, Terminen und freien Plätzen. Über Filter und Suche
+finden Sie schnell die passende AG.
 
-![AG-Liste mit synthetischen Demo-Daten](screenshots/ag-liste.png)
+![Schritt 1: AG-Liste, mit synthetischen Demo-Daten](screenshots/schritt-1-ag-liste.png)
+
+### Schritt 2: Anmeldeformular
+
+Über den Anmeldung-Button einer AG öffnet sich das Anmeldeformular. Dort
+wählen Sie die Klasse und den AG-Slot und tragen Vorname, Nachname und
+E-Mail des Kindes ein.
+
+![Schritt 2: Anmeldeformular, mit synthetischen Demo-Daten](screenshots/schritt-2-anmeldung.png)
+
+### Schritt 3: Bestätigung
+
+Nach dem Absenden wird die Anmeldung vorgemerkt und Sie erhalten eine E-Mail
+mit Bestätigungslink. Erst nach dem Anklicken des Links ist die Anmeldung
+verbindlich.
+
+![Schritt 3: Bestätigung nach dem Absenden, mit synthetischen Demo-Daten](screenshots/schritt-3-bestaetigung.png)
 
 ## Für Administratorinnen und Administratoren
 
