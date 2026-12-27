@@ -31,6 +31,13 @@ Dependencies: none — the plugin is self-contained. The shared libraries it use
 1. Install and activate FLZ AG-Verwaltung.
 2. Configure school year and classes in the admin; create pages with the shortcodes.
 
+== Screenshots ==
+
+1. Course overview in the back office (screenshot-1.png)
+2. Registrations in the back office (screenshot-2.png)
+3. Settings (screenshot-3.png)
+4. Public course list (screenshot-4.png)
+
 == Changelog ==
 
 = 0.7.12 =
