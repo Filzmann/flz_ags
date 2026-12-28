@@ -1,9 +1,9 @@
 (function ($) {
   'use strict';
 
-  var pageSearchTimers = {};
-  var pageSettings = window.FlzagsAdmin || { ajaxUrl: '', nonce: '', strings: {} };
-  var strings = pageSettings.strings || {};
+  let pageSearchTimers = {};
+  let pageSettings = window.FlzagsAdmin || { ajaxUrl: '', nonce: '', strings: {} };
+  let strings = pageSettings.strings || {};
 
   function pageString(key, fallback) {
     return strings[key] || fallback;
@@ -23,33 +23,33 @@
   }
 
   function applyAdminCourseList(scope) {
-    var searchInput = scope.querySelector('[data-flz-ags-admin-search]');
-    var categorySelect = scope.querySelector('[data-flz-ags-admin-category]');
-    var gradeSelect = scope.querySelector('[data-flz-ags-admin-grade]');
-    var leaderSelect = scope.querySelector('[data-flz-ags-admin-leader]');
-    var weekdaySelect = scope.querySelector('[data-flz-ags-admin-weekday]');
-    var container = scope.querySelector('[data-flz-ags-admin-items]');
-    var status = scope.querySelector('[data-flz-ags-admin-results-status]');
-    var noResults = scope.querySelector('[data-flz-ags-admin-no-results]');
-    var searchTerm = searchInput ? normalizeListValue(searchInput.value.trim()) : '';
-    var category = categorySelect ? normalizeListValue(categorySelect.value) : '';
-    var grade = gradeSelect ? gradeSelect.value : '';
-    var leader = leaderSelect ? normalizeListValue(leaderSelect.value) : '';
-    var weekday = weekdaySelect ? weekdaySelect.value : '';
-    var sortKey = scope.FlzagsSortKey || 'default';
-    var sortDirection = scope.FlzagsSortDirection === 'descending' ? -1 : 1;
-    var allowedSorts = ['default', 'title', 'category', 'grade', 'leader', 'weekday'];
-    var items = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-admin-item]'));
-    var visibleCount = 0;
+    let searchInput = scope.querySelector('[data-flz-ags-admin-search]');
+    let categorySelect = scope.querySelector('[data-flz-ags-admin-category]');
+    let gradeSelect = scope.querySelector('[data-flz-ags-admin-grade]');
+    let leaderSelect = scope.querySelector('[data-flz-ags-admin-leader]');
+    let weekdaySelect = scope.querySelector('[data-flz-ags-admin-weekday]');
+    let container = scope.querySelector('[data-flz-ags-admin-items]');
+    let status = scope.querySelector('[data-flz-ags-admin-results-status]');
+    let noResults = scope.querySelector('[data-flz-ags-admin-no-results]');
+    let searchTerm = searchInput ? normalizeListValue(searchInput.value.trim()) : '';
+    let category = categorySelect ? normalizeListValue(categorySelect.value) : '';
+    let grade = gradeSelect ? gradeSelect.value : '';
+    let leader = leaderSelect ? normalizeListValue(leaderSelect.value) : '';
+    let weekday = weekdaySelect ? weekdaySelect.value : '';
+    let sortKey = scope.FlzagsSortKey || 'default';
+    let sortDirection = scope.FlzagsSortDirection === 'descending' ? -1 : 1;
+    let allowedSorts = ['default', 'title', 'category', 'grade', 'leader', 'weekday'];
+    let items = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-admin-item]'));
+    let visibleCount = 0;
 
     if (allowedSorts.indexOf(sortKey) === -1) sortKey = 'default';
 
     items.sort(function (left, right) {
-      var attribute = 'data-sort-' + sortKey;
-      var leftValue = left.getAttribute(attribute) || '';
-      var rightValue = right.getAttribute(attribute) || '';
-      var numeric = sortKey === 'default' || sortKey === 'grade' || sortKey === 'weekday';
-      var comparison = numeric
+      let attribute = 'data-sort-' + sortKey;
+      let leftValue = left.getAttribute(attribute) || '';
+      let rightValue = right.getAttribute(attribute) || '';
+      let numeric = sortKey === 'default' || sortKey === 'grade' || sortKey === 'weekday';
+      let comparison = numeric
         ? Number(leftValue) - Number(rightValue)
         : normalizeListValue(leftValue).localeCompare(normalizeListValue(rightValue), 'de');
 
@@ -60,17 +60,17 @@
     });
 
     scope.querySelectorAll('[data-flz-ags-admin-sort-button]').forEach(function (button) {
-      var header = button.closest('th');
-      var active = button.getAttribute('data-flz-ags-admin-sort-button') === sortKey;
+      let header = button.closest('th');
+      let active = button.getAttribute('data-flz-ags-admin-sort-button') === sortKey;
 
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
       if (header) header.setAttribute('aria-sort', active ? (sortDirection === 1 ? 'ascending' : 'descending') : 'none');
     });
 
     items.forEach(function (item) {
-      var details = scope.querySelector('[data-flz-ui-editable-details-for="' + item.id + '"]');
-      var allowedGrades = item.getAttribute('data-allowed-grades') || '';
-      var show = true;
+      let details = scope.querySelector('[data-flz-ui-editable-details-for="' + item.id + '"]');
+      let allowedGrades = item.getAttribute('data-allowed-grades') || '';
+      let show = true;
 
       if (category) show = normalizeListValue(item.getAttribute('data-category')) === category;
       if (grade) {
@@ -117,8 +117,8 @@
       });
       scope.querySelectorAll('[data-flz-ags-admin-sort-button]').forEach(function (button) {
         button.addEventListener('click', function () {
-          var sortKey = button.getAttribute('data-flz-ags-admin-sort-button');
-          var allowedSorts = ['title', 'category', 'grade', 'leader', 'weekday'];
+          let sortKey = button.getAttribute('data-flz-ags-admin-sort-button');
+          let allowedSorts = ['title', 'category', 'grade', 'leader', 'weekday'];
 
           if (allowedSorts.indexOf(sortKey) === -1) return;
 
@@ -136,23 +136,23 @@
   }
 
   function applyAdminRegistrationList(scope) {
-    var container = scope.querySelector('[data-flz-ags-registration-items]');
-    var status = scope.querySelector('[data-flz-ags-registration-results-status]');
-    var noResults = scope.querySelector('[data-flz-ags-registration-no-results]');
-    var filters = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-registration-filter]'));
-    var items = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-registration-item]'));
-    var allowedSorts = ['default', 'student', 'class', 'course', 'slot', 'email', 'status', 'date'];
-    var sortKey = scope.FlzagsRegistrationSortKey || 'default';
-    var sortDirection = scope.FlzagsRegistrationSortDirection === 'descending' ? -1 : 1;
-    var visibleCount = 0;
+    let container = scope.querySelector('[data-flz-ags-registration-items]');
+    let status = scope.querySelector('[data-flz-ags-registration-results-status]');
+    let noResults = scope.querySelector('[data-flz-ags-registration-no-results]');
+    let filters = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-registration-filter]'));
+    let items = Array.prototype.slice.call(scope.querySelectorAll('[data-flz-ags-registration-item]'));
+    let allowedSorts = ['default', 'student', 'class', 'course', 'slot', 'email', 'status', 'date'];
+    let sortKey = scope.FlzagsRegistrationSortKey || 'default';
+    let sortDirection = scope.FlzagsRegistrationSortDirection === 'descending' ? -1 : 1;
+    let visibleCount = 0;
 
     if (allowedSorts.indexOf(sortKey) === -1) sortKey = 'default';
 
     items.sort(function (left, right) {
-      var leftValue = left.getAttribute('data-sort-' + sortKey) || '';
-      var rightValue = right.getAttribute('data-sort-' + sortKey) || '';
-      var numeric = sortKey === 'default';
-      var comparison = numeric
+      let leftValue = left.getAttribute('data-sort-' + sortKey) || '';
+      let rightValue = right.getAttribute('data-sort-' + sortKey) || '';
+      let numeric = sortKey === 'default';
+      let comparison = numeric
         ? Number(leftValue) - Number(rightValue)
         : normalizeListValue(leftValue).localeCompare(normalizeListValue(rightValue), 'de', {numeric: true});
 
@@ -163,18 +163,18 @@
     });
 
     scope.querySelectorAll('[data-flz-ags-registration-sort]').forEach(function (button) {
-      var header = button.closest('th');
-      var active = button.getAttribute('data-flz-ags-registration-sort') === sortKey;
+      let header = button.closest('th');
+      let active = button.getAttribute('data-flz-ags-registration-sort') === sortKey;
 
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
       if (header) header.setAttribute('aria-sort', active ? (sortDirection === 1 ? 'ascending' : 'descending') : 'none');
     });
 
     items.forEach(function (item) {
-      var show = filters.every(function (control) {
-        var key = control.getAttribute('data-flz-ags-registration-filter');
-        var selected = normalizeListValue(control.value).trim();
-        var current = normalizeListValue(item.getAttribute('data-filter-' + key));
+      const show = filters.every(function (control) {
+        let key = control.getAttribute('data-flz-ags-registration-filter');
+        let selected = normalizeListValue(control.value).trim();
+        let current = normalizeListValue(item.getAttribute('data-filter-' + key));
 
         if (!selected) return true;
         return control.getAttribute('data-flz-ags-filter-mode') === 'contains'
@@ -197,13 +197,13 @@
 
     document.querySelectorAll('[data-flz-ags-registration-list]').forEach(function (scope) {
       scope.querySelectorAll('[data-flz-ags-registration-filter]').forEach(function (control) {
-        var eventName = control.getAttribute('data-flz-ags-filter-mode') === 'contains' ? 'input' : 'change';
+        let eventName = control.getAttribute('data-flz-ags-filter-mode') === 'contains' ? 'input' : 'change';
         control.addEventListener(eventName, function () { applyAdminRegistrationList(scope); });
       });
       scope.querySelectorAll('[data-flz-ags-registration-sort]').forEach(function (button) {
         button.addEventListener('click', function () {
-          var sortKey = button.getAttribute('data-flz-ags-registration-sort');
-          var allowedSorts = ['student', 'class', 'course', 'slot', 'email', 'status', 'date'];
+          let sortKey = button.getAttribute('data-flz-ags-registration-sort');
+          let allowedSorts = ['student', 'class', 'course', 'slot', 'email', 'status', 'date'];
 
           if (allowedSorts.indexOf(sortKey) === -1) return;
 
@@ -221,11 +221,11 @@
   }
 
   function resetRegistrationSlotOptions(courseSelect) {
-    var row = courseSelect.closest('[data-flz-ui-editable-row]');
-    var slotSelect = row && row.querySelector('[data-flz-ags-registration-slot]');
-    var rawMap = slotSelect && slotSelect.getAttribute('data-flz-ags-registration-slot-map');
-    var slotMap = {};
-    var courseId = courseSelect.value;
+    let row = courseSelect.closest('[data-flz-ui-editable-row]');
+    let slotSelect = row && row.querySelector('[data-flz-ags-registration-slot]');
+    let rawMap = slotSelect && slotSelect.getAttribute('data-flz-ags-registration-slot-map');
+    let slotMap = {};
+    let courseId = courseSelect.value;
 
     if (!slotSelect) return;
 
@@ -258,7 +258,7 @@
   }
 
   function setPageMessage($field, message, isError) {
-    var $results = $field.find('[data-flz-ags-page-results]');
+    let $results = $field.find('[data-flz-ags-page-results]');
     $results.empty().append(
       $('<p>')
         .addClass(isError ? 'flz-ags-page-message flz-ags-page-message-error' : 'flz-ags-page-message')
@@ -267,7 +267,7 @@
   }
 
   function updateSelectedPage($field, page) {
-    var $selected = $field.find('[data-flz-ags-page-selected]');
+    let $selected = $field.find('[data-flz-ags-page-selected]');
     $field.find('[data-flz-ags-page-id]').val(page && page.id ? page.id : '');
     $selected.empty();
 
@@ -294,7 +294,7 @@
   }
 
   function renderPageResults($field, pages) {
-    var $results = $field.find('[data-flz-ags-page-results]');
+    let $results = $field.find('[data-flz-ags-page-results]');
     $results.empty();
 
     if (!pages || !pages.length) {
@@ -303,7 +303,7 @@
     }
 
     $.each(pages, function (_, page) {
-      var $button = $('<button>')
+      const $button = $('<button>')
         .attr('type', 'button')
         .addClass('button flz-ags-page-result')
         .text(page.label || page.title || ('Seite #' + page.id))
@@ -313,8 +313,8 @@
   }
 
   function searchPages($input) {
-    var term = $.trim($input.val());
-    var $field = $input.closest('[data-flz-ags-page-field]');
+    let term = $.trim($input.val());
+    let $field = $input.closest('[data-flz-ags-page-field]');
 
     if (term.length < 2) {
       $field.find('[data-flz-ags-page-results]').empty();
@@ -345,11 +345,11 @@
   $(document).on('click', '[data-flz-ags-media-button]', function (event) {
     event.preventDefault();
 
-    var $field = $(this).closest('.flz-ags-image-field');
-    var $input = $field.find('[data-flz-ags-image-input]');
-    var $preview = $field.find('[data-flz-ags-image-preview]');
+    let $field = $(this).closest('.flz-ags-image-field');
+    let $input = $field.find('[data-flz-ags-image-input]');
+    let $preview = $field.find('[data-flz-ags-image-preview]');
 
-    var frame = wp.media({
+    const frame = wp.media({
       title: 'Vorschaubild auswählen',
       button: { text: 'Bild verwenden' },
       multiple: false,
@@ -357,8 +357,8 @@
     });
 
     frame.on('select', function () {
-      var attachment = frame.state().get('selection').first().toJSON();
-      var url = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
+      let attachment = frame.state().get('selection').first().toJSON();
+      let url = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
       $input.val(url).trigger('change');
       $preview.attr('src', url);
     });
@@ -368,21 +368,21 @@
 
   $(document).on('click', '[data-flz-ags-clear-image]', function (event) {
     event.preventDefault();
-    var $field = $(this).closest('.flz-ags-image-field');
+    let $field = $(this).closest('.flz-ags-image-field');
     $field.find('[data-flz-ags-image-input]').val('').trigger('change');
   });
 
   $(document).on('change', '[data-flz-ags-image-input]', function () {
-    var value = $(this).val();
-    var $preview = $(this).closest('.flz-ags-image-field').find('[data-flz-ags-image-preview]');
+    let value = $(this).val();
+    let $preview = $(this).closest('.flz-ags-image-field').find('[data-flz-ags-image-preview]');
     if (value) {
       $preview.attr('src', value);
     }
   });
 
   $(document).on('input', '[data-flz-ags-page-search]', function () {
-    var input = this;
-    var timerKey = $(input).attr('id') || 'flz-ags-page-search';
+    let input = this;
+    let timerKey = $(input).attr('id') || 'flz-ags-page-search';
 
     window.clearTimeout(pageSearchTimers[timerKey]);
     pageSearchTimers[timerKey] = window.setTimeout(function () {
@@ -392,9 +392,9 @@
 
   $(document).on('click', '.flz-ags-page-result', function (event) {
     event.preventDefault();
-    var $button = $(this);
-    var $field = $button.closest('[data-flz-ags-page-field]');
-    var page = $button.data('flzAgsPage');
+    let $button = $(this);
+    let $field = $button.closest('[data-flz-ags-page-field]');
+    let page = $button.data('flzAgsPage');
 
     updateSelectedPage($field, page);
     $field.find('[data-flz-ags-page-search]').val(page && page.title ? page.title : '');
@@ -403,7 +403,7 @@
 
   $(document).on('click', '[data-flz-ags-clear-detail-page]', function (event) {
     event.preventDefault();
-    var $field = $(this).closest('[data-flz-ags-page-field]');
+    let $field = $(this).closest('[data-flz-ags-page-field]');
     updateSelectedPage($field, null);
     $field.find('[data-flz-ags-page-search]').val('');
     $field.find('[data-flz-ags-page-results]').empty();
@@ -411,10 +411,10 @@
 
   $(document).on('click', '[data-flz-ags-create-detail-page]', function (event) {
     event.preventDefault();
-    var $button = $(this);
-    var $field = $button.closest('[data-flz-ags-page-field]');
-    var titleSelector = $button.attr('data-title-source');
-    var title = titleSelector ? $.trim($(titleSelector).val()) : '';
+    let $button = $(this);
+    let $field = $button.closest('[data-flz-ags-page-field]');
+    let titleSelector = $button.attr('data-title-source');
+    let title = titleSelector ? $.trim($(titleSelector).val()) : '';
 
     if (!title) {
       setPageMessage($field, pageString('createNeedsTitle', 'Bitte zuerst einen AG-Titel eintragen.'), true);
@@ -445,7 +445,7 @@
       $field.find('[data-flz-ags-page-search]').val(response.data.page.title || title);
       $field.find('[data-flz-ags-page-results]').empty();
     }).fail(function (xhr) {
-      var message = pageString('createError', 'Die Detailseite konnte nicht angelegt werden.');
+      let message = pageString('createError', 'Die Detailseite konnte nicht angelegt werden.');
       if (xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
         message = xhr.responseJSON.data.message;
       }

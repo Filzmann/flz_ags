@@ -9,7 +9,8 @@ if (PHP_SAPI !== 'cli') {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $root = dirname(__DIR__);
-$plugin = file_get_contents($root . '/includes/class-flzags.php');
+$plugin = implode("
+", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(glob($root . '/includes/trait-flzags-*.php'), glob($root . '/backend/trait-flzags-*.php'), glob($root . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $upgrade = file_get_contents($root . '/activate-deactivate.php');
 
 if (str_contains($plugin, "update_option('flzags_mock_confirmation_mails'")) {

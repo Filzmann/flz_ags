@@ -95,7 +95,8 @@ $skipped = FLZAGS_Registration_CSV::parse_tolerant( array( FLZAGS_Registration_C
 flzags_registration_csv_assert( count( $skipped['registrations'] ) === 0, 'Ein Datensatz ohne Schuljahr/AG/Slot wird importiert.' );
 flzags_registration_csv_assert( str_contains( implode( "\n", $skipped['warnings'] ), 'übersprungen' ), 'Ein ausgelassener Datensatz wird nicht verständlich gemeldet.' );
 
-$plugin_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
+$plugin_source = implode("
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/admin-registrations.php' );
 if ( false === $plugin_source || false === $template_source ) {
 	throw new RuntimeException( 'Controller oder Anmeldungs-Template konnte nicht gelesen werden.' );

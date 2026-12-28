@@ -11,7 +11,8 @@ if (PHP_SAPI !== 'cli') {
 $root = dirname(__DIR__);
 $model = file_get_contents($root . '/includes/models/class-flzags-registration.php');
 $upgrade = file_get_contents($root . '/activate-deactivate.php');
-$controller = file_get_contents($root . '/includes/class-flzags.php');
+$controller = implode("
+", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(glob($root . '/includes/trait-flzags-*.php'), glob($root . '/backend/trait-flzags-*.php'), glob($root . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 
 foreach (
 	array(

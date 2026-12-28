@@ -10,7 +10,8 @@ if (PHP_SAPI !== 'cli') {
 
 // Der Test sichert die drei Schreibwege ab, die aktive Anmeldungen erzeugen:
 // öffentliche Anmeldung, Reaktivierung und CSV-Import.
-$controller = file_get_contents(dirname(__DIR__) . '/includes/class-flzags.php');
+$controller = implode("
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 if (!is_string($controller)) {
 	throw new RuntimeException('Der AG-Controller konnte nicht gelesen werden.');
 }
@@ -40,7 +41,7 @@ flzags_capacity_test_assert(
 $public = flzags_capacity_test_section(
 	$controller,
 	'private function handle_frontend_registration(',
-	'public function render_admin_registrations_page()'
+	'private function send_registration_confirmation_email('
 );
 flzags_capacity_test_assert(
 	str_contains($public, '$this->assert_slot_capacity_available($slot);'),

@@ -10,7 +10,8 @@ if (PHP_SAPI !== 'cli') {
 
 $root = dirname(__DIR__);
 $template = file_get_contents($root . '/templates/admin-registrations.php');
-$controller = file_get_contents($root . '/includes/class-flzags.php');
+$controller = implode("
+", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(glob($root . '/includes/trait-flzags-*.php'), glob($root . '/backend/trait-flzags-*.php'), glob($root . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $script = file_get_contents($root . '/assets/js/flz-ags-admin.js');
 
 function flzags_inline_edit_assert(bool $condition, string $message): void {

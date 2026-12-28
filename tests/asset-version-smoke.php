@@ -30,7 +30,8 @@ if ( FLZAGS_VERSION !== $missing_version ) {
 	throw new RuntimeException( 'Bei einem fehlenden Asset greift die Versionierung nicht sicher auf die Plugin-Version zurück.' );
 }
 
-$plugin_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
+$plugin_source = implode("
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 if (
 	false === $plugin_source
 	|| ! str_contains( $plugin_source, "flzags_asset_version('assets/js/flz-ags-admin.js')" )

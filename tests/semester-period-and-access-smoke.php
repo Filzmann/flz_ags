@@ -16,10 +16,14 @@ function get_option(string $name, $default = false) {
 }
 function sanitize_text_field($value): string { return trim(strip_tags((string) $value)); }
 function current_datetime(): DateTimeImmutable { return new DateTimeImmutable('2026-08-20 12:00:00', new DateTimeZone('Europe/Berlin')); }
+if (!function_exists('absint')) { function absint($v): int { return abs((int) $v); } }
+if (!function_exists('flzlib_clamp_int')) { function flzlib_clamp_int(int $value, int $min, int $max): int { return max($min, min($max, $value)); } }
+if (!function_exists('flzlib_clamped_int_option')) { function flzlib_clamped_int_option(string $option_name, int $default, int $min, int $max): int { return flzlib_clamp_int(absint(get_option($option_name, $default)), $min, $max); } }
 
 $root = dirname(__DIR__);
 $helpers = file_get_contents($root . '/includes/helpers.php');
-$plugin = file_get_contents($root . '/includes/class-flzags.php');
+$plugin = implode("
+", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(glob($root . '/includes/trait-flzags-*.php'), glob($root . '/backend/trait-flzags-*.php'), glob($root . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $settings = file_get_contents($root . '/templates/admin-settings.php');
 $activation = file_get_contents($root . '/activate-deactivate.php');
 $all_registrations = file_get_contents($root . '/templates/admin-all-registrations-readonly.php');
@@ -75,7 +79,7 @@ foreach (array(
 }
 
 $registration_handler = strpos($plugin, 'private function handle_frontend_registration(');
-$registration_handler_end = strpos($plugin, 'public function render_admin_registrations_page()', $registration_handler ?: 0);
+$registration_handler_end = strpos($plugin, 'private function send_registration_confirmation_email(', $registration_handler ?: 0);
 if (false === $registration_handler || false === $registration_handler_end) {
 	throw new RuntimeException('Der öffentliche Anmeldepfad konnte nicht eingegrenzt werden.');
 }

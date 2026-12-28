@@ -338,131 +338,15 @@ function flzags_deactivate(): void
 }
 
 /**
- * Benennt alle persistenten Legacy-Identifier (Präfix flz_ags_*) einmalig
- * und idempotent auf das neue Präfix flzags_* um: Optionen, Cron-Hooks,
- * Tabellen sowie Rollen- und Capability-Namen. Läuft über ein Flag genau
- * einmal; bei Abbruch ist der Lauf durch die Existenzprüfungen idempotent
- * wiederholbar.
+ * Benennt einmalig und idempotent die persistenten Artefakte des alten
+ * Präfixes flz_ags_ auf flzags_ um (Optionen, Cron-Hooks, Tabellen, Rollen).
+ * Die Logik liegt zentral in flz_db_objects (FlzlibPrefixMigration).
  */
 function flzags_migrate_legacy_prefix(): void
 {
-    if ((bool) get_option('flzags_legacy_prefix_migrated', false)) {
+    if (!class_exists('FlzlibPrefixMigration')) {
         return;
     }
-    global $wpdb;
-
-    // Optionen: flz_ags_% -> flzags_%
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Migration: validierter Tabellenname, LIKE-Pattern per esc_like.
-    $like = $wpdb->esc_like('flz_ags_') . '%';
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Migration: LIKE auf option_name.
-    $old_options = $wpdb->get_col($wpdb->prepare("SELECT option_name FROM " . $wpdb->options . " WHERE option_name LIKE %s", $like));
-    if (is_array($old_options)) {
-        foreach ($old_options as $old_name) {
-            $new_name = 'flzags_' . substr($old_name, strlen('flz_ags_'));
-            if (null !== get_option($new_name, null)) {
-                delete_option($old_name);
-                continue;
-            }
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: Autoload-Wert auslesen.
-            $autoload = $wpdb->get_var($wpdb->prepare("SELECT autoload FROM " . $wpdb->options . " WHERE option_name = %s", $old_name));
-            update_option($new_name, get_option($old_name), (string) $autoload);
-            delete_option($old_name);
-        }
-    }
-
-    // Cron-Hooks: Hook-Namen flz_ags_* -> flzags_*
-    $crons = get_option('cron');
-    if (is_array($crons)) {
-        $changed = false;
-        foreach ($crons as $timestamp => $hooks) {
-            if (!is_array($hooks)) {
-                continue;
-            }
-            foreach (array_keys($hooks) as $hook) {
-                if (str_starts_with($hook, 'flz_ags_')) {
-                    $new_hook = 'flzags_' . substr($hook, strlen('flz_ags_'));
-                    $crons[$timestamp][$new_hook] = $hooks[$hook];
-                    unset($crons[$timestamp][$hook]);
-                    $changed = true;
-                }
-            }
-        }
-        if ($changed) {
-            update_option('cron', $crons);
-        }
-    }
-
-    // Tabellen: {$prefix}flz_ags_% -> {$prefix}flzags_%
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: SHOW TABLES mit LIKE-Pattern.
-    $tables = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->prefix . 'flz_ags_') . '%'));
-    if (is_array($tables)) {
-        foreach ($tables as $old_table) {
-            $new_table = $wpdb->prefix . 'flzags_' . substr($old_table, strlen($wpdb->prefix . 'flz_ags_'));
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: Existenzprüfung per SHOW TABLES.
-            $exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($new_table)));
-            if (null !== $exists) {
-                continue;
-            }
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Migration: DDL auf validierten Tabellennamen.
-            if (false === $wpdb->query($wpdb->prepare('RENAME TABLE %i TO %i', $old_table, $new_table))) {
-                throw new RuntimeException('Die Legacy-Tabelle ' . $old_table . ' konnte nicht umbenannt werden.');
-            }
-        }
-    }
-
-    // Rollen und Capabilities: flz_ags_* -> flzags_*
-    $roles_option = $wpdb->prefix . 'user_roles';
-    $roles = get_option($roles_option);
-    if (is_array($roles)) {
-        $changed = false;
-        $renamed = array();
-        foreach ($roles as $role_slug => $role) {
-            $new_slug = str_starts_with($role_slug, 'flz_ags_') ? 'flzags_' . substr($role_slug, strlen('flz_ags_')) : $role_slug;
-            if (is_array($role) && isset($role['capabilities']) && is_array($role['capabilities'])) {
-                $caps = array();
-                foreach ($role['capabilities'] as $cap => $granted) {
-                    $new_cap = str_starts_with($cap, 'flz_ags_') ? 'flzags_' . substr($cap, strlen('flz_ags_')) : $cap;
-                    $caps[$new_cap] = $granted;
-                    if ($new_cap !== $cap) {
-                        $changed = true;
-                    }
-                }
-                $role['capabilities'] = $caps;
-            }
-            if ($new_slug !== $role_slug) {
-                $changed = true;
-            }
-            $renamed[$new_slug] = $role;
-        }
-        if ($changed) {
-            update_option($roles_option, $renamed);
-        }
-    }
-
-    // User-Meta: Rollen flz_ags_* in {prefix}capabilities umbenennen.
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- einmalige Migration: meta_value lesen auf festem meta_key (capabilities).
-    $user_rows = $wpdb->get_results($wpdb->prepare("SELECT umeta_id, meta_value FROM " . $wpdb->usermeta . " WHERE meta_key = %s", $wpdb->prefix . 'capabilities'));
-    if (is_array($user_rows)) {
-        foreach ($user_rows as $user_row) {
-            $caps = maybe_unserialize($user_row->meta_value);
-            if (!is_array($caps)) {
-                continue;
-            }
-            $changed = false;
-            $new_caps = array();
-            foreach ($caps as $role_slug => $granted) {
-                $new_slug = str_starts_with($role_slug, 'flz_ags_') ? 'flzags_' . substr($role_slug, strlen('flz_ags_')) : $role_slug;
-                if ($new_slug !== $role_slug) {
-                    $changed = true;
-                }
-                $new_caps[$new_slug] = $granted;
-            }
-            if ($changed) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- einmalige Migration: Update auf umeta_id, meta_value ist der serialisierte Capabilities-Wert.
-                $wpdb->update($wpdb->usermeta, array('meta_value' => maybe_serialize($new_caps)), array('umeta_id' => (int) $user_row->umeta_id));
-            }
-        }
-    }
-
-    update_option('flzags_legacy_prefix_migrated', true, false);
+    (new FlzlibPrefixMigration('flz_ags_', 'flzags_', 'flzags_legacy_prefix_migrated'))
+        ->run(array(FlzlibPrefixMigration::SECTION_OPTIONS, FlzlibPrefixMigration::SECTION_CRON, FlzlibPrefixMigration::SECTION_TABLES, FlzlibPrefixMigration::SECTION_ROLES));
 }

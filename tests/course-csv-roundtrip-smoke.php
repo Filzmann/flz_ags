@@ -224,7 +224,8 @@ flzags_csv_assert( isset( $reconstructed['courses']['2026/2027|robotik-ag'] ), '
 flzags_csv_assert( $reconstructed['courses']['2026/2027|robotik-ag']['course']['allowed_grades'] === '7', 'Ungültige Zielgruppenanteile werden nicht einzeln bereinigt.' );
 flzags_csv_assert( count( $reconstructed['warnings'] ) >= 1, 'Die bereinigte Zielgruppe wird nicht vollständig gemeldet.' );
 
-$plugin_source = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
+$plugin_source = implode("
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/admin-course-list.php' );
 if ( false === $plugin_source || false === $template_source ) {
 	throw new RuntimeException( 'Controller oder AG-Listen-Template konnte nicht gelesen werden.' );

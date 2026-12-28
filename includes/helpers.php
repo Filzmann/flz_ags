@@ -31,7 +31,15 @@ function flzags_asset_version(string $relative_path): string
  */
 function flzags_log_error(Throwable $error, string $context): void
 {
-    flzlib_db_objects\FlzlibDbObjectsException::log_error($error, 'flz_ags', $context);
+    flzlib_log_error($error, 'flz_ags', $context);
+}
+
+/**
+ * Rendert eine fachliche Fehlermeldung als Frontend-Fehlerbox.
+ */
+function flzags_frontend_error_box(string $message): string
+{
+    return '<div class="flz-ags">' . flzags_notice($message, 'error') . '</div>';
 }
 
 /**
@@ -286,7 +294,7 @@ function flzags_registration_grade_7_exclusive_start(): string
 
 function flzags_registration_grade_7_exclusive_days(): int
 {
-    return max(1, min(31, (int) get_option('flzags_registration_grade_7_exclusive_days', 7)));
+    return flzlib_clamped_int_option('flzags_registration_grade_7_exclusive_days', 7, 1, 31);
 }
 
 function flzags_grade_7_exclusive_window_active(?DateTimeInterface $now = null): bool
@@ -554,12 +562,12 @@ function flzags_status_label(string $status): string
 
 function flzags_registration_retention_months(): int
 {
-    return max(1, min(120, absint(get_option('flzags_registration_retention_months', 24))));
+    return flzlib_clamped_int_option('flzags_registration_retention_months', 24, 1, 120);
 }
 
 function flzags_unconfirmed_registration_release_hours(): int
 {
-    return max(1, min(720, absint(get_option('flzags_unconfirmed_registration_release_hours', 48))));
+    return flzlib_clamped_int_option('flzags_unconfirmed_registration_release_hours', 48, 1, 720);
 }
 
 function flzags_unconfirmed_registration_warning_hours(): int

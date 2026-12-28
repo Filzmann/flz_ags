@@ -22,7 +22,8 @@ function absint( $value ): int {
 // Test-Exceptions werden ausschließlich von der CLI ausgewertet.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
+$plugin_source   = implode("
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $frontend_source = file_get_contents( dirname( __DIR__ ) . '/frontend/frontend.php' );
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/frontend-course-card.php' );
 $script_source   = file_get_contents( dirname( __DIR__ ) . '/assets/js/flz-ags.js' );

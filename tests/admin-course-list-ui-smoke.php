@@ -9,7 +9,8 @@ if ( PHP_SAPI !== 'cli' ) {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/admin-course-list.php' );
-$plugin_source   = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
+$plugin_source   = implode("
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $style_source    = file_get_contents( dirname( __DIR__ ) . '/assets/css/flz-ags.css' );
 
 if ( false === $template_source || false === $plugin_source || false === $style_source ) {

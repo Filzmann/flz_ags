@@ -8,7 +8,8 @@ if ( PHP_SAPI !== 'cli' ) {
 // Test-Exceptions werden ausschließlich von der CLI ausgewertet.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-$plugin = file_get_contents( dirname( __DIR__ ) . '/includes/class-flzags.php' );
+$plugin = implode("
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $settings = file_get_contents( dirname( __DIR__ ) . '/templates/admin-settings.php' );
 $activation = file_get_contents( dirname( __DIR__ ) . '/activate-deactivate.php' );
 $entrypoint = file_get_contents( dirname( __DIR__ ) . '/flz_ags.php' );
@@ -36,7 +37,7 @@ flzags_retention_assert( str_contains( $model, 'WHERE created_at < %s' ), 'Die L
 flzags_retention_assert( ! str_contains( $model, 'WHERE updated_at < %s' ), 'Eine spätere Statusänderung verfälscht die Löschfrist.' );
 
 $manual_start = strpos( $plugin, 'public function handle_delete_old_registrations(): void' );
-$manual_end = strpos( $plugin, 'public function handle_import_registrations_csv(): void', $manual_start ?: 0 );
+$manual_end = strpos( $plugin, 'public function handle_scheduled_registration_cleanup(): void', $manual_start ?: 0 );
 flzags_retention_assert( false !== $manual_start && false !== $manual_end, 'Die manuelle Löschaktion konnte nicht isoliert werden.' );
 $manual = substr( $plugin, $manual_start, $manual_end - $manual_start );
 flzags_retention_assert( str_contains( $manual, '$this->assert_admin_permission();' ), 'Die manuelle Löschung prüft keine Berechtigung.' );
