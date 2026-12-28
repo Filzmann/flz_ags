@@ -370,7 +370,7 @@ jobs:
           "$WP" core download --path="$RUNNER_TEMP/wordpress" --version=7.2 --allow-root
           mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS wordpress;"
           "$WP" config create --path="$RUNNER_TEMP/wordpress" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --allow-root --skip-check \
-            --extra-php="define('WP_DEBUG', true); define('WP_DEBUG_LOG', true); define('WP_DEBUG_DISPLAY', false);"
+            --extra-php="define('WP_DEBUG', true); define('WP_DEBUG_LOG', true); define('WP_DEBUG_DISPLAY', false); define('DISABLE_WP_CRON', true);"
           "$WP" core install --path="$RUNNER_TEMP/wordpress" --url=http://localhost --title=CI --admin_user=admin --admin_password=admin --admin_email=ci@example.test --allow-root
           cd "$RUNNER_TEMP/release"
           unzip -q flz_ags-*.zip
@@ -388,7 +388,7 @@ jobs:
           set -e
           WP="$RUNNER_TEMP/wp"
           "$WP" eval 'ob_start(); $r = activate_plugin( "flz-ags/flz_ags.php" ); $out = ob_get_clean(); if ( is_wp_error( $r ) ) { fwrite( STDERR, $r->get_error_message() . "\n" ); exit( 1 ); } if ( "" !== trim( $out ) ) { fwrite( STDERR, "Ausgabe waehrend der Aktivierung:\n" . $out . "\n" ); exit( 1 ); }' --path="$RUNNER_TEMP/wordpress" --allow-root
-          TABLES="$("$WP" db query "SHOW TABLES LIKE '%flz_ags_%';" --path="$RUNNER_TEMP/wordpress" --allow-root --skip-column-names | grep -c . || true)"
+          TABLES="$("$WP" db query "SHOW TABLES LIKE '%flzags_%';" --path="$RUNNER_TEMP/wordpress" --allow-root --skip-column-names | grep -c . || true)"
           [[ "$TABLES" -ge 3 ]] || { echo "FEHLER: erwartete Tabellen flz_ags_* fehlen (gefunden: $TABLES)"; exit 1; }
           if [[ -s "$RUNNER_TEMP/wordpress/wp-content/debug.log" ]]; then
             grep -iE "flz[-_]ags|flz_ags" "$RUNNER_TEMP/wordpress/wp-content/debug.log" && { echo "FEHLER: Plugin-Eintraege in debug.log"; exit 1; } || true
