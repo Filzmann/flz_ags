@@ -25,6 +25,7 @@ verwenden. Pro Fall genau ein Ergebnis markieren und Abweichungen begründen.
 | JavaScript-Line-Coverage / Baseline / Ziel 85 % | Enforced Baseline 41,46 % / Ziel 85 % | keine Regression |
 | Shared-Provider-/Consumer-Verträge | Workspace-Fast- und Komponentenchecks | erfolgreich |
 | Reproduzierbarkeit und Archivinhalt | zweifacher kanonischer Bau, Manifest und SHA-256 | Bestandteil des technischen Release-Nachweises |
+| Acceptance-Prüffälle (alle Fälle, automatisiert via DDEV) | `bash scripts/check-acceptance --only flz_ags` aus dem Workspace tagore-plugins (DDEV: ../tagore-local) | alle Fälle bestanden; vollständige Falliste in `docs/acceptance-cases.md` |
 
 ## Manuelle Prüffälle
 
