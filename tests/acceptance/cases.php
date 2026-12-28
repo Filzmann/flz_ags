@@ -12,6 +12,11 @@
  * über acc_cleanup().
  */
 
+// Acceptance-Faelle simulieren Requests: $_POST/$_REQUEST werden gezielt manipuliert und
+// abgefangene Exceptions werden als Prueffehler weitergeworfen.
+// phpcs:disable WordPress.Security.NonceVerification.Missing
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
 defined('ABSPATH') || exit;
 
 /**
