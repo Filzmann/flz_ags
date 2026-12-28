@@ -405,4 +405,4 @@ jobs:
           php tagore-plugins/scripts/pcp-json-error-count.php "$RUNNER_TEMP/pcp.json" --max-warnings=0
       - name: Aktivierungs-Smoke
         run: |
-          "$RUNNER_TEMP/wp" eval 'exit( ( is_plugin_active( "flz-ags/flz_ags.php" ) && shortcode_exists( "flz_ag_liste" ) && shortcode_exists( "flz_ag_anmeldung" ) ) ? 0 : 1 );' --path="$RUNNER_TEMP/wordpress" --allow-root
+          "$RUNNER_TEMP/wp" eval 'exit( ( is_plugin_active( "flz-ags/flz_ags.php" ) && shortcode_exists( "flzags_liste" ) && shortcode_exists( "flzags_anmeldung" ) ) ? 0 : 1 );' --path="$RUNNER_TEMP/wordpress" --allow-root
