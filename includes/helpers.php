@@ -924,3 +924,106 @@ function flzags_demo_max_participants(string $plain): int
 
     return max(array_map('intval', $matches[0]));
 }
+
+/**
+ * Zählt aktive Anmeldungen für einen Slot.
+ */
+function flzags_count_reserved_registrations(int $slot_id): int
+{
+    return FLZAGS_Registration::count_reserved_for_slot($slot_id);
+}
+
+/**
+ * Verweigert eine weitere aktive Anmeldung, wenn der bereits gesperrte Slot voll ist.
+ *
+ * Der Aufrufer muss den Slot innerhalb einer Transaktion mit FOR UPDATE geladen haben,
+ * damit Zählung und anschließendes Speichern nicht konkurrieren können.
+ */
+function flzags_assert_slot_capacity_available(object $slot): void
+{
+    $max_participants = (int) ($slot->max_participants ?? 0);
+    if ($max_participants <= 0) {
+        return;
+    }
+
+    $taken = flzags_count_reserved_registrations((int) $slot->id);
+    if ($taken >= $max_participants) {
+        throw new UnexpectedValueException('Dieser AG-Slot ist inzwischen ausgebucht.');
+    }
+}
+
+/**
+ * Liefert die öffentlichen Slots eines Schuljahres.
+ *
+ * @return object[]
+ */
+function flzags_get_public_slots(string $school_year): array
+{
+    return FLZAGS_Slot::find_public_for_school_year($school_year);
+}
+
+function flzags_assert_admin_permission(): void
+{
+    if (!current_user_can(flzags_manage_capability())) {
+        wp_die(esc_html__('Keine Berechtigung.', 'flz-ags'));
+    }
+}
+
+function flzags_assert_ajax_permission(): void
+{
+    if (!current_user_can(flzags_manage_capability())) {
+        wp_send_json_error(array('message' => 'Keine Berechtigung.'), 403);
+    }
+}
+
+function flzags_is_manager(): bool
+{
+    return current_user_can(flzags_manage_capability());
+}
+
+function flzags_can_view_all_registrations(): bool
+{
+    return flzags_is_manager() || current_user_can(flzags_view_all_registrations_capability());
+}
+
+function flzags_assert_registration_read_permission(): void
+{
+    if (!flzags_can_view_all_registrations() && !current_user_can(flzags_view_assigned_courses_capability())) {
+        wp_die(esc_html__('Keine Berechtigung.', 'flz-ags'));
+    }
+}
+
+/**
+ * Loggt einen Fehler und leitet mit einem fachlichen Fehlercode zurück in den Admin-Bereich.
+ */
+function flzags_redirect_admin_error(Throwable $error, string $context, string $code, array $args): void
+{
+    flzags_log_error($error, $context);
+    $args['flzags_error'] = $code;
+    flzags_safe_redirect(flzags_admin_url($args));
+}
+
+function flzags_course_csv_notice_key(): string
+{
+    return 'flzags_course_csv_notice_' . get_current_user_id();
+}
+
+function flzags_course_csv_report_key(): string
+{
+    return 'flzags_course_csv_report_' . get_current_user_id();
+}
+
+function flzags_course_csv_dry_run_report_key(): string
+{
+    return 'flzags_course_csv_dry_run_' . get_current_user_id();
+}
+
+function flzags_registration_csv_report_key(): string
+{
+    return 'flzags_registration_csv_report_' . get_current_user_id();
+}
+
+function flzags_registration_csv_dry_run_report_key(): string
+{
+    return 'flzags_registration_csv_dry_run_' . get_current_user_id();
+}

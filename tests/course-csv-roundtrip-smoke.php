@@ -225,7 +225,7 @@ flzags_csv_assert( $reconstructed['courses']['2026/2027|robotik-ag']['course']['
 flzags_csv_assert( count( $reconstructed['warnings'] ) >= 1, 'Die bereinigte Zielgruppe wird nicht vollständig gemeldet.' );
 
 $plugin_source = implode("
-", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(array_merge(array(dirname(__DIR__) . '/includes/class-flzags-mailer.php', dirname(__DIR__) . '/includes/class-flzags-mail-cron.php', dirname(__DIR__) . '/includes/class-flzags-csv.php'), array(dirname(__DIR__) . '/backend/class-flzags-backend.php'), array(dirname(__DIR__) . '/frontend/class-flzags-frontend.php'))); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/admin-course-list.php' );
 if ( false === $plugin_source || false === $template_source ) {
 	throw new RuntimeException( 'Controller oder AG-Listen-Template konnte nicht gelesen werden.' );
@@ -243,7 +243,7 @@ $import_start = strpos( $plugin_source, 'public function handle_import_courses_c
 $import_end = strpos( $plugin_source, 'public function handle_export_csv(): void', $import_start ?: 0 );
 flzags_csv_assert( false !== $import_start && false !== $import_end, 'Der AG-CSV-Import-Handler konnte nicht isoliert geprüft werden.' );
 $import_source = substr( $plugin_source, $import_start, $import_end - $import_start );
-flzags_csv_assert( str_contains( $import_source, '$this->assert_admin_permission();' ), 'Der AG-CSV-Import prüft keine Berechtigung.' );
+flzags_csv_assert( str_contains( $import_source, 'flzags_assert_admin_permission();' ), 'Der AG-CSV-Import prüft keine Berechtigung.' );
 flzags_csv_assert( str_contains( $import_source, "check_admin_referer('flzags_import_courses_csv')" ), 'Der AG-CSV-Import prüft keinen Nonce.' );
 flzags_csv_assert( str_contains( $import_source, "isset(\$_POST['confirm_course_csv_import'])" ), 'Der AG-CSV-Import verlangt keine bestätigte Prüfphase.' );
 flzags_csv_assert( str_contains( $import_source, 'FlzlibCsvImportStage::store' ), 'Der AG-CSV-Import speichert den geprüften Stand nicht serverseitig.' );
@@ -259,8 +259,8 @@ flzags_csv_assert( str_contains( $plugin_source, 'AG-CSV geprüft:' ), 'Der AG-D
 flzags_csv_assert( str_contains( $import_source, 'FLZAGS_Course_CSV::remap_school_year(' ), 'Der Import überträgt CSV-Daten nicht in das ausgewählte Zielschuljahr.' );
 flzags_csv_assert( str_contains( $import_source, "'school_year' => 'replace' === \$school_year_mode ? \$target_school_year : \$school_year" ), 'Nach einer Schuljahrübertragung zeigt die AG-Liste nicht das Zielschuljahr.' );
 flzags_csv_assert( str_contains( $import_source, '$this->assert_course_csv_upload();' ), 'Fehlende oder abgebrochene CSV-Uploads erhalten keine gezielte Prüfung.' );
-flzags_csv_assert( str_contains( $import_source, 'set_transient($this->course_csv_report_key(), $report,' ), 'Der Import speichert keinen datensparsamen Ergebnisbericht.' );
-flzags_csv_assert( ! str_contains( $import_source, 'set_transient($this->course_csv_report_key(), $plan,' ), 'Der Import speichert unnötig den vollständigen Importplan.' );
+flzags_csv_assert( str_contains( $import_source, 'set_transient(flzags_course_csv_report_key(), $report,' ), 'Der Import speichert keinen datensparsamen Ergebnisbericht.' );
+flzags_csv_assert( ! str_contains( $import_source, 'set_transient(flzags_course_csv_report_key(), $plan,' ), 'Der Import speichert unnötig den vollständigen Importplan.' );
 flzags_csv_assert( str_contains( $import_source, 'FLZAGS_Model::transaction(' ), 'Der AG-CSV-Import ist nicht atomar abgesichert.' );
 flzags_csv_assert( str_contains( $template_source, 'AG-CSV hochladen' ), 'Die AG-Liste bietet keinen verständlichen direkten Upload an.' );
 flzags_csv_assert( ! str_contains( $template_source, 'Dry-Run' ), 'Die AG-Liste erwähnt weiterhin einen Dry-Run.' );

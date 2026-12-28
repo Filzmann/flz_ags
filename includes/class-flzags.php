@@ -19,15 +19,28 @@ function flzags_has_active_registration_conflict(Throwable $error): bool
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-require_once dirname(__DIR__) . '/backend/trait-flzags-backend.php';
-require_once dirname(__DIR__) . '/frontend/trait-flzags-frontend.php';
-require_once __DIR__ . '/trait-flzags-mail-cron.php';
-require_once __DIR__ . '/trait-flzags-csv.php';
+require_once dirname(__DIR__) . '/backend/class-flzags-backend.php';
+require_once dirname(__DIR__) . '/frontend/class-flzags-frontend.php';
+require_once __DIR__ . '/class-flzags-mailer.php';
+require_once __DIR__ . '/class-flzags-mail-cron.php';
+require_once __DIR__ . '/class-flzags-csv.php';
 
+/**
+ * Schlanker Koordinator: verdrahtet die fachlichen Klassen an die WordPress-Hooks.
+ *
+ * Die Aufgaben sind aufgeteilt in FLZAGS_Backend (Admin-Seiten und -Handler),
+ * FLZAGS_Frontend (Shortcodes und öffentliches Anmeldeformular), FLZAGS_Mailer /
+ * FLZAGS_Mail_Cron (Mailversand und Cron) sowie FLZAGS_Csv (CSV-Import/Export).
+ */
 class FLZAGS_Plugin
 {
     private static ?FLZAGS_Plugin $instance = null;
-    private bool $rendering_embedded_registration = false;
+
+    private FLZAGS_Backend $backend;
+    private FLZAGS_Frontend $frontend;
+    private FLZAGS_Mailer $mailer;
+    private FLZAGS_Mail_Cron $mail_cron;
+    private FLZAGS_Csv $csv;
 
     public static function instance(): FLZAGS_Plugin
     {
@@ -40,34 +53,65 @@ class FLZAGS_Plugin
 
     private function __construct()
     {
-        add_action('admin_menu', array($this, 'register_admin_menu'));
-        add_action('admin_post_flzags_save_course', array($this, 'handle_save_course'));
-        add_action('admin_post_flzags_quick_edit_course', array($this, 'handle_quick_edit_course'));
-        add_action('admin_post_flzags_save_settings', array($this, 'handle_save_settings'));
-        add_action('admin_post_flzags_update_registration', array($this, 'handle_update_registration'));
-        add_action('admin_post_flzags_confirm_registration', array($this, 'handle_confirm_registration'));
-        add_action('admin_post_flzags_bulk_registration', array($this, 'handle_bulk_registration'));
-        add_action('admin_post_flzags_export_csv', array($this, 'handle_export_csv'));
-        add_action('admin_post_flzags_import_registrations_csv', array($this, 'handle_import_registrations_csv'));
-        add_action('admin_post_flzags_delete_old_registrations', array($this, 'handle_delete_old_registrations'));
-        add_action('admin_post_flzags_clear_mock_mail_capture', array($this, 'handle_clear_mock_mail_capture'));
-        add_action('admin_post_flzags_export_courses_csv', array($this, 'handle_export_courses_csv'));
-        add_action('admin_post_flzags_export_slots_csv', array($this, 'handle_export_slots_csv'));
-        add_action('admin_post_flzags_import_courses_csv', array($this, 'handle_import_courses_csv'));
-        add_action('admin_post_flzags_install_demo', array($this, 'handle_install_demo'));
-        add_action('wp_ajax_flzags_search_detail_pages', array($this, 'ajax_search_detail_pages'));
-        add_action('wp_ajax_flzags_create_detail_page', array($this, 'ajax_create_detail_page'));
+        $this->backend   = new FLZAGS_Backend();
+        $this->mailer    = new FLZAGS_Mailer();
+        $this->frontend  = new FLZAGS_Frontend($this->backend, $this->mailer);
+        $this->mail_cron = new FLZAGS_Mail_Cron($this->mailer);
+        $this->csv       = new FLZAGS_Csv($this->backend);
 
-        add_shortcode('flzags_liste', array($this, 'shortcode_list'));
-        add_shortcode('flzags_anmeldung', array($this, 'shortcode_registration'));
+        add_action('admin_menu', array($this, 'register_admin_menu'));
+        add_action('admin_post_flzags_save_course', array($this->backend, 'handle_save_course'));
+        add_action('admin_post_flzags_quick_edit_course', array($this->backend, 'handle_quick_edit_course'));
+        add_action('admin_post_flzags_save_settings', array($this->backend, 'handle_save_settings'));
+        add_action('admin_post_flzags_update_registration', array($this->backend, 'handle_update_registration'));
+        add_action('admin_post_flzags_confirm_registration', array($this->backend, 'handle_confirm_registration'));
+        add_action('admin_post_flzags_bulk_registration', array($this->backend, 'handle_bulk_registration'));
+        add_action('admin_post_flzags_export_csv', array($this->csv, 'handle_export_csv'));
+        add_action('admin_post_flzags_import_registrations_csv', array($this->csv, 'handle_import_registrations_csv'));
+        add_action('admin_post_flzags_delete_old_registrations', array($this->mail_cron, 'handle_delete_old_registrations'));
+        add_action('admin_post_flzags_clear_mock_mail_capture', array($this->backend, 'handle_clear_mock_mail_capture'));
+        add_action('admin_post_flzags_export_courses_csv', array($this->csv, 'handle_export_courses_csv'));
+        add_action('admin_post_flzags_export_slots_csv', array($this->csv, 'handle_export_slots_csv'));
+        add_action('admin_post_flzags_import_courses_csv', array($this->csv, 'handle_import_courses_csv'));
+        add_action('admin_post_flzags_install_demo', array($this->backend, 'handle_install_demo'));
+        add_action('wp_ajax_flzags_search_detail_pages', array($this->backend, 'ajax_search_detail_pages'));
+        add_action('wp_ajax_flzags_create_detail_page', array($this->backend, 'ajax_create_detail_page'));
+
+        add_shortcode('flzags_liste', array($this->frontend, 'shortcode_list'));
+        add_shortcode('flzags_anmeldung', array($this->frontend, 'shortcode_registration'));
 
         add_action('init', array($this, 'register_blocks'));
-        add_action('init', array($this, 'handle_registration_activation'));
-        add_filter('the_content', array($this, 'append_registration_to_detail_page'));
+        add_action('init', array($this->mail_cron, 'handle_registration_activation'));
+        add_filter('the_content', array($this->frontend, 'append_registration_to_detail_page'));
         add_action('wp_enqueue_scripts', array($this, 'register_frontend_assets'));
         add_action('admin_enqueue_scripts', array($this, 'register_admin_assets'));
-        add_action('flzags_daily_registration_cleanup', array($this, 'handle_scheduled_registration_cleanup'));
-        add_action('flzags_hourly_unconfirmed_registration_release', array($this, 'handle_scheduled_unconfirmed_registration_release'));
+        add_action('flzags_daily_registration_cleanup', array($this->mail_cron, 'handle_scheduled_registration_cleanup'));
+        add_action('flzags_hourly_unconfirmed_registration_release', array($this->mail_cron, 'handle_scheduled_unconfirmed_registration_release'));
+    }
+
+    public function backend(): FLZAGS_Backend
+    {
+        return $this->backend;
+    }
+
+    public function frontend(): FLZAGS_Frontend
+    {
+        return $this->frontend;
+    }
+
+    public function mailer(): FLZAGS_Mailer
+    {
+        return $this->mailer;
+    }
+
+    public function mail_cron(): FLZAGS_Mail_Cron
+    {
+        return $this->mail_cron;
+    }
+
+    public function csv(): FLZAGS_Csv
+    {
+        return $this->csv;
     }
 
     public function register_blocks(): void
@@ -166,109 +210,19 @@ class FLZAGS_Plugin
     {
         $capability = flzags_manage_capability();
         if (current_user_can($capability)) {
-            add_menu_page('FLZ AGs', 'FLZ AGs', $capability, 'flz-ags', array($this, 'render_admin_courses_page'), 'dashicons-groups', 26);
-            add_submenu_page('flz-ags', 'AGs', 'AGs', $capability, 'flz-ags', array($this, 'render_admin_courses_page'));
-            add_submenu_page('flz-ags', 'Anmeldungen', 'Anmeldungen', $capability, 'flz-ags-registrations', array($this, 'render_admin_registrations_page'));
-            add_submenu_page('flz-ags', 'Demo-Setup', 'Demo-Setup', $capability, 'flz-ags-demo', array($this, 'render_admin_demo_page'));
-            add_submenu_page('flz-ags', 'Einstellungen', 'Einstellungen', $capability, 'flz-ags-settings', array($this, 'render_admin_settings_page'));
+            add_menu_page('FLZ AGs', 'FLZ AGs', $capability, 'flz-ags', array($this->backend, 'render_admin_courses_page'), 'dashicons-groups', 26);
+            add_submenu_page('flz-ags', 'AGs', 'AGs', $capability, 'flz-ags', array($this->backend, 'render_admin_courses_page'));
+            add_submenu_page('flz-ags', 'Anmeldungen', 'Anmeldungen', $capability, 'flz-ags-registrations', array($this->backend, 'render_admin_registrations_page'));
+            add_submenu_page('flz-ags', 'Demo-Setup', 'Demo-Setup', $capability, 'flz-ags-demo', array($this->backend, 'render_admin_demo_page'));
+            add_submenu_page('flz-ags', 'Einstellungen', 'Einstellungen', $capability, 'flz-ags-settings', array($this->backend, 'render_admin_settings_page'));
             return;
         }
 
         if (current_user_can(flzags_view_all_registrations_capability())) {
-            add_menu_page('AG-Anmeldungen', 'AG-Anmeldungen', flzags_view_all_registrations_capability(), 'flz-ags-registrations', array($this, 'render_admin_registrations_page'), 'dashicons-groups', 26);
+            add_menu_page('AG-Anmeldungen', 'AG-Anmeldungen', flzags_view_all_registrations_capability(), 'flz-ags-registrations', array($this->backend, 'render_admin_registrations_page'), 'dashicons-groups', 26);
             return;
         }
 
-        add_menu_page('Meine AG-Anmeldungen', 'Meine AGs', flzags_view_assigned_courses_capability(), 'flz-ags-registrations', array($this, 'render_admin_registrations_page'), 'dashicons-groups', 26);
+        add_menu_page('Meine AG-Anmeldungen', 'Meine AGs', flzags_view_assigned_courses_capability(), 'flz-ags-registrations', array($this->backend, 'render_admin_registrations_page'), 'dashicons-groups', 26);
     }
-
-    private function assert_admin_permission(): void
-    {
-        if (!current_user_can(flzags_manage_capability())) {
-            wp_die(esc_html__('Keine Berechtigung.', 'flz-ags'));
-        }
-    }
-
-    private function assert_ajax_permission(): void
-    {
-        if (!current_user_can(flzags_manage_capability())) {
-            wp_send_json_error(array('message' => 'Keine Berechtigung.'), 403);
-        }
-    }
-
-    private function is_manager(): bool
-    {
-        return current_user_can(flzags_manage_capability());
-    }
-
-    private function can_view_all_registrations(): bool
-    {
-        return $this->is_manager() || current_user_can(flzags_view_all_registrations_capability());
-    }
-
-    private function assert_registration_read_permission(): void
-    {
-        if (!$this->can_view_all_registrations() && !current_user_can(flzags_view_assigned_courses_capability())) {
-            wp_die(esc_html__('Keine Berechtigung.', 'flz-ags'));
-        }
-    }
-
-    private function redirect_admin_error(Throwable $error, string $context, string $code, array $args): void
-    {
-        flzags_log_error($error, $context);
-        $args['flzags_error'] = $code;
-        flzags_safe_redirect(flzags_admin_url($args));
-    }
-
-    public function append_registration_to_detail_page(string $content): string
-    {
-        if (
-            is_admin()
-            || $this->rendering_embedded_registration
-            || !is_singular('page')
-            || !in_the_loop()
-            || !is_main_query()
-            || has_shortcode($content, 'flzags_anmeldung')
-        ) {
-            return $content;
-        }
-
-        $page_id = (int) get_queried_object_id();
-        if ($page_id <= 0) {
-            return $content;
-        }
-
-        try {
-            $course = $this->get_public_course_for_detail_page($page_id, flzags_current_school_year());
-            if (!$course instanceof FLZAGS_Course) {
-                return $content;
-            }
-
-            $this->rendering_embedded_registration = true;
-            $registration = $this->shortcode_registration(array(
-                'school_year' => (string) $course->school_year,
-                'course_id' => (int) $course->id,
-            ));
-            $this->rendering_embedded_registration = false;
-
-            return $content . flzlib_ui()->floating_action_panel(array(
-                'id' => 'flz-ags-registration-panel-' . (int) $course->id,
-                'title' => 'AG-Anmeldung',
-                'button_label' => !empty($course->registration_open) ? 'Jetzt AG anmelden' : 'AG-Anmeldung anzeigen',
-                'button_icon' => 'check',
-                'content' => $registration,
-                'open' => $this->is_registration_post_for_course((int) $course->id),
-                'class' => 'flz-ags-registration-panel',
-            ));
-        } catch (Throwable $error) {
-            $this->rendering_embedded_registration = false;
-            flzags_log_error($error, 'Automatisches Einbetten der AG-Anmeldung');
-            return $content;
-        }
-    }
-
-    use FLZAGS_Backend_Trait;
-    use FLZAGS_Frontend_Trait;
-    use FLZAGS_Mail_Cron_Trait;
-    use FLZAGS_Csv_Trait;
 }

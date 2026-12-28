@@ -9,7 +9,7 @@ if ( PHP_SAPI !== 'cli' ) {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $plugin = implode("
-", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(array_merge(array(dirname(__DIR__) . '/includes/class-flzags-mailer.php', dirname(__DIR__) . '/includes/class-flzags-mail-cron.php', dirname(__DIR__) . '/includes/class-flzags-csv.php'), array(dirname(__DIR__) . '/backend/class-flzags-backend.php'), array(dirname(__DIR__) . '/frontend/class-flzags-frontend.php'))); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $settings = file_get_contents( dirname( __DIR__ ) . '/templates/admin-settings.php' );
 $activation = file_get_contents( dirname( __DIR__ ) . '/activate-deactivate.php' );
 $entrypoint = file_get_contents( dirname( __DIR__ ) . '/flz_ags.php' );
@@ -40,7 +40,7 @@ $manual_start = strpos( $plugin, 'public function handle_delete_old_registration
 $manual_end = strpos( $plugin, 'public function handle_scheduled_registration_cleanup(): void', $manual_start ?: 0 );
 flzags_retention_assert( false !== $manual_start && false !== $manual_end, 'Die manuelle Löschaktion konnte nicht isoliert werden.' );
 $manual = substr( $plugin, $manual_start, $manual_end - $manual_start );
-flzags_retention_assert( str_contains( $manual, '$this->assert_admin_permission();' ), 'Die manuelle Löschung prüft keine Berechtigung.' );
+flzags_retention_assert( str_contains( $manual, 'flzags_assert_admin_permission();' ), 'Die manuelle Löschung prüft keine Berechtigung.' );
 flzags_retention_assert( str_contains( $manual, "check_admin_referer('flzags_delete_old_registrations')" ), 'Die manuelle Löschung prüft keinen Nonce.' );
 flzags_retention_assert( str_contains( $manual, "isset(\$_POST['confirm_delete_old_registrations'])" ), 'Die manuelle Löschung verlangt keine bewusste Bestätigung.' );
 flzags_retention_assert( str_contains( $manual, 'FLZAGS_Model::transaction(' ), 'Die manuelle Löschung ist nicht atomar.' );

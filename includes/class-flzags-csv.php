@@ -6,18 +6,24 @@ defined( 'ABSPATH' ) || exit;
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-trait FLZAGS_Csv_Trait
+class FLZAGS_Csv
 {
+    private FLZAGS_Backend $backend;
+
+    public function __construct(FLZAGS_Backend $backend)
+    {
+        $this->backend = $backend;
+    }
     public function handle_export_courses_csv(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_export_courses_csv');
 
         $school_year = isset($_GET['school_year'])
             ? flzags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year'])))
             : flzags_current_school_year();
         try {
-            $courses = $this->get_courses($school_year, false);
+            $courses = $this->backend->get_courses($school_year, false);
             $rows = FLZAGS_Course_CSV::export_course_rows(
                 $courses,
                 static function (int $detail_page_id): string {
@@ -34,7 +40,7 @@ trait FLZAGS_Csv_Trait
                 'flz-ags-' . sanitize_file_name($school_year) . '.csv'
             );
         } catch (Throwable $error) {
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Erstellen des AG-/Slot-CSV-Exports',
                 'course-export',
@@ -46,18 +52,18 @@ trait FLZAGS_Csv_Trait
     /** Streamt die Termine des gewählten Schuljahrs getrennt von den AG-Stammdaten. */
     public function handle_export_slots_csv(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_export_slots_csv');
         $school_year = isset($_GET['school_year']) ? flzags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flzags_current_school_year();
         try {
-            $courses = $this->get_courses($school_year, false);
+            $courses = $this->backend->get_courses($school_year, false);
             flzlib_db_objects_send_csv_download(
                 FLZAGS_Course_CSV::slot_header(),
-                FLZAGS_Course_CSV::export_slot_rows($courses, fn(int $course_id): array => $this->get_course_slots($course_id, true)),
+                FLZAGS_Course_CSV::export_slot_rows($courses, fn(int $course_id): array => $this->backend->get_course_slots($course_id, true)),
                 'flz-ag-termine-' . sanitize_file_name($school_year) . '.csv'
             );
         } catch (Throwable $error) {
-            $this->redirect_admin_error($error, 'Erstellen des AG-Termin-CSV-Exports', 'slot-export', array('page' => 'flz-ags', 'school_year' => $school_year));
+            flzags_redirect_admin_error($error, 'Erstellen des AG-Termin-CSV-Exports', 'slot-export', array('page' => 'flz-ags', 'school_year' => $school_year));
         }
     }
 
@@ -66,7 +72,7 @@ trait FLZAGS_Csv_Trait
      */
     public function handle_import_courses_csv(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_import_courses_csv');
 
         $mode = $this->read_course_csv_post_mode();
@@ -79,9 +85,9 @@ trait FLZAGS_Csv_Trait
             }
         } catch (Throwable $error) {
             if ($error instanceof UnexpectedValueException || $error instanceof InvalidArgumentException) {
-                set_transient($this->course_csv_notice_key(), $error->getMessage(), 5 * MINUTE_IN_SECONDS);
+                set_transient(flzags_course_csv_notice_key(), $error->getMessage(), 5 * MINUTE_IN_SECONDS);
             }
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Prüfen oder Importieren der AG-/Slot-CSV-Datei',
                 'course-import',
@@ -138,7 +144,7 @@ trait FLZAGS_Csv_Trait
             $parsed = FLZAGS_Course_CSV::remap_school_year($parsed, $mode['target_school_year']);
         }
         $plan = $this->build_course_csv_import_plan($parsed['courses'], $parsed['warnings']);
-        set_transient($this->course_csv_dry_run_report_key(), array(
+        set_transient(flzags_course_csv_dry_run_report_key(), array(
             'courses_created' => (int) $plan['courses_created'],
             'courses_updated' => (int) $plan['courses_updated'],
             'slots_created' => (int) $plan['slots_created'],
@@ -199,7 +205,7 @@ trait FLZAGS_Csv_Trait
                 ? 'Alle importierten AGs wurden dem Schuljahr ' . $target_school_year . ' zugeordnet.'
                 : 'Die Schuljahre aus der CSV wurden beibehalten.',
         );
-        set_transient($this->course_csv_report_key(), $report, 10 * MINUTE_IN_SECONDS);
+        set_transient(flzags_course_csv_report_key(), $report, 10 * MINUTE_IN_SECONDS);
         flzags_safe_redirect(flzags_admin_url(array(
             'page' => 'flz-ags',
             'school_year' => 'replace' === $school_year_mode ? $target_school_year : $school_year,
@@ -214,7 +220,7 @@ trait FLZAGS_Csv_Trait
         $warnings = array();
         foreach ($slot_items as $key => $item) {
             $found = null;
-            foreach ($this->get_courses($item['school_year'], false) as $candidate) {
+            foreach ($this->backend->get_courses($item['school_year'], false) as $candidate) {
                 if (FLZAGS_Course_CSV::course_key((string) $candidate->school_year, (string) $candidate->slug) === $key) {
                     $found = $candidate;
                     break;
@@ -299,7 +305,7 @@ trait FLZAGS_Csv_Trait
             array_values($courses)
         )));
         foreach ($years as $year) {
-            foreach ($this->get_courses($year, false) as $existing_course) {
+            foreach ($this->backend->get_courses($year, false) as $existing_course) {
                 $key = FLZAGS_Course_CSV::course_key((string) $existing_course->school_year, (string) $existing_course->slug);
                 if (isset($existing_by_key[$key])) {
                     unset($existing_by_key[$key]);
@@ -332,7 +338,7 @@ trait FLZAGS_Csv_Trait
         }
         try {
             $detail_page_id = $detail_page instanceof WP_Post
-                ? $this->validate_detail_page_id((int) $detail_page->ID)
+                ? $this->backend->validate_detail_page_id((int) $detail_page->ID)
                 : 0;
         } catch (UnexpectedValueException $error) {
             $detail_page_id = 0;
@@ -356,7 +362,7 @@ trait FLZAGS_Csv_Trait
     {
         $by_key = array();
         $ambiguous = array();
-        foreach ($this->get_course_slots($course_id, true) as $existing_slot) {
+        foreach ($this->backend->get_course_slots($course_id, true) as $existing_slot) {
             $slot_key = $this->course_csv_slot_key($existing_slot);
             if (isset($by_key[$slot_key])) {
                 unset($by_key[$slot_key]);
@@ -450,11 +456,6 @@ trait FLZAGS_Csv_Trait
         ));
     }
 
-    private function course_csv_notice_key(): string
-    {
-        return 'flzags_course_csv_notice_' . get_current_user_id();
-    }
-
     private function assert_course_csv_upload(): void
     {
         // Nonce und Berechtigung wurden im aufrufenden Admin-Handler bereits geprüft.
@@ -476,19 +477,9 @@ trait FLZAGS_Csv_Trait
         throw new UnexpectedValueException($messages[$upload_error] ?? 'Der CSV-Upload ist mit einem unbekannten Fehler fehlgeschlagen.');
     }
 
-    private function course_csv_report_key(): string
-    {
-        return 'flzags_course_csv_report_' . get_current_user_id();
-    }
-
-    private function course_csv_dry_run_report_key(): string
-    {
-        return 'flzags_course_csv_dry_run_' . get_current_user_id();
-    }
-
     public function handle_import_registrations_csv(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_import_registrations_csv');
         $school_year = isset($_POST['school_year'])
             ? flzags_sanitize_school_year(sanitize_text_field(wp_unslash($_POST['school_year'])))
@@ -510,7 +501,7 @@ trait FLZAGS_Csv_Trait
                     )
                 );
                 $stage = array('parsed' => $parsed, 'school_year' => $school_year);
-                set_transient($this->registration_csv_dry_run_report_key(), array(
+                set_transient(flzags_registration_csv_dry_run_report_key(), array(
                     'valid' => count((array) $parsed['registrations']),
                     'warnings' => array_values(array_map('strval', (array) $parsed['warnings'])),
                 ), 15 * MINUTE_IN_SECONDS);
@@ -535,7 +526,7 @@ trait FLZAGS_Csv_Trait
                 fn(): array => $this->apply_registration_csv_import($parsed),
                 'Importieren von AG-Anmeldungen aus CSV'
             );
-            set_transient($this->registration_csv_report_key(), $report, 10 * MINUTE_IN_SECONDS);
+            set_transient(flzags_registration_csv_report_key(), $report, 10 * MINUTE_IN_SECONDS);
             flzags_safe_redirect(flzags_admin_url(array(
                 'page' => 'flz-ags-registrations',
                 'school_year' => $school_year,
@@ -543,7 +534,7 @@ trait FLZAGS_Csv_Trait
             )));
         } catch (Throwable $error) {
             if ($error instanceof UnexpectedValueException || $error instanceof InvalidArgumentException) {
-                set_transient($this->registration_csv_report_key(), array(
+                set_transient(flzags_registration_csv_report_key(), array(
                     'created' => 0,
                     'updated' => 0,
                     'skipped' => 0,
@@ -551,7 +542,7 @@ trait FLZAGS_Csv_Trait
                     'error' => true,
                 ), 10 * MINUTE_IN_SECONDS);
             }
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Importieren des Anmeldungs-Backups',
                 'registration-import',
@@ -648,7 +639,7 @@ trait FLZAGS_Csv_Trait
             return null;
         }
 
-        $slot = $this->get_slot_with_course((int) $slot->id, true);
+        $slot = $this->backend->get_slot_with_course((int) $slot->id, true);
         if (!$slot instanceof FLZAGS_Slot) {
             throw new UnexpectedValueException('Der zugehörige AG-Slot wurde nicht gefunden.');
         }
@@ -733,7 +724,7 @@ trait FLZAGS_Csv_Trait
         }
 
         if (!$existing instanceof FLZAGS_Registration || 'active' !== $existing->status) {
-            $this->assert_slot_capacity_available($slot);
+            flzags_assert_slot_capacity_available($slot);
         }
 
         return true;
@@ -758,19 +749,9 @@ trait FLZAGS_Csv_Trait
         throw new UnexpectedValueException($messages[$upload_error] ?? 'Der Anmeldungs-CSV-Upload ist mit einem unbekannten Fehler fehlgeschlagen.');
     }
 
-    private function registration_csv_report_key(): string
-    {
-        return 'flzags_registration_csv_report_' . get_current_user_id();
-    }
-
-    private function registration_csv_dry_run_report_key(): string
-    {
-        return 'flzags_registration_csv_dry_run_' . get_current_user_id();
-    }
-
     public function handle_export_csv(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_export_csv');
 
         $school_year = isset($_GET['school_year']) ? flzags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flzags_current_school_year();
@@ -783,7 +764,7 @@ trait FLZAGS_Csv_Trait
                 'flz-ag-anmeldungen-backup-' . sanitize_file_name($school_year) . '.csv'
             );
         } catch (Throwable $error) {
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Erstellen des AG-CSV-Exports',
                 'export',

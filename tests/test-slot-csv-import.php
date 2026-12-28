@@ -95,17 +95,17 @@ class FLZAGS_Slot_CSV_Import_Test extends WP_UnitTestCase {
 
 	/** @param array<string,array{school_year:string,title:string,slots:array<int,array<string,mixed>>}> $items */
 	private function import_slots( array $items ): array {
-		$method = new ReflectionMethod( FLZAGS_Plugin::class, 'slot_csv_import_data' );
+		$method = new ReflectionMethod( FLZAGS_Csv::class, 'slot_csv_import_data' );
 		$method->setAccessible( true );
 
-		return $method->invoke( FLZAGS_Plugin::instance(), $items );
+		return $method->invoke( FLZAGS_Plugin::instance()->csv(), $items );
 	}
 
 	/** @param array<string,array{course:array<string,mixed>,slots:array<int,array<string,mixed>>}> $courses */
 	private function build_import_plan( array $courses ): array {
-		$method = new ReflectionMethod( FLZAGS_Plugin::class, 'build_course_csv_import_plan' );
+		$method = new ReflectionMethod( FLZAGS_Csv::class, 'build_course_csv_import_plan' );
 		$method->setAccessible( true );
 
-		return $method->invoke( FLZAGS_Plugin::instance(), $courses );
+		return $method->invoke( FLZAGS_Plugin::instance()->csv(), $courses );
 	}
 }

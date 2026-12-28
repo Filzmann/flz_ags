@@ -11,7 +11,7 @@ if (PHP_SAPI !== 'cli') {
 $root = dirname(__DIR__);
 $template = file_get_contents($root . '/templates/admin-registrations.php');
 $controller = implode("
-", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(glob($root . '/includes/trait-flzags-*.php'), glob($root . '/backend/trait-flzags-*.php'), glob($root . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
+", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(array_merge(array($root . '/includes/class-flzags-mailer.php', $root . '/includes/class-flzags-mail-cron.php', $root . '/includes/class-flzags-csv.php'), array($root . '/backend/class-flzags-backend.php'), array($root . '/frontend/class-flzags-frontend.php'))); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $script = file_get_contents($root . '/assets/js/flz-ags-admin.js');
 
 function flzags_inline_edit_assert(bool $condition, string $message): void {
@@ -55,7 +55,7 @@ flzags_inline_edit_assert(
 	'Der Bearbeitungshandler prüft Zielslot, Jahrgang und aktive Doppelanmeldung nicht atomar.'
 );
 flzags_inline_edit_assert(
-	is_string($controller) && str_contains($controller, '$this->assert_slot_capacity_available($slot);'),
+	is_string($controller) && str_contains($controller, 'flzags_assert_slot_capacity_available($slot);'),
 	'Der Bearbeitungshandler schützt einen Slot-Wechsel nicht gegen Überbelegung.'
 );
 flzags_inline_edit_assert(

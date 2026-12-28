@@ -4,43 +4,27 @@ defined( 'ABSPATH' ) || exit;
 // Alle POST-Pfade laufen durch assert_admin_permission() und check_admin_referer() im jeweiligen Handler; der Sniff erkennt die zentrale Nonce-Prüfung nicht.
 // phpcs:disable WordPress.Security.NonceVerification.Missing
 
-trait FLZAGS_Frontend_Trait
+class FLZAGS_Frontend
 {
-    private function count_reserved_registrations(int $slot_id): int
+    public bool $rendering_embedded_registration = false;
+
+    private FLZAGS_Backend $backend;
+    private FLZAGS_Mailer $mailer;
+
+    public function __construct(FLZAGS_Backend $backend, FLZAGS_Mailer $mailer)
     {
-        return FLZAGS_Registration::count_reserved_for_slot($slot_id);
+        $this->backend = $backend;
+        $this->mailer  = $mailer;
     }
 
-    /**
-     * Verweigert eine weitere aktive Anmeldung, wenn der bereits gesperrte Slot voll ist.
-     *
-     * Der Aufrufer muss den Slot innerhalb einer Transaktion mit FOR UPDATE geladen haben,
-     * damit Zählung und anschließendes Speichern nicht konkurrieren können.
-     */
-    private function assert_slot_capacity_available(object $slot): void
-    {
-        $max_participants = (int) ($slot->max_participants ?? 0);
-        if ($max_participants <= 0) {
-            return;
-        }
-
-        $taken = $this->count_reserved_registrations((int) $slot->id);
-        if ($taken >= $max_participants) {
-            throw new UnexpectedValueException('Dieser AG-Slot ist inzwischen ausgebucht.');
-        }
-    }
-
-    private function get_public_slots(string $school_year): array
-    {
-        return FLZAGS_Slot::find_public_for_school_year($school_year);
-    }
+    
 
     private function get_public_courses_with_slots(string $school_year): array
     {
-        $courses = $this->get_courses($school_year, true);
+        $courses = $this->backend->get_courses($school_year, true);
         $result = array();
         foreach ($courses as $course) {
-            $course->slots = $this->get_course_slots((int) $course->id, false);
+            $course->slots = $this->backend->get_course_slots((int) $course->id, false);
             if (!empty($course->slots)) {
                 $result[] = $course;
             }
@@ -65,7 +49,7 @@ trait FLZAGS_Frontend_Trait
                         'school_year' => $school_year,
                         'course_id' => (int) $course->id,
                     ));
-                    $course->registration_panel_open = $this->is_registration_post_for_course((int) $course->id);
+                    $course->registration_panel_open = $this->backend->is_registration_post_for_course((int) $course->id);
                 }
             }
         } catch (Throwable $error) {
@@ -112,8 +96,8 @@ trait FLZAGS_Frontend_Trait
         try {
             $course_id = absint($atts['course_id']);
             $course = $course_id > 0
-                ? $this->get_public_course_by_id($course_id, $school_year)
-                : $this->get_public_course_for_detail_page((int) get_queried_object_id(), $school_year);
+                ? $this->backend->get_public_course_by_id($course_id, $school_year)
+                : $this->backend->get_public_course_for_detail_page((int) get_queried_object_id(), $school_year);
 
             if (!$course instanceof FLZAGS_Course) {
                 return flzags_get_frontend_template('registration', array(
@@ -143,7 +127,7 @@ trait FLZAGS_Frontend_Trait
                 'post' === $request_method
                 // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Die Nonce wird direkt in handle_frontend_registration() geprüft und liefert dort die fachliche Fehlermeldung.
                 && isset($_POST['flzags_registration_submit'])
-                && $this->is_registration_post_for_course((int) $course->id)
+                && $this->backend->is_registration_post_for_course((int) $course->id)
             ) {
                 $result = $this->handle_frontend_registration($school_year, (int) $course->id);
                 $messages = $result['messages'];
@@ -176,7 +160,7 @@ trait FLZAGS_Frontend_Trait
 
     private function render_registration_form(string $school_year, FLZAGS_Course $course): void
     {
-        $slots = array_filter($this->get_public_slots($school_year), static function ($slot) use ($course) {
+        $slots = array_filter(flzags_get_public_slots($school_year), static function ($slot) use ($course) {
             return (int) $slot->course_id === (int) $course->id && !empty($slot->registration_open);
         });
 
@@ -189,7 +173,7 @@ trait FLZAGS_Frontend_Trait
         );
 
         if (
-            $this->is_registration_post_for_course((int) $course->id)
+            $this->backend->is_registration_post_for_course((int) $course->id)
             && isset($_POST['flzags_nonce'])
             && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['flzags_nonce'])), 'flzags_frontend_registration')
         ) {
@@ -202,7 +186,7 @@ trait FLZAGS_Frontend_Trait
 
         $slot_choices = array();
         foreach ($slots as $slot) {
-            $taken = $this->count_reserved_registrations((int) $slot->id);
+            $taken = flzags_count_reserved_registrations((int) $slot->id);
             $max = (int) $slot->max_participants;
             $is_full = $max > 0 && $taken >= $max;
             $free_label = $max > 0 ? max(0, $max - $taken) . ' freie Plätze' : 'keine Begrenzung hinterlegt';
@@ -264,7 +248,7 @@ trait FLZAGS_Frontend_Trait
                 && is_object($result['slot'])
             ) {
                 try {
-                    $this->send_registration_confirmation_email($result['registration'], $result['slot']);
+                    $this->mailer->send_registration_confirmation_email($result['registration'], $result['slot']);
                 } catch (Throwable $mail_error) {
                     flzags_log_error($mail_error, 'Senden der AG-Bestätigungsmail nach gespeicherter Anmeldung');
                     $result['messages'] = array(
@@ -338,7 +322,7 @@ trait FLZAGS_Frontend_Trait
     private function persist_frontend_registration(string $school_year, int $course_id, array $input): array
     {
         // Die Sperre serialisiert Kapazitätsprüfungen und Insert für diesen Termin.
-        $slot = $this->get_slot_with_course($input['slot_id'], true);
+        $slot = $this->backend->get_slot_with_course($input['slot_id'], true);
         if (
             !$slot
             || (int) $slot->course_id !== $course_id
@@ -356,7 +340,7 @@ trait FLZAGS_Frontend_Trait
         }
 
         try {
-            $this->assert_slot_capacity_available($slot);
+            flzags_assert_slot_capacity_available($slot);
         } catch (UnexpectedValueException $error) {
             return array('success' => false, 'messages' => array($error->getMessage()));
         }
@@ -417,4 +401,51 @@ trait FLZAGS_Frontend_Trait
         );
     }
 
+
+    public function append_registration_to_detail_page(string $content): string
+    {
+        if (
+            is_admin()
+            || $this->rendering_embedded_registration
+            || !is_singular('page')
+            || !in_the_loop()
+            || !is_main_query()
+            || has_shortcode($content, 'flzags_anmeldung')
+        ) {
+            return $content;
+        }
+
+        $page_id = (int) get_queried_object_id();
+        if ($page_id <= 0) {
+            return $content;
+        }
+
+        try {
+            $course = $this->backend->get_public_course_for_detail_page($page_id, flzags_current_school_year());
+            if (!$course instanceof FLZAGS_Course) {
+                return $content;
+            }
+
+            $this->rendering_embedded_registration = true;
+            $registration = $this->shortcode_registration(array(
+                'school_year' => (string) $course->school_year,
+                'course_id' => (int) $course->id,
+            ));
+            $this->rendering_embedded_registration = false;
+
+            return $content . flzlib_ui()->floating_action_panel(array(
+                'id' => 'flz-ags-registration-panel-' . (int) $course->id,
+                'title' => 'AG-Anmeldung',
+                'button_label' => !empty($course->registration_open) ? 'Jetzt AG anmelden' : 'AG-Anmeldung anzeigen',
+                'button_icon' => 'check',
+                'content' => $registration,
+                'open' => $this->backend->is_registration_post_for_course((int) $course->id),
+                'class' => 'flz-ags-registration-panel',
+            ));
+        } catch (Throwable $error) {
+            $this->rendering_embedded_registration = false;
+            flzags_log_error($error, 'Automatisches Einbetten der AG-Anmeldung');
+            return $content;
+        }
+    }
 }

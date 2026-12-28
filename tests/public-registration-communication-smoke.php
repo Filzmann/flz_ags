@@ -8,7 +8,7 @@ if (PHP_SAPI !== 'cli') {
 $root = dirname(__DIR__);
 $frontend = file_get_contents($root . '/frontend/frontend.php');
 $controller = implode("
-", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(glob($root . '/includes/trait-flzags-*.php'), glob($root . '/backend/trait-flzags-*.php'), glob($root . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
+", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(array_merge(array($root . '/includes/class-flzags-mailer.php', $root . '/includes/class-flzags-mail-cron.php', $root . '/includes/class-flzags-csv.php'), array($root . '/backend/class-flzags-backend.php'), array($root . '/frontend/class-flzags-frontend.php'))); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $helpers = file_get_contents($root . '/includes/helpers.php');
 $form = file_get_contents($root . '/templates/frontend-registration-form.php');
 $course_form = file_get_contents($root . '/templates/admin-course-form.php');

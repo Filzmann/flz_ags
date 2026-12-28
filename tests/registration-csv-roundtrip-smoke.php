@@ -96,7 +96,7 @@ flzags_registration_csv_assert( count( $skipped['registrations'] ) === 0, 'Ein D
 flzags_registration_csv_assert( str_contains( implode( "\n", $skipped['warnings'] ), 'übersprungen' ), 'Ein ausgelassener Datensatz wird nicht verständlich gemeldet.' );
 
 $plugin_source = implode("
-", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(array_merge(array(dirname(__DIR__) . '/includes/class-flzags-mailer.php', dirname(__DIR__) . '/includes/class-flzags-mail-cron.php', dirname(__DIR__) . '/includes/class-flzags-csv.php'), array(dirname(__DIR__) . '/backend/class-flzags-backend.php'), array(dirname(__DIR__) . '/frontend/class-flzags-frontend.php'))); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/admin-registrations.php' );
 if ( false === $plugin_source || false === $template_source ) {
 	throw new RuntimeException( 'Controller oder Anmeldungs-Template konnte nicht gelesen werden.' );
@@ -107,7 +107,7 @@ $handler_start = strpos( $plugin_source, 'public function handle_import_registra
 $handler_end = strpos( $plugin_source, 'public function handle_export_csv(): void', $handler_start ?: 0 );
 flzags_registration_csv_assert( false !== $handler_start && false !== $handler_end, 'Der Anmeldungs-Importhandler konnte nicht isoliert werden.' );
 $handler = substr( $plugin_source, $handler_start, $handler_end - $handler_start );
-flzags_registration_csv_assert( str_contains( $handler, '$this->assert_admin_permission();' ), 'Der Anmeldungs-Import prüft keine Berechtigung.' );
+flzags_registration_csv_assert( str_contains( $handler, 'flzags_assert_admin_permission();' ), 'Der Anmeldungs-Import prüft keine Berechtigung.' );
 flzags_registration_csv_assert( str_contains( $handler, "check_admin_referer('flzags_import_registrations_csv')" ), 'Der Anmeldungs-Import prüft keinen Nonce.' );
 flzags_registration_csv_assert( str_contains( $handler, "isset(\$_POST['confirm_registration_csv_import'])" ), 'Der Anmeldungsimport verlangt keine ausdrückliche Bestätigung.' );
 flzags_registration_csv_assert( str_contains( $handler, 'FlzlibCsvImportStage::store' ), 'Der Anmeldungsimport speichert den geprüften Stand nicht serverseitig.' );

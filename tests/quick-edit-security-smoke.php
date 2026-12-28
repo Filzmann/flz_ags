@@ -67,6 +67,12 @@ function wp_die( $message ): void {
 	throw new RuntimeException( (string) $message );
 }
 
+function flzags_assert_admin_permission(): void {
+	if ( ! current_user_can( flzags_manage_capability() ) ) {
+		wp_die( 'Keine Berechtigung.' );
+	}
+}
+
 function esc_html__( $message ): string {
 	return (string) $message;
 }
@@ -123,8 +129,8 @@ function flzags_log_error(): void {}
 
 require_once dirname( __DIR__ ) . '/includes/class-flzags.php';
 
-$plugin  = ( new ReflectionClass( FLZAGS_Plugin::class ) )->newInstanceWithoutConstructor();
-if ( ! method_exists( $plugin, 'handle_quick_edit_course' ) ) {
+$backend = ( new ReflectionClass( FLZAGS_Backend::class ) )->newInstanceWithoutConstructor();
+if ( ! method_exists( $backend, 'handle_quick_edit_course' ) ) {
 	throw new RuntimeException( 'Der geschützte Quick-Edit-Endpunkt fehlt.' );
 }
 $request = array(
@@ -140,14 +146,14 @@ $request = array(
 	'sort_order'         => '-3',
 );
 
-$run = static function ( bool $allowed, bool $nonce_valid, array $post ) use ( $plugin ): ?Throwable {
+$run = static function ( bool $allowed, bool $nonce_valid, array $post ) use ( $backend ): ?Throwable {
 	global $flzags_quick_edit_capability, $flzags_quick_edit_nonce;
 	$flzags_quick_edit_capability = $allowed;
 	$flzags_quick_edit_nonce      = $nonce_valid;
 	$_POST                         = $post;
 
 	try {
-		$plugin->handle_quick_edit_course();
+		$backend->handle_quick_edit_course();
 	} catch ( Throwable $error ) {
 		return $error;
 	}

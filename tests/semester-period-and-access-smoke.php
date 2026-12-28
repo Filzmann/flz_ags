@@ -23,7 +23,7 @@ if (!function_exists('flzlib_clamped_int_option')) { function flzlib_clamped_int
 $root = dirname(__DIR__);
 $helpers = file_get_contents($root . '/includes/helpers.php');
 $plugin = implode("
-", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(glob($root . '/includes/trait-flzags-*.php'), glob($root . '/backend/trait-flzags-*.php'), glob($root . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
+", array_map('file_get_contents', array_merge(glob($root . '/includes/class-flzags.php'), (function () use ($root) { $f = array_merge(array_merge(array($root . '/includes/class-flzags-mailer.php', $root . '/includes/class-flzags-mail-cron.php', $root . '/includes/class-flzags-csv.php'), array($root . '/backend/class-flzags-backend.php'), array($root . '/frontend/class-flzags-frontend.php'))); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $settings = file_get_contents($root . '/templates/admin-settings.php');
 $activation = file_get_contents($root . '/activate-deactivate.php');
 $all_registrations = file_get_contents($root . '/templates/admin-all-registrations-readonly.php');
@@ -78,8 +78,8 @@ foreach (array(
 	}
 }
 
-$registration_handler = strpos($plugin, 'private function handle_frontend_registration(');
-$registration_handler_end = strpos($plugin, 'private function send_registration_confirmation_email(', $registration_handler ?: 0);
+$registration_handler = strpos($plugin, 'private function persist_frontend_registration(');
+$registration_handler_end = strpos($plugin, 'public function append_registration_to_detail_page(', $registration_handler ?: 0);
 if (false === $registration_handler || false === $registration_handler_end) {
 	throw new RuntimeException('Der öffentliche Anmeldepfad konnte nicht eingegrenzt werden.');
 }

@@ -23,7 +23,7 @@ function absint( $value ): int {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $plugin_source   = implode("
-", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(glob(dirname(__DIR__) . '/includes/trait-flzags-*.php'), glob(dirname(__DIR__) . '/backend/trait-flzags-*.php'), glob(dirname(__DIR__) . '/frontend/trait-flzags-*.php')); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
+", array_map('file_get_contents', array_merge(glob(dirname(__DIR__) . '/includes/class-flzags.php'), (function () { $f = array_merge(array_merge(array(dirname(__DIR__) . '/includes/class-flzags-mailer.php', dirname(__DIR__) . '/includes/class-flzags-mail-cron.php', dirname(__DIR__) . '/includes/class-flzags-csv.php'), array(dirname(__DIR__) . '/backend/class-flzags-backend.php'), array(dirname(__DIR__) . '/frontend/class-flzags-frontend.php'))); usort($f, static fn($a, $b) => basename($a) <=> basename($b)); return $f; })())));
 $frontend_source = file_get_contents( dirname( __DIR__ ) . '/frontend/frontend.php' );
 $template_source = file_get_contents( dirname( __DIR__ ) . '/templates/frontend-course-card.php' );
 $script_source   = file_get_contents( dirname( __DIR__ ) . '/assets/js/flz-ags.js' );
@@ -48,7 +48,7 @@ $checks = array(
 		'Der Anmelde-Shortcode lehnt AGs ohne Detailseite weiterhin ab.',
 	),
 	array(
-		substr_count( $plugin_source, '$this->is_registration_post_for_course((int) $course->id)' ) >= 2,
+		substr_count( $plugin_source, '$this->backend->is_registration_post_for_course((int) $course->id)' ) >= 2,
 		'POST-Verarbeitung und Vorbefüllung sind nicht auf das betroffene AG-Formular begrenzt.',
 	),
 	array(
@@ -65,7 +65,7 @@ $checks = array(
 		'Das Karten-Template hängt das Formular weiterhin sichtbar an, statt das verborgene Panel zu rendern.',
 	),
 	array(
-		str_contains( $plugin_source, '$course->registration_panel_open = $this->is_registration_post_for_course' ),
+		str_contains( $plugin_source, '$course->registration_panel_open = $this->backend->is_registration_post_for_course' ),
 		'Das Panel der abgesendeten AG wird nach einem Anmelde-POST nicht wieder geöffnet.',
 	),
 	array(
@@ -94,18 +94,18 @@ foreach ( $checks as list( $passed, $message ) ) {
 }
 
 require_once dirname( __DIR__ ) . '/includes/class-flzags.php';
-$plugin = ( new ReflectionClass( FLZAGS_Plugin::class ) )->newInstanceWithoutConstructor();
-$post_match = new ReflectionMethod( FLZAGS_Plugin::class, 'is_registration_post_for_course' );
+$backend = ( new ReflectionClass( FLZAGS_Backend::class ) )->newInstanceWithoutConstructor();
+$post_match = new ReflectionMethod( FLZAGS_Backend::class, 'is_registration_post_for_course' );
 $post_match->setAccessible( true );
 
 $_SERVER['REQUEST_METHOD'] = 'POST';
 $_POST['flzags_course_id'] = '17';
-if ( true !== $post_match->invoke( $plugin, 17 ) || false !== $post_match->invoke( $plugin, 18 ) ) {
+if ( true !== $post_match->invoke( $backend, 17 ) || false !== $post_match->invoke( $backend, 18 ) ) {
 	throw new RuntimeException( 'Ein Anmelde-POST wird nicht ausschließlich seiner eigenen AG zugeordnet.' );
 }
 
 $_SERVER['REQUEST_METHOD'] = 'GET';
-if ( false !== $post_match->invoke( $plugin, 17 ) ) {
+if ( false !== $post_match->invoke( $backend, 17 ) ) {
 	throw new RuntimeException( 'Eine GET-Anfrage wird fälschlich als Anmelde-POST behandelt.' );
 }
 

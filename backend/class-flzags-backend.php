@@ -6,11 +6,11 @@ defined( 'ABSPATH' ) || exit;
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-trait FLZAGS_Backend_Trait
+class FLZAGS_Backend
 {
     public function ajax_search_detail_pages(): void
     {
-        $this->assert_ajax_permission();
+        flzags_assert_ajax_permission();
         check_ajax_referer('flzags_detail_page', 'nonce');
 
         $term = isset($_POST['term']) ? sanitize_text_field(wp_unslash($_POST['term'])) : '';
@@ -44,7 +44,7 @@ trait FLZAGS_Backend_Trait
 
     public function ajax_create_detail_page(): void
     {
-        $this->assert_ajax_permission();
+        flzags_assert_ajax_permission();
         check_ajax_referer('flzags_detail_page', 'nonce');
 
         if (!current_user_can('publish_pages')) {
@@ -93,7 +93,7 @@ trait FLZAGS_Backend_Trait
      */
     public function render_admin_courses_page(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
 
         $action = isset($_GET['action']) ? sanitize_key(wp_unslash($_GET['action'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
         $course_id = isset($_GET['course_id']) ? absint($_GET['course_id']) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
@@ -113,7 +113,7 @@ trait FLZAGS_Backend_Trait
             $flzags_notices[] = wp_kses_post(flzags_notice($count . ' Demo-AGs wurden angelegt. Bereits vorhandene Demo-AGs wurden übersprungen.'));
         }
         if (isset($_GET['csv_imported'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
-            $stored_report = get_transient($this->course_csv_report_key());
+            $stored_report = get_transient(flzags_course_csv_report_key());
             if (is_array($stored_report)) {
                 $csv_report = $stored_report;
                 $notice_type = empty($csv_report['warnings']) ? 'success' : 'warning';
@@ -129,10 +129,10 @@ trait FLZAGS_Backend_Trait
             } else {
                 $flzags_notices[] = wp_kses_post(flzags_notice('Der AG-CSV-Import wurde verarbeitet.'));
             }
-            delete_transient($this->course_csv_report_key());
+            delete_transient(flzags_course_csv_report_key());
         }
         if (isset($_GET['csv_checked']) && FlzlibCsvImportStage::exists('flzags:courses', get_current_user_id())) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
-            $dry_run_report = get_transient($this->course_csv_dry_run_report_key());
+            $dry_run_report = get_transient(flzags_course_csv_dry_run_report_key());
             if (is_array($dry_run_report)) {
                 $flzags_notices[] = wp_kses_post(flzags_notice(sprintf(
                     'AG-CSV geprüft: %d AGs neu, %d AGs aktualisiert, %d Termine neu, %d Termine aktualisiert und %d Hinweise. Bitte bestätigen Sie jetzt den Import; eine erneute Dateiauswahl ist nicht nötig.',
@@ -142,7 +142,7 @@ trait FLZAGS_Backend_Trait
                     (int) ($dry_run_report['slots_updated'] ?? 0),
                     count((array) ($dry_run_report['warnings'] ?? array()))
                 ), empty($dry_run_report['warnings']) ? 'success' : 'warning'));
-                delete_transient($this->course_csv_dry_run_report_key());
+                delete_transient(flzags_course_csv_dry_run_report_key());
             } else {
                 $flzags_notices[] = wp_kses_post(flzags_notice('Die AG-CSV wurde geprüft. Bitte bestätigen Sie jetzt den Import; eine erneute Dateiauswahl ist nicht nötig.', 'success'));
             }
@@ -151,11 +151,11 @@ trait FLZAGS_Backend_Trait
             $error_code = sanitize_key(wp_unslash($_GET['flzags_error'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             $error_message = flzags_error_message($error_code);
             if ('course-import' === $error_code) {
-                $csv_error = get_transient($this->course_csv_notice_key());
+                $csv_error = get_transient(flzags_course_csv_notice_key());
                 if (is_string($csv_error) && '' !== trim($csv_error)) {
                     $error_message = $csv_error;
                 }
-                delete_transient($this->course_csv_notice_key());
+                delete_transient(flzags_course_csv_notice_key());
             }
             $flzags_notices[] = wp_kses_post(flzags_notice($error_message, 'error'));
         }
@@ -182,22 +182,22 @@ trait FLZAGS_Backend_Trait
         return FLZAGS_Course::get_by_id($course_id);
     }
 
-    private function get_courses(string $school_year, bool $public_only = false): array
+    public function get_courses(string $school_year, bool $public_only = false): array
     {
         return FLZAGS_Course::find_for_school_year($school_year, $public_only);
     }
 
-    private function get_course_slots(int $course_id, bool $include_inactive = true): array
+    public function get_course_slots(int $course_id, bool $include_inactive = true): array
     {
         return FLZAGS_Slot::find_for_course($course_id, $include_inactive);
     }
 
-    private function get_slot_with_course(int $slot_id, bool $for_update = false): ?object
+    public function get_slot_with_course(int $slot_id, bool $for_update = false): ?object
     {
         return FLZAGS_Slot::find_with_course($slot_id, $for_update);
     }
 
-    private function validate_detail_page_id(int $detail_page_id): int
+    public function validate_detail_page_id(int $detail_page_id): int
     {
         if ($detail_page_id <= 0) {
             return 0;
@@ -211,7 +211,7 @@ trait FLZAGS_Backend_Trait
         return $detail_page_id;
     }
 
-    private function get_public_course_by_id(int $course_id, string $school_year): ?FLZAGS_Course
+    public function get_public_course_by_id(int $course_id, string $school_year): ?FLZAGS_Course
     {
         $course = $course_id > 0 ? FLZAGS_Course::get_by_id($course_id) : null;
         if (
@@ -226,7 +226,7 @@ trait FLZAGS_Backend_Trait
         return $course;
     }
 
-    private function get_public_course_for_detail_page(int $page_id, string $school_year): ?FLZAGS_Course
+    public function get_public_course_for_detail_page(int $page_id, string $school_year): ?FLZAGS_Course
     {
         if ($page_id <= 0) {
             return null;
@@ -240,7 +240,7 @@ trait FLZAGS_Backend_Trait
         return null;
     }
 
-    private function is_registration_post_for_course(int $course_id): bool
+    public function is_registration_post_for_course(int $course_id): bool
     {
         $request_method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_key(wp_unslash($_SERVER['REQUEST_METHOD'])) : '';
         if ('post' !== $request_method) {
@@ -311,7 +311,7 @@ trait FLZAGS_Backend_Trait
 
     public function handle_save_course(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_save_course');
 
         $now = current_time('mysql');
@@ -350,7 +350,7 @@ trait FLZAGS_Backend_Trait
             if ($error instanceof UnexpectedValueException && strpos($error->getMessage(), 'Detailseite') !== false) {
                 $error_code = 'save-course-detail-page';
             }
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Speichern einer AG',
                 $error_code,
@@ -501,7 +501,7 @@ trait FLZAGS_Backend_Trait
      */
     public function handle_quick_edit_course(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
 
         $course_id = isset($_POST['course_id']) ? absint(wp_unslash($_POST['course_id'])) : 0;
         check_admin_referer('flzags_quick_edit_course_' . $course_id);
@@ -541,7 +541,7 @@ trait FLZAGS_Backend_Trait
             $course->updated_at = current_time('mysql');
             $course->save();
         } catch (Throwable $error) {
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Schnellbearbeitung einer AG',
                 'quick-edit-course',
@@ -558,7 +558,7 @@ trait FLZAGS_Backend_Trait
 
     public function render_admin_settings_page(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         $parent_page_id = flzags_detail_parent_page_id();
         $configured_parent_page_id = flzags_configured_detail_parent_page_id();
         $parent_hint = $parent_page_id > 0
@@ -596,7 +596,7 @@ trait FLZAGS_Backend_Trait
 
     public function handle_save_settings(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_save_settings');
 
         $period_mode = isset($_POST['period_mode']) && 'semester' === sanitize_key(wp_unslash($_POST['period_mode'])) ? 'semester' : 'school_year';
@@ -647,7 +647,7 @@ trait FLZAGS_Backend_Trait
             update_option('flzags_registration_grade_7_exclusive_days', $grade_7_exclusive_days, false);
             update_option('flzags_registration_form_notice', $registration_form_notice, false);
         } catch (Throwable $error) {
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Speichern der AG-Einstellungen',
                 'save-settings',
@@ -660,7 +660,7 @@ trait FLZAGS_Backend_Trait
 
     public function handle_clear_mock_mail_capture(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_clear_mock_mail_capture');
         delete_transient('flzags_mock_confirmation_mail_last');
         flzags_safe_redirect(flzags_admin_url(array('page' => 'flz-ags-settings', 'mail_capture_cleared' => 1)));
@@ -668,7 +668,7 @@ trait FLZAGS_Backend_Trait
 
     public function render_admin_demo_page(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         $school_year = isset($_GET['school_year']) ? flzags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flzags_current_school_year(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
         $demo = flzags_demo_courses();
 
@@ -688,7 +688,7 @@ trait FLZAGS_Backend_Trait
 
     public function handle_install_demo(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_install_demo');
 
         $school_year = isset($_POST['school_year']) ? flzags_sanitize_school_year(sanitize_text_field(wp_unslash($_POST['school_year']))) : flzags_current_school_year();
@@ -749,7 +749,7 @@ trait FLZAGS_Backend_Trait
                 'Anlegen der Demo-AGs'
             );
         } catch (Throwable $error) {
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Anlegen der Demo-AGs',
                 'install-demo',
@@ -764,7 +764,7 @@ trait FLZAGS_Backend_Trait
 
     public function render_admin_registrations_page(): void
     {
-        $this->assert_registration_read_permission();
+        flzags_assert_registration_read_permission();
 
         $school_year = isset($_GET['school_year']) ? flzags_sanitize_school_year(sanitize_text_field(wp_unslash($_GET['school_year']))) : flzags_current_school_year(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 
@@ -774,10 +774,10 @@ trait FLZAGS_Backend_Trait
         $load_failed = false;
         include dirname(__DIR__) . '/templates/admin-page-open.php';
         try {
-            if ($this->can_view_all_registrations()) {
+            if (flzags_can_view_all_registrations()) {
                 $registrations = FLZAGS_Registration::find_for_admin($school_year, 'all');
-                if ($this->is_manager()) {
-                    $slots = $this->get_public_slots($school_year);
+                if (flzags_is_manager()) {
+                    $slots = flzags_get_public_slots($school_year);
                 }
             } else {
                 $registrations = FLZAGS_Registration::find_for_leader($school_year, get_current_user_id());
@@ -788,14 +788,14 @@ trait FLZAGS_Backend_Trait
             flzags_log_error($error, 'Laden der AG-Anmeldungen im Backend');
         }
 
-        $flzags_page_title = $this->can_view_all_registrations() ? 'AG-Anmeldungen' : 'Meine AG-Anmeldungen';
+        $flzags_page_title = flzags_can_view_all_registrations() ? 'AG-Anmeldungen' : 'Meine AG-Anmeldungen';
         $flzags_notices = array();
         if (isset($_GET['updated'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flzags_notice('Anmeldung aktualisiert.'));
         }
-        $csv_report = $this->is_manager() ? get_transient($this->registration_csv_report_key()) : null;
-        if ($this->is_manager() && is_array($csv_report)) {
-            delete_transient($this->registration_csv_report_key());
+        $csv_report = flzags_is_manager() ? get_transient(flzags_registration_csv_report_key()) : null;
+        if (flzags_is_manager() && is_array($csv_report)) {
+            delete_transient(flzags_registration_csv_report_key());
         } else {
             $csv_report = null;
         }
@@ -803,15 +803,15 @@ trait FLZAGS_Backend_Trait
             $error_code = sanitize_key(wp_unslash($_GET['flzags_error'])); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
             echo wp_kses_post(flzags_notice(flzags_error_message($error_code), 'error'));
         }
-        if (isset($_GET['csv_checked']) && $this->is_manager() && FlzlibCsvImportStage::exists('flzags:registrations', get_current_user_id())) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
-            $dry_run_report = get_transient($this->registration_csv_dry_run_report_key());
+        if (isset($_GET['csv_checked']) && flzags_is_manager() && FlzlibCsvImportStage::exists('flzags:registrations', get_current_user_id())) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+            $dry_run_report = get_transient(flzags_registration_csv_dry_run_report_key());
             if (is_array($dry_run_report)) {
                 echo wp_kses_post(flzags_notice(sprintf(
                     'Anmeldungs-CSV geprüft: %d Datensätze sind verarbeitbar, %d Hinweise wurden gefunden. Bitte bestätigen Sie jetzt den Import; eine erneute Dateiauswahl ist nicht nötig.',
                     (int) ($dry_run_report['valid'] ?? 0),
                     count((array) ($dry_run_report['warnings'] ?? array()))
                 ), empty($dry_run_report['warnings']) ? 'success' : 'warning'));
-                delete_transient($this->registration_csv_dry_run_report_key());
+                delete_transient(flzags_registration_csv_dry_run_report_key());
             } else {
                 echo wp_kses_post(flzags_notice('Die Anmeldungs-CSV wurde geprüft. Bitte bestätigen Sie jetzt den Import; eine erneute Dateiauswahl ist nicht nötig.', 'success'));
             }
@@ -822,20 +822,20 @@ trait FLZAGS_Backend_Trait
             );
         }
 
-        flzags_render_backend_template($this->is_manager() ? 'registrations' : ($this->can_view_all_registrations() ? 'all-registrations-readonly' : 'leader-registrations'), array(
+        flzags_render_backend_template(flzags_is_manager() ? 'registrations' : (flzags_can_view_all_registrations() ? 'all-registrations-readonly' : 'leader-registrations'), array(
             'school_year' => $school_year,
             'registrations' => $registrations,
             'slots' => $slots,
             'courses' => $courses,
             'csv_report' => $csv_report,
-            'registration_csv_stage_ready' => $this->is_manager() && FlzlibCsvImportStage::exists('flzags:registrations', get_current_user_id()),
+            'registration_csv_stage_ready' => flzags_is_manager() && FlzlibCsvImportStage::exists('flzags:registrations', get_current_user_id()),
         ));
         include dirname(__DIR__) . '/templates/admin-page-close.php';
     }
 
     public function handle_update_registration(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_update_registration');
 
         $registration_id = isset($_POST['registration_id']) ? absint($_POST['registration_id']) : 0;
@@ -870,7 +870,7 @@ trait FLZAGS_Backend_Trait
                 'Aktualisieren des Status einer AG-Anmeldung'
             );
         } catch (Throwable $error) {
-            $this->redirect_admin_error(
+            flzags_redirect_admin_error(
                 $error,
                 'Aktualisieren einer AG-Anmeldung',
                 'update-registration',
@@ -899,7 +899,7 @@ trait FLZAGS_Backend_Trait
         if ('active' === $new_status) {
             $this->assert_no_conflicting_active_registration($registration, $slot, $input);
             if ('active' !== $registration->status || (int) $slot->id !== (int) $registration->slot_id) {
-                $this->assert_slot_capacity_available($slot);
+                flzags_assert_slot_capacity_available($slot);
             }
         }
 
@@ -971,7 +971,7 @@ trait FLZAGS_Backend_Trait
 
     public function handle_confirm_registration(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_confirm_registration');
         $registration_id = isset($_POST['registration_id']) ? absint(wp_unslash($_POST['registration_id'])) : 0;
         if ($registration_id <= 0) {
@@ -991,14 +991,14 @@ trait FLZAGS_Backend_Trait
                 $registration->save();
             }, 'Manuelles Bestätigen einer AG-Anmeldung');
         } catch (Throwable $error) {
-            $this->redirect_admin_error($error, 'Manuelles Bestätigen einer AG-Anmeldung', 'confirm-registration', array('page' => 'flz-ags-registrations'));
+            flzags_redirect_admin_error($error, 'Manuelles Bestätigen einer AG-Anmeldung', 'confirm-registration', array('page' => 'flz-ags-registrations'));
         }
         flzags_safe_redirect(flzags_admin_url(array('page' => 'flz-ags-registrations', 'updated' => 1)));
     }
 
     public function handle_bulk_registration(): void
     {
-        $this->assert_admin_permission();
+        flzags_assert_admin_permission();
         check_admin_referer('flzags_bulk_registration');
         $action = isset($_POST['registration_bulk_action']) ? sanitize_key(wp_unslash($_POST['registration_bulk_action'])) : '';
         $ids = isset($_POST['registration_bulk_ids']) && is_array($_POST['registration_bulk_ids']) ? array_unique(array_map('absint', wp_unslash($_POST['registration_bulk_ids']))) : array();
@@ -1022,7 +1022,7 @@ trait FLZAGS_Backend_Trait
                 }
             }, 'Sammelaktion für AG-Vormerkungen');
         } catch (Throwable $error) {
-            $this->redirect_admin_error($error, 'Sammelaktion für AG-Vormerkungen', 'bulk-registration', array('page' => 'flz-ags-registrations'));
+            flzags_redirect_admin_error($error, 'Sammelaktion für AG-Vormerkungen', 'bulk-registration', array('page' => 'flz-ags-registrations'));
         }
         flzags_safe_redirect(flzags_admin_url(array('page' => 'flz-ags-registrations', 'updated' => 1)));
     }
