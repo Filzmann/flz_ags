@@ -1482,9 +1482,6 @@ class FLZAGS_Plugin
                         'student_first_name' => $first_name,
                         'student_last_name' => $last_name,
                         'status' => 'active',
-                        'is_confirmed' => 0,
-                        'activation_token' => wp_generate_password(64, false, false),
-                        'activation_expires_at' => current_datetime()->modify('+' . flzags_unconfirmed_registration_release_hours() . ' hours')->format('Y-m-d H:i:s'),
                     );
                     if (flzags_multiple_registrations_enabled()) {
                         $duplicate_criteria['course_id'] = (int) $slot->course_id;
@@ -1519,6 +1516,9 @@ class FLZAGS_Plugin
                         'student_email' => $student_email,
                         'status' => 'active',
                         'consent_privacy' => $consent,
+                        'is_confirmed' => 0,
+                        'activation_token' => wp_generate_password(64, false, false),
+                        'activation_expires_at' => current_datetime()->modify('+' . flzags_unconfirmed_registration_release_hours() . ' hours')->format('Y-m-d H:i:s'),
                         'created_at' => $now,
                         'updated_at' => $now,
                     ));
