@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: FLZ AG-Verwaltung
- * Description: Verwaltung und Anmeldung für Arbeitsgemeinschaften mit Schuljahr, Vorschaubildern, wöchentlichen Slots, Klassenlogik, Demo-Setup sowie CSV-Import und -Export.
+ * Description: Anmeldung und Verwaltung für Arbeitsgemeinschaften: wöchentliche Slots, Kapazität, Bestätigungs-Mails, CSV-Export — ohne schul-spezifische Logik.
  * Version: 0.7.12
  * Author: Filzmann
  * License: GPLv2 or later
